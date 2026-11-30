@@ -2343,7 +2343,7 @@ def registrar_tanqueo():
         except Exception:
             pass
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-	# ======================
+# ======================
 # Registrar consumo (VERSIÓN ATÓMICA Y BLINDADA POST-COMMIT)
 # ======================
 @bp_glp.route('/registrar_consumo', methods=['POST'])
@@ -3765,7 +3765,7 @@ def confirmar_arribo_pollito():
                                 fecha_llegada_pollitos = %s,
                                 registro = CONCAT(COALESCE(registro, ''), ' | Conf. por ', %s)
                             WHERE id = %s AND id_empresa = %s
-                        """, (poblacion_real, fecha_arribo_date, usuario, id_inicio))
+                        """, (poblacion_real, fecha_arribo_date, usuario, id_inicio, id_empresa))
 
                     dias_op = _calcular_actualizar_dias_operacion(cur, id_empresa, sede, lote_nom, datetime.now().date())
 
