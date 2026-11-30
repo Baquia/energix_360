@@ -388,8 +388,9 @@ async function evaluarYAplicarOperatividadPWA() {
   } else {
     if (isForceOffline()) {
       setForceOffline(false);
-      console.log("[Operatividad] Volviendo a modo ONLINE...");
-      flushOfflineQueue();
+      console.log("[Operatividad] Volviendo a modo ONLINE (Sincronización manual obligatoria)...");
+      mostrarAvisoSyncPendiente();
+      reportarPendientesAlServidor();
     }
   }
 }
@@ -509,6 +510,7 @@ async function flushOfflineQueue() {
 
   let sincronizadasExito = 0;
   let rechazadasNegocio = [];
+  let opIdsRechazados = [];
 
   for (const item of queue) {
     try {
@@ -558,6 +560,7 @@ async function flushOfflineQueue() {
 
       const resData = await response.json();
       const sedeItem = (payloadToSync && payloadToSync.sede) || item.sede || "";
+      const opIdItem = (payloadToSync && payloadToSync.op_id) || item.op_id || `local_${item.id}`;
 
       if (resData.success || resData.idempotent || (resData.message && resData.message.includes("recuperada"))) {
         console.log(`[Sync] Éxito en operación ID local: ${item.id}`);
@@ -573,8 +576,7 @@ async function flushOfflineQueue() {
         await removeFromQueue(item.id);
         sincronizadasExito++;
       } else {
-        // PROTECCIÓN ANTI POISON-PILL: Si el servidor respondió HTTP 200/400 con rechazo definitivo de negocio
-        // (ej. lote ya cerrado o lectura inválida), retirar de la cola para NO martillar infinitamente ni quemar IDs.
+        // PROTECCIÓN ANTI POISON-PILL: Retirar de IndexedDB y apagar recordatorio horario en el servidor
         const msgRechazo = resData.message || "Rechazada por regla de negocio";
         console.warn(`[Sync] Operación descartada por rechazo definitivo del servidor (ID local ${item.id}): ${msgRechazo}`);
 
@@ -583,12 +585,33 @@ async function flushOfflineQueue() {
           localStorage.removeItem(`estado_lote_${sedeItem}`);
         }
 
+        if (opIdItem) {
+          opIdsRechazados.push(opIdItem);
+        }
+
         await removeFromQueue(item.id);
         rechazadasNegocio.push(`• ${sedeItem || "Sede"}: ${msgRechazo}`);
       }
     } catch (err) {
       console.error("[Sync] Error de red durante sincronización:", err);
       break;
+    }
+  }
+
+  if (opIdsRechazados.length > 0) {
+    try {
+      await fetch("/glp/limpiar_pendientes_rechazados", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-CSRFToken": getCsrfToken()
+        },
+        body: JSON.stringify({ op_ids: opIdsRechazados })
+      });
+    } catch (eClean) {
+      console.warn("[Sync] No se pudo notificar limpieza de rechazados:", eClean);
     }
   }
 
@@ -635,29 +658,25 @@ async function flushOfflineQueue() {
 
 function programarFlushOffline() {
   window.addEventListener("online", async () => {
-    console.log("[GLP offline] Señal detectada. Iniciando secuencia de sincronización...");
+    console.log("[GLP offline] Señal detectada. Esperando sincronización manual del operador...");
 
     try {
       const q = await getQueue();
       if (q.length > 0) {
-        enviarNotificacionPushLocal("⚠️ BQA-ONE", "Tienes operaciones pendientes. Abre la app para sincronizar.");
+        mostrarAvisoSyncPendiente();
+        enviarNotificacionPushLocal(
+          "⚠️ BQA-ONE",
+          "Tienes operaciones pendientes. Presiona 'Sincronizar Pendientes' para enviarlas."
+        );
       }
     } catch (e) {
       console.warn("No se pudo verificar la cola al volver online:", e);
     }
 
     setTimeout(() => {
-      flushOfflineQueue();
       evaluarYAplicarOperatividadPWA();
+      reportarPendientesAlServidor();
     }, 2500);
-
-    setTimeout(() => {
-      flushOfflineQueue();
-    }, 6000);
-
-    setTimeout(() => {
-      flushOfflineQueue();
-    }, 12000);
   });
 
   window.addEventListener("load", async () => {
@@ -665,19 +684,14 @@ function programarFlushOffline() {
       const q = await getQueue();
       if (q.length > 0) {
         mostrarAvisoSyncPendiente();
+        if (navigator.onLine) {
+          reportarPendientesAlServidor();
+        }
       }
     } catch (e) {
       console.error("Error verificando cola al inicio:", e);
     }
-
-    setTimeout(flushOfflineQueue, 1500);
   });
-
-  setInterval(() => {
-    if (navigator.onLine && !isForceOffline()) {
-      flushOfflineQueue();
-    }
-  }, 10000);
 }
 
 programarFlushOffline();
@@ -976,7 +990,7 @@ async function sendWithOffline(url, payload, onSuccess) {
   // 1. MODO OFFLINE DETECTADO PREVIAMENTE POR EL MONITOR PWA
   if (!navigator.onLine || isForceOffline()) {
     await enqueueOffline({ url, payload });
-    dispararNotificacionBackground(payload.sede);
+    dispararNotificacionBackground(payload.sede, url, payload.op_id);
     mostrarAvisoSyncPendiente();
 
     const fakeResponse = _construirRespuestaOffline(url, payload);
@@ -1098,7 +1112,7 @@ async function sendWithOffline(url, payload, onSuccess) {
   // 3. FALLBACK A MODO OFFLINE TRAS AGOTAR LOS 3 INTENTOS DE RED
   setForceOffline(true);
   await enqueueOffline({ url, payload });
-  dispararNotificacionBackground(payload.sede);
+  dispararNotificacionBackground(payload.sede, url, payload.op_id);
   mostrarAvisoSyncPendiente();
 
   const fakeResponseFallback = _construirRespuestaOffline(url, payload);
@@ -1131,15 +1145,84 @@ function mostrarModalNaranja() {
   }
 }
 
-function dispararNotificacionBackground(sede) {
+function _etiquetaOperacionAmigable(url, opRaw) {
+  const ref = String(url || opRaw || "").toLowerCase();
+  if (ref.includes("registrar_inicio") || ref.includes("inicio_calefaccion")) return "Inicio de calefacción";
+  if (ref.includes("confirmar_arribo")) return "Confirmación de llegada del pollito";
+  if (ref.includes("consumo")) return "Registro de consumo";
+  if (ref.includes("tanqueo")) return "Registro de tanqueo";
+  if (ref.includes("finalizar_calefaccion")) return "Finalización de calefacción";
+  return "Operación GLP";
+}
+
+let _REPORTANDO_PENDIENTES_EN_VUELO = false;
+let _ULTIMO_REPORTE_PENDIENTES_TS = 0;
+
+async function reportarPendientesAlServidor() {
+  if (!navigator.onLine) return;
+  if (_REPORTANDO_PENDIENTES_EN_VUELO) return;
+
+  const ahora = Date.now();
+  if (ahora - _ULTIMO_REPORTE_PENDIENTES_TS < 4000) return;
+
+  _REPORTANDO_PENDIENTES_EN_VUELO = true;
+  try {
+    const queue = await getQueue();
+    if (!queue || queue.length === 0) return;
+
+    const operaciones = queue.map(item => {
+      const payload = item.payload || item;
+      const sede = (payload && payload.sede) || item.sede || "Sede en campo";
+      const opId = (payload && payload.op_id) || item.op_id || `local_${item.id}`;
+      const operacion = _etiquetaOperacionAmigable(item.url, payload.operacion || item.operacion);
+      return {
+        op_id: opId,
+        sede: sede,
+        operacion: operacion
+      };
+    });
+
+    const resp = await fetch("/glp/notificar_operaciones_pendientes_background", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRFToken": getCsrfToken()
+      },
+      body: JSON.stringify({ operaciones: operaciones })
+    });
+
+    if (resp.ok) {
+      _ULTIMO_REPORTE_PENDIENTES_TS = Date.now();
+    }
+  } catch (e) {
+    console.warn("No se pudo reportar pendientes al servidor:", e);
+  } finally {
+    _REPORTANDO_PENDIENTES_EN_VUELO = false;
+  }
+}
+
+function dispararNotificacionBackground(sede, operacion, opId) {
+  const payloadBody = {
+    operaciones: [
+      {
+        op_id: opId || generarOpId(),
+        sede: sede || "Sede en campo",
+        operacion: _etiquetaOperacionAmigable("", operacion)
+      }
+    ]
+  };
+
   fetch("/glp/notificar_operaciones_pendientes_background", {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "Accept": "application/json",
       "X-CSRFToken": getCsrfToken()
     },
-    body: JSON.stringify({ sede: sede || "Sede en campo" })
+    body: JSON.stringify(payloadBody)
   }).catch(() => {});
 }
 
@@ -2638,21 +2721,22 @@ if ("serviceWorker" in navigator && "SyncManager" in window) {
   });
 }
 
+// Mensajes desde el Service Worker: NO sincronizar automáticamente, solo mostrar aviso y reportar pendiente
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (event) => {
     if (
       event.data &&
       event.data.type === "BQA_GLPSYNC" &&
-      event.data.action === "flushQueue" &&
-      typeof flushOfflineQueue === "function"
+      event.data.action === "flushQueue"
     ) {
-      flushOfflineQueue();
+      mostrarAvisoSyncPendiente();
+      reportarPendientesAlServidor();
     }
   });
 }
 
 // =======================================================
-// PROTECCIÓN DE CERRAR SESIÓN (logout) 100% BLINDADA
+// PROTECCIÓN DE CERRAR SESIÓN (logout) CON PENDIENTES
 // =======================================================
 function actualizarBloqueoLogout() {
   const logoutLinks = document.querySelectorAll('a[href="/logout"]');
@@ -2677,8 +2761,14 @@ function actualizarBloqueoLogout() {
       try {
         const q = await getQueue();
         if (q && q.length > 0) {
-          alert("⛔ ACCESO DENEGADO\n\nTienes operaciones guardadas en el celular que aún no se han subido al servidor.\n\nPor favor, espera a que se sincronicen o presiona 'Sincronizar Pendientes' antes de salir.");
-          return;
+          const confirmarSalida = window.confirm(
+            "¿Está seguro de cerrar sesión con " + q.length + " operación(es) pendiente(s) de sincronizar?\n\n" +
+            "La operación quedará guardada en este dispositivo y el sistema notificará a Telegram cada hora hasta que inicies sesión y presiones 'Sincronizar Pendientes'."
+          );
+          if (!confirmarSalida) {
+            return;
+          }
+          await reportarPendientesAlServidor();
         }
       } catch (err) {
         console.error("Error leyendo cola offline:", err);

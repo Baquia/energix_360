@@ -6,6 +6,8 @@ from flask import current_app as app
 from datetime import datetime, timedelta
 from app.utils import login_required_custom, registrar_auditoria
 import os
+import html
+import ssl
 import base64
 import smtplib
 import traceback
@@ -124,53 +126,133 @@ def _registrar_operacion_bqa_one(cur, ctx, detalle_datos, backend_emisor="PWA_GL
         ctx["cedula"]
     ))
 
+# ==========================================
+# NOTIFICACIONES TELEGRAM (ESTRICTO POST-COMMIT Y BLINDADO CONTRA CARACTERES ESPECIALES)
+# ==========================================
+def _esc_tg(valor):
+    """Escapa de forma segura cualquier valor dinámico para parse_mode='HTML' en Telegram."""
+    return html.escape(str(valor if valor is not None else ""), quote=False)
 
-# ==========================================
-# NOTIFICACIONES TELEGRAM (ESTRICTO POST-COMMIT)
-# ==========================================
-def _enviar_mensajes_telegram_hilo(chat_ids, mensaje, token_bot):
-    """Envía mensajes a Telegram en segundo plano con reintentos y timeout extendido."""
+
+def _limpiar_tags_html(texto):
+    """Elimina etiquetas HTML básicas para fallback en texto plano si Telegram rechaza entidades."""
+    return _re.sub(r"</?(b|strong|i|em|code|pre)>", "", str(texto or ""))
+
+
+def _enviar_mensajes_telegram_hilo(chat_ids, mensaje_html, token_bot):
+    """
+    Envía mensajes a Telegram en segundo plano usando parse_mode='HTML' (inmune a guiones bajos '_' en lotes),
+    con fallback inmediato a texto plano ante HTTP 400 y descarte rápido de chats bloqueados/inexistentes.
+    """
     if not chat_ids or not token_bot:
         return
 
+    ids_unicos = []
+    vistos = set()
+    for cid in chat_ids:
+        cid_clean = str(cid or "").strip()
+        if cid_clean and cid_clean not in vistos:
+            vistos.add(cid_clean)
+            ids_unicos.append(cid_clean)
+
+    if not ids_unicos:
+        return
+
+    app_obj = app._get_current_object()
+
     def tarea_envio():
         url = f"https://api.telegram.org/bot{token_bot}/sendMessage"
-        for chat_id in chat_ids:
-            data = {
+        for chat_id in ids_unicos:
+            payload = {
                 "chat_id": chat_id,
-                "text": mensaje,
-                "parse_mode": "Markdown"
+                "text": mensaje_html,
+                "parse_mode": "HTML"
             }
+            entregado = False
             for intento in range(3):
                 try:
-                    resp = requests.post(url, data=data, timeout=10)
+                    resp = requests.post(url, data=payload, timeout=10)
                     if resp.status_code == 200:
+                        entregado = True
                         break
-                    else:
-                        print(f"⚠️ Telegram Error API a {chat_id} (Intento {intento+1}): {resp.text}")
+
+                    cuerpo_err = (resp.text or "").lower()
+                    # Si el chat no inició este bot o lo bloqueó, no reintentar inútilmente
+                    if resp.status_code in (400, 403) and (
+                        "chat not found" in cuerpo_err
+                        or "bot was blocked" in cuerpo_err
+                        or "user is deactivated" in cuerpo_err
+                    ):
+                        with app_obj.app_context():
+                            app_obj.logger.warning(
+                                f"⚠️ Telegram: chat_id {chat_id} no válido o bloqueado para el bot GLP: {resp.text}"
+                            )
+                        break
+
+                    # Fallback automático a texto plano si falla el parseo de entidades HTML (HTTP 400)
+                    if resp.status_code == 400 and "parse" in cuerpo_err:
+                        payload_plano = {
+                            "chat_id": chat_id,
+                            "text": _limpiar_tags_html(mensaje_html)
+                        }
+                        resp_fb = requests.post(url, data=payload_plano, timeout=10)
+                        if resp_fb.status_code == 200:
+                            entregado = True
+                            break
+
+                    with app_obj.app_context():
+                        app_obj.logger.warning(
+                            f"⚠️ Telegram Error API a {chat_id} (Intento {intento + 1}): {resp.text}"
+                        )
                 except Exception as e:
-                    print(f"⚠️ Telegram Fallo Red a {chat_id} (Intento {intento+1}): {e}")
+                    with app_obj.app_context():
+                        app_obj.logger.warning(
+                            f"⚠️ Telegram Fallo Red a {chat_id} (Intento {intento + 1}): {e}"
+                        )
                 time.sleep(2)
+
+            if not entregado:
+                with app_obj.app_context():
+                    app_obj.logger.error(f"⛔ Telegram: No fue posible entregar notificación a chat_id {chat_id}.")
 
     hilo = threading.Thread(target=tarea_envio, daemon=True)
     hilo.start()
 
 
 def _obtener_chat_ids_empresa(id_empresa):
-    """Consulta aislada por empresa_id de los destinatarios Telegram vinculados (Ley 1)."""
+    """
+    Consulta aislada por empresa_id (Ley 1) con DISTINCT y exclusión de perfiles exclusivos
+    de otros bots de transporte para evitar colisiones de chat_id.
+    """
     if not id_empresa:
         return []
     cur = mysql.connection.cursor()
     try:
         cur.execute("""
-            SELECT telegram_id
+            SELECT DISTINCT TRIM(telegram_id) AS tg_id
             FROM usuarios
             WHERE empresa_id = %s
               AND telegram_id IS NOT NULL
               AND TRIM(telegram_id) != ''
+              AND (
+                  perfil IS NULL
+                  OR TRIM(LOWER(perfil)) NOT IN (
+                      'operador_flotaespecial',
+                      'controlador_flotaespecial',
+                      'operador_flotacarga',
+                      'gestor_flotacarga',
+                      'controlador_transportecarga',
+                      'operador_bascula'
+                  )
+              )
         """, (id_empresa,))
         rows = cur.fetchall()
-        return [str(r['telegram_id'] if isinstance(r, dict) else r[0]).strip() for r in rows if (r['telegram_id'] if isinstance(r, dict) else r[0])]
+        salida = []
+        for r in rows:
+            val = r.get('tg_id') if isinstance(r, dict) else r[0]
+            if val:
+                salida.append(str(val).strip())
+        return salida
     finally:
         cur.close()
 
@@ -179,22 +261,22 @@ def _enviar_alerta_telegram_oficial(id_empresa, ubicacion, usuario, nivel, codig
     """Envía alerta de solicitud de gas a los usuarios vinculados de la empresa."""
     cfg = _get_glp_settings()
     mensaje = (
-        f"🚨 *SOLICITUD DE GAS*\n\n"
-        f"📍 Sede: {ubicacion}\n"
-        f"👤 User: {usuario}\n"
-        f"📉 Nivel: {nivel}%\n"
-        f"🆔 Cod: {codigo}\n\n"
-        f"⚠️ *Requiere Aprobación*"
+        f"🚨 <b>SOLICITUD DE GAS</b>\n\n"
+        f"📍 <b>Sede:</b> {_esc_tg(ubicacion)}\n"
+        f"👤 <b>User:</b> {_esc_tg(usuario)}\n"
+        f"📉 <b>Nivel:</b> {_esc_tg(nivel)}%\n"
+        f"🆔 <b>Cod:</b> <code>{_esc_tg(codigo)}</code>\n\n"
+        f"⚠️ <b>Requiere Aprobación</b>"
     )
     try:
         chat_ids = _obtener_chat_ids_empresa(id_empresa)
         if not chat_ids:
-            print(f"⚠️ Telegram: No hay usuarios vinculados para la empresa ID {id_empresa}")
+            app.logger.warning(f"⚠️ Telegram: No hay usuarios GLP vinculados para la empresa ID {id_empresa}")
             return False
         _enviar_mensajes_telegram_hilo(chat_ids, mensaje, cfg["telegram_token"])
         return True
     except Exception as e:
-        print(f"❌ Error general en multi-envío Telegram: {e}")
+        app.logger.error(f"❌ Error general en multi-envío Telegram: {e}")
         return False
 
 
@@ -210,25 +292,218 @@ def notificar_opglp_telegram(id_empresa, usuario, operacion, sede, fecha, estado
         emoji_estado = "PENDIENTES ⚠️"
 
     mensaje = (
-        f"{emoji_estado}\n\n"
-        f"🏢 *Empresa ID:* {id_empresa}\n"
-        f"📍 *Sede:* {sede}\n"
-        f"👤 *Usuario:* {usuario}\n"
-        f"⚙️ *Operación:* {operacion}\n"
-        f"📅 *Fecha:* {fecha}"
+        f"<b>{_esc_tg(emoji_estado)}</b>\n\n"
+        f"🏢 <b>Empresa ID:</b> {_esc_tg(id_empresa)}\n"
+        f"📍 <b>Sede:</b> {_esc_tg(sede)}\n"
+        f"👤 <b>Usuario:</b> {_esc_tg(usuario)}\n"
+        f"⚙️ <b>Operación:</b> {_esc_tg(operacion)}\n"
+        f"📅 <b>Fecha:</b> {_esc_tg(fecha)}"
     )
 
     try:
         chat_ids = _obtener_chat_ids_empresa(id_empresa)
         if not chat_ids:
+            app.logger.warning(f"⚠️ Telegram: Sin destinatarios GLP en empresa ID {id_empresa}")
             return False
         _enviar_mensajes_telegram_hilo(chat_ids, mensaje, cfg["telegram_token"])
         return True
     except Exception as e:
-        print(f"❌ Error crítico ejecutando notificar_opglp_telegram: {e}")
+        app.logger.error(f"❌ Error crítico ejecutando notificar_opglp_telegram: {e}")
         return False
 
+# ==========================================
+# MONITOR DE ALERTAS HORARIAS A TELEGRAM (EN APP.CONFIG - LEY 2 + ANTI-FANTASMA MULTI-WORKER)
+# ==========================================
+def _get_pending_sync_store():
+    """Inicializa y retorna el almacén y candado de pendientes en current_app.config."""
+    if 'GLP_PENDING_SYNC_LOCK' not in app.config:
+        app.config['GLP_PENDING_SYNC_LOCK'] = threading.Lock()
+    if 'GLP_PENDING_SYNC_OPS' not in app.config:
+        app.config['GLP_PENDING_SYNC_OPS'] = {}
+    return app.config['GLP_PENDING_SYNC_OPS'], app.config['GLP_PENDING_SYNC_LOCK']
 
+
+def _op_id_ya_resuelto_en_bd(id_empresa, op_id):
+    """
+    Verifica en MySQL compartido (con aislamiento multi-tenant estricto - Ley 1) si otro worker WSGI
+    ya sincronizó el op_id en cardex_glp, confirmó arribo o descartó definitivamente el pendiente
+    en registro_operaciones_bqa_one. Elimina al 100% los recordatorios fantasma entre workers.
+    """
+    if not id_empresa or not op_id:
+        return False
+
+    cur_chk = None
+    try:
+        cur_chk = mysql.connection.cursor()
+
+        # 1. Revisar si ya ingresó a cardex_glp (Inicio, Consumo, Tanqueo, Fin Calefacción)
+        cur_chk.execute(
+            "SELECT 1 FROM cardex_glp WHERE id_empresa = %s AND op_id = %s LIMIT 1",
+            (id_empresa, op_id)
+        )
+        if cur_chk.fetchone():
+            return True
+
+        # 2. Revisar si fue Confirmación de Arribo o Descarte Anti-Poison-Pill auditado en otro worker
+        patron_op = f"%{op_id}%"
+        cur_chk.execute("""
+            SELECT 1
+            FROM `registro_operaciones_bqa_one`
+            WHERE empresa_id = %s
+              AND backend = 'B_bp_operador_glp'
+              AND datos LIKE %s
+            LIMIT 1
+        """, (id_empresa, patron_op))
+        if cur_chk.fetchone():
+            return True
+
+        return False
+    except Exception as e_chk:
+        print(f"⚠️ Advertencia verificando estado multi-worker de op_id {op_id}: {e_chk}")
+        return False
+    finally:
+        if cur_chk:
+            try:
+                cur_chk.close()
+            except Exception:
+                pass
+
+
+def _procesar_recordatorios_vencidos_telegram(store_ref=None, lock_ref=None):
+    """
+    Evalúa y despacha recordatorios con >= 3600s cumplidos.
+    Antes de enviar a Telegram, verifica en MySQL compartido que otro worker no haya resuelto ya el op_id.
+    """
+    if store_ref is None or lock_ref is None:
+        store_ref, lock_ref = _get_pending_sync_store()
+
+    ahora = time.time()
+    candidatos_vencidos = []
+
+    with lock_ref:
+        for clave, item in list(store_ref.items()):
+            if (ahora - item.get("last_sent", 0)) >= 3600:
+                item["last_sent"] = ahora
+                candidatos_vencidos.append((clave, dict(item)))
+
+    for clave, item in candidatos_vencidos:
+        emp_id_item = item.get("id_empresa")
+        op_id_item = item.get("op_id")
+
+        # Si otro worker ya lo guardó o descartó en MySQL, purgar de este worker y NO enviar alerta fantasma
+        if _op_id_ya_resuelto_en_bd(emp_id_item, op_id_item):
+            with lock_ref:
+                store_ref.pop(clave, None)
+            continue
+
+        # Refrescar destinatarios actuales de la empresa antes del envío horario
+        chat_ids_frescos = item.get("chat_ids", [])
+        try:
+            consultados = _obtener_chat_ids_empresa(emp_id_item)
+            if consultados:
+                chat_ids_frescos = consultados
+        except Exception:
+            pass
+
+        mensaje = (
+            f"⏳ <b>OPERACIÓN PENDIENTE DE SINCRONIZAR</b>\n\n"
+            f"En la granja <b>{_esc_tg(item.get('sede'))}</b>, el operador <b>{_esc_tg(item.get('usuario'))}</b> "
+            f"tiene la operación <b>{_esc_tg(item.get('operacion'))}</b> pendiente de sincronizar.\n\n"
+            f"📅 <b>Reportado:</b> {_esc_tg(item.get('fecha_reporte'))}\n"
+            f"⚠️ <i>Este recordatorio se repetirá cada hora hasta que el operador sincronice.</i>"
+        )
+        try:
+            _enviar_mensajes_telegram_hilo(
+                chat_ids_frescos,
+                mensaje,
+                item.get("token_bot", "")
+            )
+        except Exception as e_loop:
+            print(f"⚠️ Error en recordatorio horario Telegram: {e_loop}")
+
+
+def _iniciar_monitor_pendientes_telegram():
+    """Arranca un hilo demonio en el servidor que recuerda cada 1 hora las operaciones sin sincronizar."""
+    hilo_actual = app.config.get('GLP_PENDING_SYNC_THREAD')
+    if hilo_actual and hilo_actual.is_alive():
+        return
+
+    store_ref, lock_ref = _get_pending_sync_store()
+    app_obj = app._get_current_object()
+
+    def bucle_recordatorio_horario():
+        while True:
+            time.sleep(60)
+            try:
+                with app_obj.app_context():
+                    _procesar_recordatorios_vencidos_telegram(store_ref, lock_ref)
+            except Exception as e_mon:
+                print(f"⚠️ Error ciclo monitor horario Telegram: {e_mon}")
+
+    nuevo_hilo = threading.Thread(target=bucle_recordatorio_horario, daemon=True)
+    app.config['GLP_PENDING_SYNC_THREAD'] = nuevo_hilo
+    nuevo_hilo.start()
+
+
+def _registrar_pendiente_sync(id_empresa, usuario, sede, operacion, op_id):
+    """
+    Registra una operación pendiente en app.config (verificando antes en MySQL compartido que no esté ya resuelta)
+    y dispara la primera alerta inmediata a Telegram sin duplicarla.
+    """
+    if not id_empresa or not op_id:
+        return
+
+    # Si otro worker ya sincronizó o descartó este op_id en BD, no volver a registrar alerta
+    if _op_id_ya_resuelto_en_bd(id_empresa, op_id):
+        _limpiar_pendiente_sync(id_empresa, op_id)
+        return
+
+    store, lock = _get_pending_sync_store()
+    cfg = _get_glp_settings()
+    chat_ids = _obtener_chat_ids_empresa(id_empresa)
+    clave = f"{id_empresa}:{op_id}"
+    fecha_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    enviar_ahora = False
+
+    with lock:
+        if clave not in store:
+            store[clave] = {
+                "id_empresa": id_empresa,
+                "usuario": usuario,
+                "sede": sede,
+                "operacion": operacion,
+                "op_id": op_id,
+                "fecha_reporte": fecha_str,
+                "last_sent": time.time(),
+                "chat_ids": chat_ids,
+                "token_bot": cfg["telegram_token"]
+            }
+            enviar_ahora = True
+        else:
+            store[clave]["chat_ids"] = chat_ids
+            store[clave]["token_bot"] = cfg["telegram_token"]
+
+    _iniciar_monitor_pendientes_telegram()
+
+    if enviar_ahora and chat_ids:
+        mensaje = (
+            f"⏳ <b>OPERACIÓN PENDIENTE DE SINCRONIZAR</b>\n\n"
+            f"En la granja <b>{_esc_tg(sede)}</b>, el operador <b>{_esc_tg(usuario)}</b> "
+            f"tiene la operación <b>{_esc_tg(operacion)}</b> pendiente de sincronizar.\n\n"
+            f"📅 <b>Reportado:</b> {_esc_tg(fecha_str)}\n"
+            f"⚠️ <i>Se notificará cada hora hasta que el operador presione Sincronizar Pendientes.</i>"
+        )
+        _enviar_mensajes_telegram_hilo(chat_ids, mensaje, cfg["telegram_token"])
+
+
+def _limpiar_pendiente_sync(id_empresa, op_id):
+    """Elimina la operación del monitor horario en el worker actual."""
+    if not id_empresa or not op_id:
+        return
+    store, lock = _get_pending_sync_store()
+    clave = f"{id_empresa}:{op_id}"
+    with lock:
+        store.pop(clave, None)
 # ==========================================
 # UTILIDADES DE BLINDAJE (IDEMPOTENCIA, NORMALIZACIÓN Y AUTO-SANACIÓN)
 # ==========================================
@@ -260,6 +535,8 @@ def _verificar_idempotencia(id_empresa, op_id, nombre_operacion, sede):
                 dias_r = int(row[3] or 1)
                 cod_r = row[4]
 
+            _limpiar_pendiente_sync(id_empresa, op_id)
+
             return jsonify({
                 "success": True,
                 "idempotent": True,
@@ -284,7 +561,6 @@ def _verificar_idempotencia(id_empresa, op_id, nombre_operacion, sede):
             except Exception:
                 pass
     return None
-
 
 def _manejar_error_idempotencia(error, id_empresa, op_id, nombre_operacion, sede):
     """Barrera final: Captura el error 1062 de MySQL ante condición de carrera en op_id."""
@@ -814,58 +1090,110 @@ def _generar_codigo_pedido(cliente_nombre, lote_id, ubicacion, proveedor, cur):
     """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
     return codigo_pedido
 
-
 # ==========================================
-# NOTIFICACIONES SMTP CORPORATIVAS (POST-COMMIT)
+# NOTIFICACIONES SMTP CORPORATIVAS (MOTOR ASÍNCRONO CON TIMEOUT Y SOPORTE SSL/TLS)
 # ==========================================
-def _enviar_alerta_webmaster_nueva_solicitud(empresa, ubicacion, usuario, nivel_actual, codigo_pedido):
+def _despachar_correo_smtp(
+    asunto,
+    cuerpo_html,
+    destinatarios,
+    cc_list=None,
+    reply_to=None,
+    async_send=True,
+    on_success_db=None
+):
+    """
+    Motor centralizado de correo corporativo BQA-ONE:
+    - Timeout estricto de 10s para jamás congelar workers ni provocar falsos offline en el celular.
+    - Ejecución asíncrona en hilo post-commit con contexto de aplicación seguro.
+    - Soporte automático para puerto 465 (SMTP_SSL) y 587/otros (STARTTLS).
+    - Trazabilidad explícita en app.logger.error si faltan credenciales o falla el servidor SMTP.
+    """
     cfg = _get_glp_settings()
     email_user = cfg["email_user"]
     email_pass = cfg["email_pass"]
-    email_webmaster = cfg["email_admin"]
+    email_from = cfg["email_from"] or email_user
+    email_host = cfg["email_host"]
+    email_port = int(cfg["email_port"] or 587)
 
     if not email_user or not email_pass:
+        app.logger.error(
+            f"⛔ SMTP BQA-ONE: Credenciales EMAIL_USER / EMAIL_PASS ausentes. No se envió '{asunto}'."
+        )
         return False
 
-    cuerpo = f"""
-    <!DOCTYPE html>
-    <html>
-    <body style="font-family: Arial, sans-serif; background-color: #fce4ec; padding: 20px;">
-        <div style="background-color: #ffffff; max-width: 500px; margin: 0 auto; border: 1px solid #d81b60; border-radius: 8px; padding: 20px;">
-            <h2 style="color: #d81b60; text-align: center;">🔔 Acción Requerida: Webmaster</h2>
-            <p>Nueva <strong>Solicitud Manual de Gas</strong> pendiente de aprobación.</p>
-            <ul>
-                <li><strong>Empresa:</strong> {empresa}</li>
-                <li><strong>Sede:</strong> {ubicacion}</li>
-                <li><strong>Usuario:</strong> {usuario}</li>
-                <li><strong>Nivel Reportado:</strong> {nivel_actual}%</li>
-                <li><strong>Código:</strong> {codigo_pedido}</li>
-            </ul>
-            <div style="text-align: center; margin-top: 20px;">
-                <p style="font-size: 12px; color: #888;">Ingresa a la plataforma para aprobar o rechazar.</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+    lista_to = []
+    for d in (destinatarios or []):
+        em = str(d or "").strip()
+        if em and "@" in em and em not in lista_to:
+            lista_to.append(em)
 
-    try:
-        msg = MIMEText(cuerpo, "html", "utf-8")
-        msg["Subject"] = f"🔔 APROBAR SOLICITUD: {ubicacion} ({codigo_pedido})"
-        msg["From"] = email_user
-        msg["To"] = email_webmaster
+    lista_cc = []
+    for c in (cc_list or []):
+        em_c = str(c or "").strip()
+        if em_c and "@" in em_c and em_c not in lista_to and em_c not in lista_cc:
+            lista_cc.append(em_c)
+
+    todos_destinos = lista_to + lista_cc
+    if not todos_destinos:
+        app.logger.error(f"⛔ SMTP BQA-ONE: Lista de destinatarios vacía para '{asunto}'.")
+        return False
+
+    app_obj = app._get_current_object()
+
+    def _tarea_smtp():
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = asunto
+        msg["From"] = email_from
+        msg["To"] = ", ".join(lista_to) if lista_to else ", ".join(todos_destinos)
+        if lista_cc:
+            msg["Cc"] = ", ".join(lista_cc)
         msg["Message-ID"] = make_msgid()
         msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_user
+        msg["Reply-To"] = reply_to or email_from
+        msg.attach(MIMEText(cuerpo_html, "html", "utf-8"))
 
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, [email_webmaster], msg.as_string())
+        exito = False
+        ultimo_error = None
+
+        for intento in range(2):
+            try:
+                if email_port == 465:
+                    contexto_ssl = ssl.create_default_context()
+                    with smtplib.SMTP_SSL(email_host, email_port, timeout=10, context=contexto_ssl) as server:
+                        server.login(email_user, email_pass)
+                        server.sendmail(email_from, todos_destinos, msg.as_string())
+                else:
+                    with smtplib.SMTP(email_host, email_port, timeout=10) as server:
+                        server.ehlo()
+                        server.starttls(context=ssl.create_default_context())
+                        server.ehlo()
+                        server.login(email_user, email_pass)
+                        server.sendmail(email_from, todos_destinos, msg.as_string())
+                exito = True
+                break
+            except Exception as e_smtp:
+                ultimo_error = e_smtp
+                time.sleep(1.5)
+
+        with app_obj.app_context():
+            if exito:
+                if callable(on_success_db):
+                    try:
+                        on_success_db()
+                    except Exception as e_cb:
+                        app_obj.logger.error(f"⚠️ Error en callback post-SMTP ('{asunto}'): {e_cb}")
+            else:
+                app_obj.logger.error(
+                    f"⛔ Fallo definitivo enviando correo '{asunto}' a {todos_destinos}: {ultimo_error}"
+                )
+        return exito
+
+    if async_send:
+        hilo = threading.Thread(target=_tarea_smtp, daemon=True)
+        hilo.start()
         return True
-    except Exception as e:
-        print(f"❌ Error alerta webmaster: {e}")
-        return False
+    return _tarea_smtp()
 
 
 def _obtener_emails_proveedor(proveedor_principal):
@@ -881,10 +1209,46 @@ def _obtener_emails_proveedor(proveedor_principal):
         if not c_raw:
             return []
         if isinstance(c_raw, dict):
-            return [e for e in [c_raw.get("email1"), c_raw.get("email2")] if e]
-        return [e for e in [c_raw[0], c_raw[1]] if e]
+            raw_list = [c_raw.get("email1"), c_raw.get("email2")]
+        else:
+            raw_list = [c_raw[0], c_raw[1]]
+        return [str(e).strip() for e in raw_list if e and "@" in str(e)]
     finally:
         cur.close()
+
+
+def _enviar_alerta_webmaster_nueva_solicitud(empresa, ubicacion, usuario, nivel_actual, codigo_pedido):
+    cfg = _get_glp_settings()
+    email_webmaster = cfg["email_admin"]
+
+    cuerpo = f"""
+    <!DOCTYPE html>
+    <html>
+    <body style="font-family: Arial, sans-serif; background-color: #fce4ec; padding: 20px;">
+        <div style="background-color: #ffffff; max-width: 500px; margin: 0 auto; border: 1px solid #d81b60; border-radius: 8px; padding: 20px;">
+            <h2 style="color: #d81b60; text-align: center;">🔔 Acción Requerida: Webmaster</h2>
+            <p>Nueva <strong>Solicitud Manual de Gas</strong> pendiente de aprobación.</p>
+            <ul>
+                <li><strong>Empresa:</strong> {html.escape(str(empresa))}</li>
+                <li><strong>Sede:</strong> {html.escape(str(ubicacion))}</li>
+                <li><strong>Usuario:</strong> {html.escape(str(usuario))}</li>
+                <li><strong>Nivel Reportado:</strong> {html.escape(str(nivel_actual))}%</li>
+                <li><strong>Código:</strong> {html.escape(str(codigo_pedido))}</li>
+            </ul>
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="font-size: 12px; color: #888;">Ingresa a la plataforma para aprobar o rechazar.</p>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+    return _despachar_correo_smtp(
+        asunto=f"🔔 APROBAR SOLICITUD: {ubicacion} ({codigo_pedido})",
+        cuerpo_html=cuerpo,
+        destinatarios=[email_webmaster],
+        async_send=True
+    )
 
 
 def _enviar_alerta_pedido_tanqueo(empresa, ubicacion, lote_id, proveedor_principal, tanques_bajos, codigo_pedido):
@@ -892,18 +1256,22 @@ def _enviar_alerta_pedido_tanqueo(empresa, ubicacion, lote_id, proveedor_princip
         return False
 
     cfg = _get_glp_settings()
-    email_user = cfg["email_user"]
-    email_pass = cfg["email_pass"]
-    email_from = cfg["email_from"]
-
-    if not email_user or not email_pass:
-        app.logger.error("⛔ Error: Credenciales de correo no configuradas.")
-        return False
-
     destinatarios = _obtener_emails_proveedor(proveedor_principal)
-    if not destinatarios and email_user:
-        destinatarios = [email_user]
     if not destinatarios:
+        app.logger.error(
+            f"⛔ Proveedor '{proveedor_principal}' sin correos en BD para pedido {codigo_pedido} ({ubicacion}). Notificando a administración."
+        )
+        if cfg["email_admin"]:
+            _despachar_correo_smtp(
+                asunto=f"⚠️ SIN EMAIL PROVEEDOR ({proveedor_principal}) - Pedido {codigo_pedido} en {ubicacion}",
+                cuerpo_html=(
+                    f"<p>Se generó el pedido <b>{html.escape(str(codigo_pedido))}</b> para <b>{html.escape(str(ubicacion))}</b> "
+                    f"(Lote {html.escape(str(lote_id))}), pero el proveedor <b>{html.escape(str(proveedor_principal))}</b> "
+                    f"no tiene correo electrónico configurado en la tabla <code>proveedores</code>.</p>"
+                ),
+                destinatarios=[cfg["email_admin"]],
+                async_send=True
+            )
         return False
 
     items_html = ""
@@ -919,7 +1287,7 @@ def _enviar_alerta_pedido_tanqueo(empresa, ubicacion, lote_id, proveedor_princip
 
         items_html += f"""
             <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 10px; text-align: center;"><strong>{numero or "-"}</strong></td>
+                <td style="padding: 10px; text-align: center;"><strong>{html.escape(str(numero or "-"))}</strong></td>
                 <td style="padding: 10px; text-align: center; color: #d9534f;"><strong>{round(nivel_float, 2)}%</strong></td>
                 <td style="padding: 10px; text-align: center;">80%</td>
             </tr>
@@ -952,17 +1320,17 @@ def _enviar_alerta_pedido_tanqueo(empresa, ubicacion, lote_id, proveedor_princip
                 <h2>Solicitud de Tanqueo GLP</h2>
             </div>
             <div class="content">
-                <p>Estimado proveedor <strong>{proveedor_principal or 'N/D'}</strong>,</p>
+                <p>Estimado proveedor <strong>{html.escape(str(proveedor_principal or 'N/D'))}</strong>,</p>
                 <p>Se requiere el suministro de GLP para la siguiente sede operativa:</p>
                 <div class="info-box">
-                    <p><strong>Empresa:</strong> {empresa}</p>
-                    <p><strong>Sede:</strong> {ubicacion}</p>
-                    <p><strong>Lote:</strong> {lote_id}</p>
+                    <p><strong>Empresa:</strong> {html.escape(str(empresa))}</p>
+                    <p><strong>Sede:</strong> {html.escape(str(ubicacion))}</p>
+                    <p><strong>Lote:</strong> {html.escape(str(lote_id))}</p>
                     <p><strong>Fecha de Solicitud:</strong> {datetime.now().strftime('%Y-%m-%d')}</p>
                 </div>
                 <div class="codigo-box">
                     <div class="codigo-title">CÓDIGO DE PEDIDO (OBLIGATORIO EN FACTURA)</div>
-                    <div class="codigo-valor">{codigo_pedido}</div>
+                    <div class="codigo-valor">{html.escape(str(codigo_pedido))}</div>
                 </div>
                 <p><strong>Tanques que requieren llenado (Nivel ≤ 30%):</strong></p>
                 <table>
@@ -990,43 +1358,31 @@ def _enviar_alerta_pedido_tanqueo(empresa, ubicacion, lote_id, proveedor_princip
     </html>
     """
 
-    try:
-        msg = MIMEText(cuerpo, "html", "utf-8")
-        msg["Subject"] = f"🆕 Solicitud de Tanqueo GLP - {ubicacion} - Cod: {codigo_pedido}"
-        msg["From"] = email_from
-        msg["To"] = ", ".join(destinatarios)
-        msg["Message-ID"] = make_msgid()
-        msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_from
-
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, destinatarios, msg.as_string())
-        return True
-    except Exception as e:
-        app.logger.error(f"⛔ Error al enviar correo GLP: {e}")
-        return False
+    return _despachar_correo_smtp(
+        asunto=f"🆕 Solicitud de Tanqueo GLP - {ubicacion} - Cod: {codigo_pedido}",
+        cuerpo_html=cuerpo,
+        destinatarios=destinatarios,
+        cc_list=[cfg["email_admin"]] if cfg["email_admin"] else None,
+        async_send=True
+    )
 
 
 def _enviar_alerta_desviacion_tanqueo(
     empresa, ubicacion, lote_id, proveedor_principal, op_id,
     masa_esperada_total, masa_facturada_total, desvio_total_pct, dens_prom, tanques
 ):
-    """Envía correo de alerta de desviación (>8%) con diseño corporativo."""
+    """Envía correo de alerta de desviación (>8%) en segundo plano sin bloquear el celular."""
     cfg = _get_glp_settings()
-    email_user = cfg["email_user"]
-    email_pass = cfg["email_pass"]
-    email_from = cfg["email_from"]
-    email_baqone = cfg["email_alert_baqone"]
-
-    if not email_user or not email_pass:
-        return False
+    email_baqone = cfg["email_alert_baqone"] or cfg["email_admin"]
 
     destinatarios = _obtener_emails_proveedor(proveedor_principal)
     if email_baqone and email_baqone not in destinatarios:
         destinatarios.append(email_baqone)
+    if cfg["email_admin"] and cfg["email_admin"] not in destinatarios:
+        destinatarios.append(cfg["email_admin"])
+
     if not destinatarios:
+        app.logger.error(f"⛔ Sin destinatarios para alerta de desviación en {ubicacion}.")
         return False
 
     items_html = ""
@@ -1042,7 +1398,7 @@ def _enviar_alerta_desviacion_tanqueo(
 
         items_html += f"""
             <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 8px;"><strong>{num}</strong></td>
+                <td style="padding: 8px;"><strong>{html.escape(str(num))}</strong></td>
                 <td style="padding: 8px;">{round(ni,1)}% → {round(nf,1)}%</td>
                 <td style="padding: 8px;">{round(delta,1)}%</td>
                 <td style="padding: 8px;">{round(kg_esp,1)} kg</td>
@@ -1079,14 +1435,14 @@ def _enviar_alerta_desviacion_tanqueo(
                 <div class="alert-box">
                     Desviación detectada: {round(desvio_total_pct, 2)}%
                 </div>
-                <p>Se ha registrado un tanqueo con una diferencia significativa entre la masa esperada y la facturada ({empresa} - Lote {lote_id}).</p>
+                <p>Se ha registrado un tanqueo con una diferencia significativa entre la masa esperada y la facturada ({html.escape(str(empresa))} - Lote {html.escape(str(lote_id))}).</p>
                 <div class="info-grid">
-                    <div class="info-item"><span class="info-label">Sede</span><span class="info-value">{ubicacion}</span></div>
-                    <div class="info-item"><span class="info-label">Proveedor</span><span class="info-value">{proveedor_principal}</span></div>
+                    <div class="info-item"><span class="info-label">Sede</span><span class="info-value">{html.escape(str(ubicacion))}</span></div>
+                    <div class="info-item"><span class="info-label">Proveedor</span><span class="info-value">{html.escape(str(proveedor_principal))}</span></div>
                     <div class="info-item"><span class="info-label">Masa Esperada (Total)</span><span class="info-value">{round(masa_esperada_total, 2)} kg</span></div>
                     <div class="info-item"><span class="info-label" style="color: #c62828;">Masa Facturada (Total)</span><span class="info-value" style="color: #c62828;">{round(masa_facturada_total, 2)} kg</span></div>
                     <div class="info-item"><span class="info-label">Densidad Promedio</span><span class="info-value">{round(dens_prom, 3)} kg/gal</span></div>
-                    <div class="info-item"><span class="info-label">ID Operación</span><span class="info-value">{op_id}</span></div>
+                    <div class="info-item"><span class="info-label">ID Operación</span><span class="info-value">{html.escape(str(op_id))}</span></div>
                 </div>
                 <h3>Detalle por Tanque:</h3>
                 <table>
@@ -1115,41 +1471,27 @@ def _enviar_alerta_desviacion_tanqueo(
     </html>
     """
 
-    try:
-        msg = MIMEText(cuerpo, "html", "utf-8")
-        msg["Subject"] = f"🚨 Alerta: Desviación Tanqueo {round(desvio_total_pct,1)}% - {ubicacion}"
-        msg["From"] = email_from
-        msg["To"] = ", ".join(destinatarios)
-        msg["Message-ID"] = make_msgid()
-        msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_from
-
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, destinatarios, msg.as_string())
-        return True
-    except Exception as e:
-        app.logger.error(f"⛔ Error al enviar correo desviación: {e}")
-        return False
+    return _despachar_correo_smtp(
+        asunto=f"🚨 Alerta: Desviación Tanqueo {round(desvio_total_pct,1)}% - {ubicacion}",
+        cuerpo_html=cuerpo,
+        destinatarios=destinatarios,
+        async_send=True
+    )
 
 
 def _enviar_alerta_diferencia_saldos(empresa, ubicacion, usuario, lote_id, tanques_alerta):
-    """Envía correo corporativo si hay caída > 10% en inicio de calefacción (Flameo)."""
-    cfg = _get_glp_settings()
-    email_user = cfg["email_user"]
-    email_pass = cfg["email_pass"]
-    email_from = cfg["email_from"]
-    email_admin = cfg["email_admin"]
-
-    if not email_user or not email_pass or not tanques_alerta:
+    """Envía correo corporativo en segundo plano si hay caída > 10% en inicio de calefacción (Flameo)."""
+    if not tanques_alerta:
         return False
+
+    cfg = _get_glp_settings()
+    email_admin = cfg["email_admin"]
 
     items_html = ""
     for t in tanques_alerta:
         items_html += f"""
             <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 8px; text-align: center;"><strong>{t['numero']}</strong></td>
+                <td style="padding: 8px; text-align: center;"><strong>{html.escape(str(t['numero']))}</strong></td>
                 <td style="padding: 8px; text-align: center;">{round(t['nivel_anterior'], 1)}%</td>
                 <td style="padding: 8px; text-align: center;">{round(t['nivel_nuevo'], 1)}%</td>
                 <td style="padding: 8px; background-color: #ffebee; color: #c62828; text-align: center;"><strong>-{round(t['diferencia'], 1)}%</strong></td>
@@ -1186,10 +1528,10 @@ def _enviar_alerta_diferencia_saldos(empresa, ubicacion, usuario, lote_id, tanqu
                     <strong>Atención:</strong> Se ha detectado una caída de nivel de gas mayor al 10% durante el período de vacío sanitario (flameo) en el inicio de un nuevo lote.
                 </div>
                 <div class="info-grid">
-                    <div class="info-item"><span class="info-label">Empresa</span><span class="info-value">{empresa}</span></div>
-                    <div class="info-item"><span class="info-label">Sede</span><span class="info-value">{ubicacion}</span></div>
-                    <div class="info-item"><span class="info-label">Lote Iniciado</span><span class="info-value">{lote_id}</span></div>
-                    <div class="info-item"><span class="info-label">Usuario Operador</span><span class="info-value">{usuario}</span></div>
+                    <div class="info-item"><span class="info-label">Empresa</span><span class="info-value">{html.escape(str(empresa))}</span></div>
+                    <div class="info-item"><span class="info-label">Sede</span><span class="info-value">{html.escape(str(ubicacion))}</span></div>
+                    <div class="info-item"><span class="info-label">Lote Iniciado</span><span class="info-value">{html.escape(str(lote_id))}</span></div>
+                    <div class="info-item"><span class="info-label">Usuario Operador</span><span class="info-value">{html.escape(str(usuario))}</span></div>
                 </div>
                 <h3 style="color: #444; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Detalle de Tanques Afectados</h3>
                 <table>
@@ -1217,39 +1559,72 @@ def _enviar_alerta_diferencia_saldos(empresa, ubicacion, usuario, lote_id, tanqu
     </html>
     """
 
-    try:
-        msg = MIMEText(cuerpo, "html", "utf-8")
-        msg["Subject"] = f"🚨 Alerta Saldo GLP (>10%) Flameo - Sede: {ubicacion}"
-        msg["From"] = email_from
-        msg["To"] = email_admin
-        msg["Message-ID"] = make_msgid()
-        msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_from
-
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, [email_admin], msg.as_string())
-        return True
-    except Exception as e:
-        app.logger.error(f"⛔ Error al enviar alerta de flameo: {e}")
-        return False
+    return _despachar_correo_smtp(
+        asunto=f"🚨 Alerta Saldo GLP (>10%) Flameo - Sede: {ubicacion}",
+        cuerpo_html=cuerpo,
+        destinatarios=[email_admin],
+        async_send=True
+    )
 
 
-def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principal, tanques, codigo_pedido):
-    """Envía solicitud automática de tanqueo al iniciar calefacción (<70%)."""
+def _enviar_alerta_sin_proveedor_inicio(empresa, ubicacion, usuario, lote_id, tanques):
+    """Notifica a administración cuando un inicio arranca con tanques <70% pero la sede no tiene proveedor configurado."""
     cfg = _get_glp_settings()
-    email_user = cfg["email_user"]
-    email_pass = cfg["email_pass"]
-    email_from = cfg["email_from"]
-
-    if not email_user or not email_pass:
+    if not cfg["email_admin"]:
         return False
 
-    destinatarios = _obtener_emails_proveedor(proveedor_principal)
-    if not destinatarios and email_user:
-        destinatarios = [email_user]
-    if not destinatarios:
+    detalle = ", ".join([f"{t.get('numero')}: {t.get('nivel')}%" for t in (tanques or [])])
+    cuerpo = f"""
+    <!DOCTYPE html>
+    <html>
+    <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #fff3e0;">
+        <div style="background: #ffffff; max-width: 550px; margin: 0 auto; padding: 20px; border-left: 5px solid #ef6c00; border-radius: 6px;">
+            <h2 style="color: #e65100; margin-top: 0;">⚠️ Inicio con Nivel Bajo (&lt;70%) Sin Proveedor Asignado</h2>
+            <p>Se inició calefacción con tanques por debajo del 70%, pero <strong>no se pudo generar pedido automático</strong> porque la sede no tiene proveedor configurado en <code>tanques_sedes</code>.</p>
+            <ul>
+                <li><strong>Empresa:</strong> {html.escape(str(empresa))}</li>
+                <li><strong>Sede:</strong> {html.escape(str(ubicacion))}</li>
+                <li><strong>Lote:</strong> {html.escape(str(lote_id))}</li>
+                <li><strong>Operador:</strong> {html.escape(str(usuario))}</li>
+                <li><strong>Tanques bajos:</strong> {html.escape(detalle)}</li>
+            </ul>
+        </div>
+    </body>
+    </html>
+    """
+    return _despachar_correo_smtp(
+        asunto=f"⚠️ URGENTE: Inicio <70% sin proveedor asignado - {ubicacion}",
+        cuerpo_html=cuerpo,
+        destinatarios=[cfg["email_admin"]],
+        async_send=True
+    )
+
+
+def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principal, tanques, codigo_pedido, ctx_audit=None):
+    """
+    Envía orden automática de suministro al iniciar calefacción (<70%) en hilo asíncrono.
+    - SOLO actualiza estatus_flujo = 'enviado_auto' si el proveedor tiene correo real y SMTP confirma envío.
+    - Si el proveedor NO tiene correo en BD, mantiene 'pendiente_envio_auto' y alerta a administración.
+    """
+    cfg = _get_glp_settings()
+    destinatarios_prov = _obtener_emails_proveedor(proveedor_principal)
+
+    if not destinatarios_prov:
+        app.logger.error(
+            f"⛔ Proveedor '{proveedor_principal}' sin email en BD. El pedido {codigo_pedido} queda en 'pendiente_envio_auto'."
+        )
+        if cfg["email_admin"]:
+            _despachar_correo_smtp(
+                asunto=f"⚠️ ACCIÓN MANUAL REQUERIDA: Pedido {codigo_pedido} sin email de proveedor ({ubicacion})",
+                cuerpo_html=(
+                    f"<p>El sistema generó el pedido automático de arranque <b>{html.escape(str(codigo_pedido))}</b> "
+                    f"para la sede <b>{html.escape(str(ubicacion))}</b> (Lote <b>{html.escape(str(lote_id))}</b>), "
+                    f"pero el proveedor <b>{html.escape(str(proveedor_principal))}</b> no tiene correos registrados en <code>proveedores</code>.</p>"
+                    f"<p>El pedido permanece en estado <code>pendiente_envio_auto</code> para gestión manual.</p>"
+                ),
+                destinatarios=[cfg["email_admin"]],
+                async_send=True
+            )
         return False
 
     items_html = ""
@@ -1263,7 +1638,7 @@ def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principa
 
         items_html += f"""
             <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 10px; text-align: center;"><strong>{num}</strong></td>
+                <td style="padding: 10px; text-align: center;"><strong>{html.escape(str(num))}</strong></td>
                 <td style="padding: 10px; text-align: center; color: #d9534f;">{nivel}%</td>
                 <td style="padding: 10px; text-align: center; font-weight:bold; color: #015249;">80%</td>
             </tr>
@@ -1276,17 +1651,17 @@ def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principa
         <div style="background-color: #ffffff; max-width: 500px; margin: 0 auto; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden;">
             <div style="background-color: #015249; color: white; padding: 20px; text-align: center;">
                 <h2 style="margin: 0; font-size: 22px;">Orden de Suministro GLP</h2>
-                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">Protocolo de Inicio de Calefacción ({empresa})</p>
+                <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">Protocolo de Inicio de Calefacción ({html.escape(str(empresa))})</p>
             </div>
             <div style="padding: 25px;">
-                <p style="color: #333; margin-bottom: 15px;">Estimado proveedor <strong>{proveedor_principal}</strong>,</p>
+                <p style="color: #333; margin-bottom: 15px;">Estimado proveedor <strong>{html.escape(str(proveedor_principal))}</strong>,</p>
                 <p style="color: #555; line-height: 1.5;">
-                    Se ha iniciado un nuevo ciclo productivo en la sede <strong>{ubicacion}</strong> (Lote: {lote_id}).
+                    Se ha iniciado un nuevo ciclo productivo en la sede <strong>{html.escape(str(ubicacion))}</strong> (Lote: {html.escape(str(lote_id))}).
                     Se solicita programar el suministro para llevar los tanques al <strong>80%</strong>.
                 </p>
                 <div style="background-color: #e8f5e9; border: 2px dashed #015249; padding: 15px; text-align: center; margin: 25px 0; border-radius: 6px;">
                     <div style="font-size: 11px; text-transform: uppercase; color: #555; letter-spacing: 1px; margin-bottom: 5px;">CÓDIGO DE PEDIDO</div>
-                    <div style="font-size: 26px; font-weight: 800; color: #015249;">{codigo_pedido}</div>
+                    <div style="font-size: 26px; font-weight: 800; color: #015249;">{html.escape(str(codigo_pedido))}</div>
                 </div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                     <thead style="background-color: #f8f9fa;">
@@ -1312,24 +1687,46 @@ def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principa
     </html>
     """
 
-    try:
-        msg = MIMEText(cuerpo, "html", "utf-8")
-        msg["Subject"] = f"✅ Pedido Inicial: {ubicacion} - Cod: {codigo_pedido}"
-        msg["From"] = email_from
-        msg["To"] = ", ".join(destinatarios)
-        msg["Message-ID"] = make_msgid()
-        msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_from
+    ctx_copia = dict(ctx_audit) if isinstance(ctx_audit, dict) else {
+        "empresa": empresa,
+        "id_empresa": 0,
+        "usuario": "Sistema SMTP",
+        "cedula": "N/D"
+    }
 
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, destinatarios, msg.as_string())
-        return True
-    except Exception as e:
-        print(f"Error email inicio: {e}")
-        return False
+    def _marcar_enviado_auto_bd():
+        for intento_db in range(3):
+            try:
+                with mysql.connection.cursor() as cur_post:
+                    cur_post.execute("""
+                        UPDATE pedidos_gas_glp
+                        SET estatus_flujo = 'enviado_auto'
+                        WHERE codigo_pedido = %s
+                          AND TRIM(UPPER(cliente)) = TRIM(UPPER(%s))
+                    """, (codigo_pedido, empresa))
+                    _registrar_operacion_bqa_one(
+                        cur_post,
+                        ctx_copia,
+                        f"Confirmación envío SMTP proveedor ({proveedor_principal}) - Pedido: {codigo_pedido} - Sede: {ubicacion}",
+                        backend_emisor="SMTP_AUTO_GLP"
+                    )
+                    mysql.connection.commit()
+                break
+            except OperationalError as e_op:
+                mysql.connection.rollback()
+                if e_op.args and e_op.args[0] == 1213 and intento_db < 2:
+                    time.sleep(0.25 * (intento_db + 1))
+                    continue
+                raise e_op
 
+    return _despachar_correo_smtp(
+        asunto=f"✅ Pedido Inicial: {ubicacion} - Cod: {codigo_pedido}",
+        cuerpo_html=cuerpo,
+        destinatarios=destinatarios_prov,
+        cc_list=[cfg["email_admin"]] if cfg["email_admin"] else None,
+        async_send=True,
+        on_success_db=_marcar_enviado_auto_bd
+    )
 
 # ==========================================
 # CEREBRO MATEMÁTICO & COPILOTO MULTI-TENANT
@@ -1508,8 +1905,12 @@ def _analizar_riesgo_glp(cur, id_empresa, empresa, ubicacion, lote, nivel_actual
 @bp_glp.route('/context', methods=['GET'])
 @login_required_custom
 def glp_context():
-    """Endpoint de operatividad PWA protegido por sesión activa (Ley 3)."""
+    """Endpoint de operatividad PWA protegido por sesión activa (Ley 3) y pulso oportunista de alertas."""
     ctx = _obtener_contexto_sesion()
+    try:
+        _procesar_recordatorios_vencidos_telegram()
+    except Exception:
+        pass
     return jsonify({
         "success": True,
         "message": "Servidor disponible",
@@ -1710,6 +2111,8 @@ def registrar_inicio_calefaccion():
     fecha_llegada_p = _extraer_fecha_iso(data.get('fecha_llegada_pollitos'))
     tanques = data.get('tanques', []) or []
     if not tanques:
+        if es_sync:
+            _limpiar_pendiente_sync(id_empresa, op_id)
         return jsonify({"success": False, "message": "No se recibieron tanques para iniciar calefacción."}), 400
 
     fecha = datetime.now().date()
@@ -1744,6 +2147,8 @@ def registrar_inicio_calefaccion():
                         FOR UPDATE
                     """, (id_empresa, ubicacion))
                     if cur.fetchone():
+                        if es_sync:
+                            _limpiar_pendiente_sync(id_empresa, op_id)
                         return jsonify({"success": False, "message": "⛔ YA EXISTE UN LOTE ACTIVO EN ESTA SEDE."})
 
                     cur.execute("""
@@ -1876,7 +2281,7 @@ def registrar_inicio_calefaccion():
                 raise e_op
 
         # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: AUDITORÍA SECUNDARIA, CORREOS Y TELEGRAM
+        # ZONA ESTRICTA POST-COMMIT: AUDITORÍA SECUNDARIA, CORREOS ASÍNCRONOS Y TELEGRAM
         # =========================================================
         try:
             registrar_auditoria(
@@ -1902,26 +2307,29 @@ def registrar_inicio_calefaccion():
 
         if codigo_generado and proveedor:
             try:
-                enviado = _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor, tanques_para_pedido, codigo_generado)
-                if enviado:
-                    with mysql.connection.cursor() as cur_post:
-                        cur_post.execute("""
-                            UPDATE pedidos_gas_glp
-                            SET estatus_flujo = 'enviado_auto'
-                            WHERE codigo_pedido = %s
-                              AND TRIM(UPPER(cliente)) = TRIM(UPPER(%s))
-                        """, (codigo_generado, empresa))
-                        mysql.connection.commit()
-                    if pedido_info:
-                        pedido_info["enviado"] = True
+                despachado_hilo = _enviar_alerta_pedido_inicio(
+                    empresa, ubicacion, lote_id, proveedor, tanques_para_pedido, codigo_generado, ctx_audit=ctx
+                )
+                if despachado_hilo and pedido_info:
+                    pedido_info["enviado"] = True
             except Exception as e_mail:
-                print(f"⚠️ Error envío correo inicio post-commit: {e_mail}")
+                print(f"⚠️ Error iniciando envío correo inicio post-commit: {e_mail}")
 
             try:
                 _enviar_alerta_telegram_oficial(id_empresa, ubicacion, usuario, "Bajo (Arranque)", codigo_generado)
             except Exception as e_tel:
                 print(f"⚠️ Error Telegram Pedido Inicio: {e_tel}")
+        elif tanques_para_pedido and not proveedor:
+            requiere_gas_ui = True
+            try:
+                _enviar_alerta_sin_proveedor_inicio(empresa, ubicacion, usuario, lote_id, tanques_para_pedido)
+                _enviar_alerta_telegram_oficial(
+                    id_empresa, ubicacion, usuario, "Bajo <70% (SIN PROVEEDOR EN BD)", "PENDIENTE-MANUAL"
+                )
+            except Exception as e_sin_prov:
+                print(f"⚠️ Error alertando inicio sin proveedor: {e_sin_prov}")
 
+        _limpiar_pendiente_sync(id_empresa, op_id)
         notificar_opglp_telegram(
             id_empresa, usuario, "Inicio Calefacción", ubicacion,
             fecha.strftime("%Y-%m-%d"), estado=estado_notif
@@ -1930,6 +2338,12 @@ def registrar_inicio_calefaccion():
         mensaje = "Inicio registrado correctamente."
         if pedido_info and pedido_info.get("generado"):
             mensaje += f" ✅ Se generó pedido automático ({pedido_info['codigo']})."
+
+        razon_ui = ""
+        if codigo_generado:
+            razon_ui = f"Pedido automático generado: {codigo_generado}"
+        elif tanques_para_pedido and not proveedor:
+            razon_ui = "Tanques <70% detectados. Se notificó a administración para asignar proveedor."
 
         resumen = {
             "operacion": "inicio_calefaccion",
@@ -1941,7 +2355,7 @@ def registrar_inicio_calefaccion():
             "tanques": _resumen_tanques([{"numero": t.get("numero"), "nivel": t.get("nivel"), "capacidad": t.get("capacidad")} for t in tanques]),
             "pedido_automatico": pedido_info,
             "requiere_gas": requiere_gas_ui,
-            "razon_alerta": f"Pedido automático generado: {codigo_generado}" if codigo_generado else "",
+            "razon_alerta": razon_ui,
             "dias_operacion": dias_op,
             "op_id": op_id
         }
@@ -1964,7 +2378,6 @@ def registrar_inicio_calefaccion():
             datetime.now().strftime("%Y-%m-%d"), estado="fallo"
         )
         return jsonify({"success": False, "message": f"Error interno al iniciar calefacción: {str(e)}"}), 500
-
 
 @bp_glp.route('/registrar_tanqueo', methods=['POST'])
 @login_required_custom
@@ -2285,6 +2698,7 @@ def registrar_tanqueo():
             except Exception as e_mail:
                 print(f"⛔ Error envío alerta desviación post-commit: {e_mail}")
 
+        _limpiar_pendiente_sync(id_empresa, op_id)
         notificar_opglp_telegram(
             id_empresa, usuario, "Registrar Tanqueo", ubicacion,
             fecha.strftime("%Y-%m-%d"), estado=estado_notif
@@ -2598,6 +3012,7 @@ def registrar_consumo():
             except Exception as e_sol:
                 print(f"⚠️ Error notificando solicitud de gas post-commit: {e_sol}")
 
+        _limpiar_pendiente_sync(id_empresa, op_id)
         notificar_opglp_telegram(
             id_empresa, usuario, "Registro de Consumo", ubicacion,
             fecha.strftime("%Y-%m-%d"), estado=estado_notif
@@ -2635,7 +3050,6 @@ def registrar_consumo():
             datetime.now().strftime("%Y-%m-%d"), estado="fallo"
         )
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-
 
 # ======================
 # Finalizar calefacción (VERSION PRODUCCIÓN BLINDADA POST-COMMIT)
@@ -2850,6 +3264,7 @@ def finalizar_calefaccion_batch():
         except Exception as e_aud:
             print("Error audit:", e_aud)
 
+        _limpiar_pendiente_sync(id_empresa, op_id)
         notificar_opglp_telegram(
             id_empresa, usuario, "Finalización de Calefacción", ubicacion,
             fecha.strftime("%Y-%m-%d"), estado=estado_notif
@@ -2888,7 +3303,6 @@ def finalizar_calefaccion_batch():
             datetime.now().strftime("%Y-%m-%d"), estado="fallo"
         )
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-
 
 # ==========================================
 # CONSULTA Y VALIDACIÓN DE PEDIDOS / FACTURAS
@@ -3313,14 +3727,9 @@ def anular_pedido_sin_evidencia():
 
 
 def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, factura, justificacion, usuario, perfil):
-    """Envía el correo de alerta a Gerencia con copia a la aplicación."""
+    """Envía el correo de alerta a Gerencia con copia a la aplicación de forma asíncrona."""
     cfg = _get_glp_settings()
-    email_user = cfg["email_user"]
-    email_pass = cfg["email_pass"]
     email_app = cfg["email_admin"]
-
-    if not email_user or not email_pass:
-        return
 
     cur.execute("SELECT email FROM contactos WHERE TRIM(UPPER(empresa)) = TRIM(UPPER(%s))", (cliente,))
     contactos = cur.fetchall()
@@ -3328,10 +3737,9 @@ def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, fact
     destinatarios = []
     for c in contactos:
         em = c['email'] if isinstance(c, dict) else c[0]
-        if em:
-            destinatarios.append(em)
+        if em and "@" in str(em):
+            destinatarios.append(str(em).strip())
 
-    todos_los_correos = destinatarios + [email_app]
     rol_texto = "Administrador del Sistema (Webmaster)" if "webmaster" in perfil.lower() else "Supervisor de Sede"
 
     cuerpo = f"""
@@ -3345,18 +3753,18 @@ def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, fact
             <div style="background-color: #ffebee; border-left: 4px solid #b71c1c; padding: 15px; margin: 20px 0;">
                 <p style="margin: 0; color: #c62828; font-weight: bold;">⚠️ Alerta Financiera:</p>
                 <p style="margin: 5px 0 0 0; color: #b71c1c; font-size: 14px;">
-                    Se requiere verificación contable urgente de la <b>Factura N° {factura}</b>, ya que no hay registro de ingreso al inventario físico en la granja.
+                    Se requiere verificación contable urgente de la <b>Factura N° {html.escape(str(factura))}</b>, ya que no hay registro de ingreso al inventario físico en la granja.
                 </p>
             </div>
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Cliente:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{cliente}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Sede (Granja):</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{ubicacion}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Código Pedido:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>{codigo}</b></td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Acción ejecutada por:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{rol_texto}: {usuario}</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Cliente:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{html.escape(str(cliente))}</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Sede (Granja):</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{html.escape(str(ubicacion))}</td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Código Pedido:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>{html.escape(str(codigo))}</b></td></tr>
+                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><b>Acción ejecutada por:</b></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{html.escape(rol_texto)}: {html.escape(str(usuario))}</td></tr>
             </table>
             <p style="font-weight: bold; color: #333;">Justificación registrada en el sistema:</p>
             <div style="background-color: #f5f5f5; border: 1px solid #ddd; padding: 15px; font-style: italic; color: #555; border-radius: 4px;">
-                "{justificacion}"
+                "{html.escape(str(justificacion))}"
             </div>
             <p style="margin-top: 30px; font-size: 12px; color: #999; text-align: center;">
                 Notificación generada automáticamente por BQA-ONE. Una copia de este mensaje se almacena en los servidores de la aplicación con fines de auditoría.
@@ -3366,24 +3774,16 @@ def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, fact
     </html>
     """
 
-    try:
-        msg = MIMEMultipart()
-        msg["Subject"] = f"🚨 INVESTIGACIÓN REQUERIDA: Factura sin respaldo físico - {ubicacion}"
-        msg["From"] = email_user
-        msg["To"] = ", ".join(destinatarios) if destinatarios else email_app
-        if destinatarios:
-            msg["Cc"] = email_app
-        msg["Message-ID"] = make_msgid()
-        msg["Date"] = formatdate(localtime=True)
-        msg["Reply-To"] = email_user
-        msg.attach(MIMEText(cuerpo, "html", "utf-8"))
+    lista_principal = destinatarios if destinatarios else ([email_app] if email_app else [])
+    lista_copia = [email_app] if (destinatarios and email_app) else None
 
-        with smtplib.SMTP(cfg["email_host"], cfg["email_port"]) as server:
-            server.starttls()
-            server.login(email_user, email_pass)
-            server.sendmail(email_user, todos_los_correos, msg.as_string())
-    except Exception as e:
-        print(f"⛔ Error al enviar correo de investigación: {str(e)}")
+    _despachar_correo_smtp(
+        asunto=f"🚨 INVESTIGACIÓN REQUERIDA: Factura sin respaldo físico - {ubicacion}",
+        cuerpo_html=cuerpo,
+        destinatarios=lista_principal,
+        cc_list=lista_copia,
+        async_send=True
+    )
 
 
 @bp_glp.route('/legalizar_tanqueo_extemporaneo', methods=['POST'])
@@ -3695,6 +4095,7 @@ def confirmar_arribo_pollito():
     id_empresa = ctx["id_empresa"]
     usuario = ctx["usuario"]
     op_id_req = data.get('op_id')
+    es_sync = bool(data.get('is_sync', False))
 
     try:
         poblacion_real = int(float(data.get('poblacion') or 0))
@@ -3705,12 +4106,13 @@ def confirmar_arribo_pollito():
     fecha_arribo_date = _extraer_fecha_iso(fecha_arribo_raw)
 
     if not sede or not id_empresa or poblacion_real <= 0 or not fecha_arribo_date:
+        if es_sync and id_empresa and op_id_req:
+            _limpiar_pendiente_sync(id_empresa, op_id_req)
         return jsonify({
             "success": False,
             "message": "Datos incompletos: verifica la sede, la población (>0) y la fecha de arribo."
         }), 400
 
-    es_sync = bool(data.get('is_sync', False))
     ya_confirmado_previo = False
     pollitos_est = 0
     lote_nom = ""
@@ -3735,6 +4137,8 @@ def confirmar_arribo_pollito():
                     registro_row = cur.fetchone()
 
                     if not registro_row:
+                        if es_sync and op_id_req:
+                            _limpiar_pendiente_sync(id_empresa, op_id_req)
                         return jsonify({"success": False, "message": "No se encontró un lote activo en espera en esta sede."})
 
                     if isinstance(registro_row, dict):
@@ -3784,20 +4188,22 @@ def confirmar_arribo_pollito():
                     continue
                 raise e_op
 
+        _limpiar_pendiente_sync(id_empresa, op_id_req)
+
         # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: TELEGRAM SOLO SI NO ERA DUPLICADO
+        # ZONA ESTRICTA POST-COMMIT: TELEGRAM EN HTML ESCAPADO SOLO SI NO ERA DUPLICADO
         # =========================================================
         if not ya_confirmado_previo:
             cfg = _get_glp_settings()
-            prefijo_sync = "🔄 *(SYNC)* " if es_sync else ""
+            prefijo_sync = "🔄 <b>(SYNC)</b> " if es_sync else ""
             texto_est = f"{pollitos_est:,}" if pollitos_est > 0 else "No reportada"
             msg = (
-                f"{prefijo_sync}🐣 *ALOJAMIENTO CONFIRMADO*\n"
-                f"📍 *Sede:* {sede}\n"
-                f"👤 *Operador:* {usuario}\n"
-                f"🔢 *Población Real:* {poblacion_real:,} (Est: {texto_est})\n"
-                f"📅 *Arribo:* {fecha_arribo_date.strftime('%Y-%m-%d')}\n"
-                f"✅ El reloj del lote *{lote_nom}* ha iniciado."
+                f"{prefijo_sync}🐣 <b>ALOJAMIENTO CONFIRMADO</b>\n"
+                f"📍 <b>Sede:</b> {_esc_tg(sede)}\n"
+                f"👤 <b>Operador:</b> {_esc_tg(usuario)}\n"
+                f"🔢 <b>Población Real:</b> {poblacion_real:,} (Est: {_esc_tg(texto_est)})\n"
+                f"📅 <b>Arribo:</b> {fecha_arribo_date.strftime('%Y-%m-%d')}\n"
+                f"✅ El reloj del lote <b>{_esc_tg(lote_nom)}</b> ha iniciado."
             )
             try:
                 chat_ids = _obtener_chat_ids_empresa(id_empresa)
@@ -3832,8 +4238,11 @@ def confirmar_arribo_pollito():
     except Exception as e:
         mysql.connection.rollback()
         print(traceback.format_exc())
+        notificar_opglp_telegram(
+            id_empresa, usuario, "Confirmar Llegada del Pollito", sede or "Sede en campo",
+            datetime.now().strftime("%Y-%m-%d"), estado="fallo"
+        )
         return jsonify({"success": False, "message": f"Error confirmando arribo: {str(e)}"}), 500
-
 
 # ==========================================
 # RUTA PARA ANÁLISIS DE LOTE (DASHBOARD)
@@ -3982,19 +4391,91 @@ def notificar_intento_sync():
 @login_required_custom
 def notificar_operaciones_pendientes_background():
     """
-    Ruta disparada silenciosamente por la PWA con X-CSRFToken activo (Ley 4)
-    cuando los 3 reintentos de red se agotan y el registro pasa a IndexedDB.
+    Registra en el monitor horario del servidor (current_app.config) las operaciones
+    retenidas en IndexedDB para notificar a Telegram cada 1 hora hasta que se sincronicen.
+    Mantiene @login_required_custom y CSRF activo (Leyes 3 y 4).
     """
     try:
         data = request.get_json(force=True, silent=True) or {}
         ctx = _obtener_contexto_sesion(data)
-        sede = _normalize_sede(data.get('sede')) or 'Sede en campo'
-        fecha = datetime.now().strftime("%Y-%m-%d %H:%M")
+        id_empresa = ctx["id_empresa"]
+        usuario = ctx["usuario"]
 
-        notificar_opglp_telegram(
-            ctx["id_empresa"], ctx["usuario"],
-            "Operación Retenida Offline", sede, fecha, estado="pendientes"
-        )
+        if not id_empresa:
+            return jsonify({"success": False, "message": "Sesión inválida."}), 400
+
+        operaciones = data.get('operaciones')
+        if isinstance(operaciones, list) and len(operaciones) > 0:
+            for op in operaciones:
+                if not isinstance(op, dict):
+                    continue
+                sede_op = _normalize_sede(op.get('sede')) or 'Sede en campo'
+                nombre_op = str(op.get('operacion') or 'Operación GLP').strip()
+                op_id = str(op.get('op_id') or '').strip()
+                if not op_id:
+                    op_id = f"legacy_{sede_op}_{nombre_op}"
+                _registrar_pendiente_sync(id_empresa, usuario, sede_op, nombre_op, op_id)
+        else:
+            sede = _normalize_sede(data.get('sede')) or 'Sede en campo'
+            nombre_op = str(data.get('operacion') or 'Operación Retenida Offline').strip()
+            op_id = str(data.get('op_id') or f"legacy_{sede}_{nombre_op}").strip()
+            _registrar_pendiente_sync(id_empresa, usuario, sede, nombre_op, op_id)
+
         return jsonify({"success": True})
     except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@bp_glp.route('/limpiar_pendientes_rechazados', methods=['POST'])
+@login_required_custom
+def limpiar_pendientes_rechazados():
+    """
+    Elimina del monitor horario aquellas operaciones retenidas que fueron descartadas
+    definitivamente por reglas de negocio durante flushOfflineQueue y registra la traza
+    en registro_operaciones_bqa_one (Ley 8) para silenciar también al resto de workers WSGI.
+    """
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+        ctx = _obtener_contexto_sesion(data)
+        id_empresa = ctx["id_empresa"]
+        if not id_empresa:
+            return jsonify({"success": False, "message": "Sesión inválida."}), 400
+
+        op_ids_limpios = []
+        op_ids = data.get('op_ids') or []
+        if isinstance(op_ids, list):
+            for oid in op_ids:
+                oid_str = str(oid or '').strip()
+                if oid_str:
+                    _limpiar_pendiente_sync(id_empresa, oid_str)
+                    op_ids_limpios.append(oid_str)
+
+        if op_ids_limpios:
+            for intento in range(3):
+                try:
+                    with mysql.connection.cursor() as cur:
+                        _registrar_operacion_bqa_one(
+                            cur,
+                            ctx,
+                            {
+                                "accion": "descarte_pendientes_offline_rechazados",
+                                "op_ids_descartados": op_ids_limpios
+                            },
+                            backend_emisor="SYNC_CLEANUP_GLP"
+                        )
+                        mysql.connection.commit()
+                    break
+                except OperationalError as e_op:
+                    mysql.connection.rollback()
+                    if e_op.args and e_op.args[0] == 1213 and intento < 2:
+                        time.sleep(0.25 * (intento + 1))
+                        continue
+                    raise e_op
+
+        return jsonify({"success": True})
+    except Exception as e:
+        try:
+            mysql.connection.rollback()
+        except Exception:
+            pass
         return jsonify({"success": False, "message": str(e)}), 500

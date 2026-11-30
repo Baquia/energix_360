@@ -1,4 +1,6 @@
 # enlazar_bot_dev.py
+import os
+import json
 import telebot
 import MySQLdb
 import threading
@@ -9,50 +11,35 @@ from telebot.apihelper import ApiTelegramException
 # =======================================================
 # CONFIGURACIÓN DE ENTORNO Y BASE DE DATOS
 # =======================================================
-ENTORNO = "produccion"
+ENTORNO = os.environ.get("BQA_ENTORNO", "produccion").strip().lower()
 
 if ENTORNO == "desarrollo":
-    DB_HOST = "127.0.0.1"
-    DB_USER = "root"
-    DB_PASS = ""
-    DB_NAME = "energix_360"
+    DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
+    DB_USER = os.environ.get("DB_USER", "root")
+    DB_PASS = os.environ.get("DB_PASS", "")
+    DB_NAME = os.environ.get("DB_NAME", "energix_360")
 else:
-    DB_HOST = "baquiasoft.mysql.pythonanywhere-services.com"
-    DB_USER = "baquiasoft"
-    DB_PASS = "Ataraxia123*/"
-    DB_NAME = "baquiasoft$energix_v2"
+    DB_HOST = os.environ.get("DB_HOST", "baquiasoft.mysql.pythonanywhere-services.com")
+    DB_USER = os.environ.get("DB_USER", "baquiasoft")
+    DB_PASS = os.environ.get("DB_PASS", "Ataraxia123*/")
+    DB_NAME = os.environ.get("DB_NAME", "baquiasoft$energix_v2")
 
-# Token original del módulo GLP
-TOKEN_GLP = "8526515342:AAFDZuD3Qu-3Sc5VRfN9Wf_NoGh44YE25oE"
-
-# Token del módulo Transporte Especial
-TOKEN_ESPECIAL = "8841682239:AAFOj8TpeOW4ulhIkNoIyGaTZ2MLlI9ydVo"
+TOKEN_GLP = os.environ.get("TELEGRAM_TOKEN_GLP", "8526515342:AAFDZuD3Qu-3Sc5VRfN9Wf_NoGh44YE25oE")
+TOKEN_ESPECIAL = os.environ.get("TELEGRAM_TOKEN_ESPECIAL", "8841682239:AAFOj8TpeOW4ulhIkNoIyGaTZ2MLlI9ydVo")
+TOKEN_CARGA = os.environ.get("TELEGRAM_TOKEN_CARGA", "9048182085:AAEKMgL6cCWbybgZtvbQfov29B-FIJ1uWNo")
 
 bot_glp = telebot.TeleBot(TOKEN_GLP)
 bot_especial = telebot.TeleBot(TOKEN_ESPECIAL)
-
-# Limpiar Webhooks antes de iniciar Polling
-try:
-    bot_glp.remove_webhook()
-    print("DEBUG 🧹 [GLP]: Webhook eliminado correctamente.")
-except Exception as e:
-    print(f"DEBUG ⚠️ [GLP]: Error al eliminar webhook: {e}")
-
-try:
-    bot_especial.remove_webhook()
-    print("DEBUG 🧹 [ESPECIAL]: Webhook eliminado correctamente.")
-except Exception as e:
-    print(f"DEBUG ⚠️ [ESPECIAL]: Error al eliminar webhook: {e}")
+bot_carga = telebot.TeleBot(TOKEN_CARGA)
 
 # =======================================================
 # LÓGICA BOT 1: GLP
 # =======================================================
 @bot_glp.message_handler(commands=['start'])
 def enviar_bienvenida_glp(message):
-    print(f"DEBUG 🔍 [GLP]: Recibido /start de {message.chat.first_name} (ID: {message.chat.id}) a las {time.strftime('%X')}")
+    print(f"DEBUG 🔍 [GLP]: Recibido /start de {message.chat.first_name}")
     markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    boton = telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True)
-    markup.add(boton)
+    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
     bot_glp.reply_to(message, "👋 Hola. Presiona el botón abajo para vincular tu cuenta de GLP:", reply_markup=markup)
 
 @bot_glp.message_handler(content_types=['contact'])
@@ -64,10 +51,9 @@ def recibir_contacto_glp(message):
 # =======================================================
 @bot_especial.message_handler(commands=['start'])
 def enviar_bienvenida_especial(message):
-    print(f"DEBUG 🔍 [ESPECIAL]: Recibido /start de {message.chat.first_name} (ID: {message.chat.id}) a las {time.strftime('%X')}")
+    print(f"DEBUG 🔍 [ESPECIAL]: Recibido /start de {message.chat.first_name}")
     markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    boton = telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True)
-    markup.add(boton)
+    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
     bot_especial.reply_to(message, "🚐 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Especial:", reply_markup=markup)
 
 @bot_especial.message_handler(content_types=['contact'])
@@ -75,124 +61,221 @@ def recibir_contacto_especial(message):
     procesar_contacto(message, bot_especial, "Transporte Especial")
 
 # =======================================================
-# FUNCIÓN COMPARTIDA DE BASE DE DATOS
+# LÓGICA BOT 3: TRANSPORTE CARGA
 # =======================================================
-NUMERO_WEBMASTER = "3150777490"
+@bot_carga.message_handler(commands=['start'])
+def enviar_bienvenida_carga(message):
+    print(f"DEBUG 🔍 [CARGA]: Recibido /start de {message.chat.first_name}")
+    markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
+    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
+    bot_carga.reply_to(message, "🚛 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Carga:", reply_markup=markup)
 
+@bot_carga.message_handler(content_types=['contact'])
+def recibir_contacto_carga(message):
+    procesar_contacto(message, bot_carga, "Transporte Carga")
+
+# =======================================================
+# LÓGICA DE BASE DE DATOS, FILTRO DE PERFILES Y AUDITORÍA LEY 8
+# =======================================================
 def procesar_contacto(message, bot_instance, modulo_nombre):
-    if message.contact:
-        tel = message.contact.phone_number.replace("+", "").replace(" ", "")
-        tel_busqueda = tel[-9:] 
-        chat_id = message.chat.id
+    if not message.contact:
+        return
 
-        print(f"DEBUG 📞 [{modulo_nombre}]: Procesando contacto {tel}. Buscando: %{tel_busqueda}")
+    tel = str(message.contact.phone_number or "").replace("+", "").replace(" ", "").strip()
+    tel_busqueda = tel[-9:]
+    chat_id = str(message.chat.id)
 
-        conn = None
-        cur = None
-        try:
-            conn = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME, connect_timeout=10)
-            cur = conn.cursor(MySQLdb.cursors.DictCursor) 
-            
-            # EXCEPCIÓN EXCLUSIVA: Si el número recibido es el del Webmaster (3150777490)
-            if tel_busqueda in NUMERO_WEBMASTER or NUMERO_WEBMASTER in tel:
-                if modulo_nombre == "Transporte Especial":
-                    query_sql = """
-                        SELECT id, nombre, empresa_id 
-                        FROM usuarios 
-                        WHERE telefono LIKE %s 
-                          AND empresa_id IS NOT NULL 
-                          AND perfil IN ('operador_flotaespecial', 'controlador_flotaespecial')
-                    """
-                else:
-                    query_sql = """
-                        SELECT id, nombre, empresa_id 
-                        FROM usuarios 
-                        WHERE telefono LIKE %s 
-                          AND empresa_id IS NOT NULL 
-                          AND (perfil NOT IN ('operador_flotaespecial', 'controlador_flotaespecial') OR perfil IS NULL)
-                    """
-            else:
-                # REGLA ESTÁNDAR: Para todos los demás números de la plataforma
-                query_sql = """
-                    SELECT id, nombre, empresa_id 
-                    FROM usuarios 
-                    WHERE telefono LIKE %s 
-                      AND empresa_id IS NOT NULL
-                """
+    print(f"DEBUG 📞 [{modulo_nombre}]: Procesando contacto {tel}. Buscando: %{tel_busqueda}")
 
-            cur.execute(query_sql, (f"%{tel_busqueda}",))
-            usuarios = cur.fetchall()
-
-            if len(usuarios) == 0:
-                print(f"DEBUG ❌ [{modulo_nombre}]: No se encontró nadie en la BD.")
-                bot_instance.reply_to(message, f"El número {tel} no está registrado en el sistema para {modulo_nombre}.")
-            elif len(usuarios) > 1:
-                print(f"DEBUG ⚠️ [{modulo_nombre}]: Se encontraron {len(usuarios)} usuarios duplicados.")
-                bot_instance.reply_to(message, "Error: Tu número está duplicado en el sistema. Contacta a soporte.")
-            else:
-                user = usuarios[0]
-                print(f"DEBUG ✅ [{modulo_nombre}]: Vinculando a {user['nombre']} (Empresa ID: {user['empresa_id']})...")
-                
-                cur.execute("UPDATE usuarios SET telegram_id = %s WHERE id = %s AND empresa_id = %s", (str(chat_id), user['id'], user['empresa_id']))
-                conn.commit()
-                bot_instance.reply_to(message, f"✅ ¡Vínculo exitoso en {modulo_nombre} para {user['nombre']}!")
-
-        except MySQLdb.Error as e:
-            print(f"DEBUG 🔥 [{modulo_nombre}]: Error de BD MySQL: {e}")
-            bot_instance.reply_to(message, "Error interno de servidor al conectar con la base de datos.")
-        except Exception as e:
-            print(f"DEBUG 🔥 [{modulo_nombre}]: Error general: {e}")
-            bot_instance.reply_to(message, "Ocurrió un error inesperado.")
-        finally:
-            if cur:
-                try: cur.close()
-                except: pass
-            if conn:
-                try: conn.close()
-                except: pass
-
-# =======================================================
-# MOTORES DE EJECUCIÓN EN PARALELO
-# =======================================================
-def correr_bot_glp():
-    print("🚀 BOT GLP CORRIENDO...")
-    while True:
-        try:
-            bot_glp.infinity_polling(timeout=60, long_polling_timeout=30, skip_pending=True)
-        except ApiTelegramException as e:
-            print(f"DEBUG 🔥 [GLP]: ApiTelegramException: {e}. Reconectando en 5s...")
-            time.sleep(5)
-        except Exception as e:
-            print(f"DEBUG 🔥 [GLP]: Excepción general en polling: {e}. Reconectando en 5s...")
-            time.sleep(5)
-
-def correr_bot_especial():
-    print("🚐 BOT TRANSPORTE ESPECIAL CORRIENDO...")
-    while True:
-        try:
-            bot_especial.infinity_polling(timeout=60, long_polling_timeout=30, skip_pending=True)
-        except ApiTelegramException as e:
-            print(f"DEBUG 🔥 [ESPECIAL]: ApiTelegramException: {e}. Reconectando en 5s...")
-            time.sleep(5)
-        except Exception as e:
-            print(f"DEBUG 🔥 [ESPECIAL]: Excepción general en polling: {e}. Reconectando en 5s...")
-            time.sleep(5)
-
-if __name__ == "__main__":
-    print(f"Iniciando servicios Telegram BQA-ONE (Entorno: {ENTORNO.upper()})...")
-    
-    hilo_glp = threading.Thread(target=correr_bot_glp)
-    hilo_especial = threading.Thread(target=correr_bot_especial)
-    
-    hilo_glp.daemon = True
-    hilo_especial.daemon = True
-
-    hilo_glp.start()
-    hilo_especial.start()
-    
+    conn = None
+    cur = None
     try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        print("\nDeteniendo servicios de Telegram BQA-ONE...")
-        sys.exit(0)
+        conn = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME, connect_timeout=10, charset="utf8mb4")
+        cur = conn.cursor(MySQLdb.cursors.DictCursor)
+
+        # Filtro de perfiles aplicado a TODOS los usuarios para evitar colisión entre los 3 bots
+        if modulo_nombre == "Transporte Especial":
+            query_sql = """
+                SELECT *
+                FROM usuarios
+                WHERE telefono LIKE %s
+                  AND empresa_id IS NOT NULL
+                  AND TRIM(LOWER(perfil)) IN ('operador_flotaespecial', 'controlador_flotaespecial')
+            """
+        elif modulo_nombre == "Transporte Carga":
+            query_sql = """
+                SELECT *
+                FROM usuarios
+                WHERE telefono LIKE %s
+                  AND empresa_id IS NOT NULL
+                  AND TRIM(LOWER(perfil)) IN ('operador_flotacarga', 'gestor_flotacarga', 'controlador_transportecarga', 'operador_bascula')
+            """
+        else:
+            query_sql = """
+                SELECT *
+                FROM usuarios
+                WHERE telefono LIKE %s
+                  AND empresa_id IS NOT NULL
+                  AND (
+                      perfil IS NULL
+                      OR TRIM(LOWER(perfil)) NOT IN (
+                          'operador_flotaespecial',
+                          'controlador_flotaespecial',
+                          'operador_flotacarga',
+                          'gestor_flotacarga',
+                          'controlador_transportecarga',
+                          'operador_bascula'
+                      )
+                  )
+            """
+
+        cur.execute(query_sql, (f"%{tel_busqueda}",))
+        usuarios = cur.fetchall()
+
+        if len(usuarios) == 0:
+            bot_instance.reply_to(message, f"El número {tel} no está registrado en tu perfil de {modulo_nombre}.")
+            return
+
+        # Actualizar vínculo en todos los registros válidos del mismo titular en este módulo (con bloqueo FOR UPDATE y Ley 1)
+        nombres_vinculados = []
+        for intento in range(3):
+            try:
+                nombres_vinculados = []
+                for user in usuarios:
+                    uid = user['id']
+                    emp_id = int(user['empresa_id'])
+                    nombre_u = str(user.get('nombre') or user.get('usuario') or 'Usuario').strip()
+                    empresa_nom = str(user.get('empresa') or f"Empresa_{emp_id}").strip()
+                    cedula_u = str(user.get('cedula') or user.get('documento') or uid).strip()
+
+                    cur.execute(
+                        "SELECT id FROM usuarios WHERE id = %s AND empresa_id = %s FOR UPDATE",
+                        (uid, emp_id)
+                    )
+                    cur.execute(
+                        "UPDATE usuarios SET telegram_id = %s WHERE id = %s AND empresa_id = %s",
+                        (chat_id, uid, emp_id)
+                    )
+
+                    detalle_audit = json.dumps({
+                        "accion": "vincular_telegram",
+                        "modulo": modulo_nombre,
+                        "usuario_id": uid,
+                        "telefono": tel,
+                        "telegram_id": chat_id
+                    }, ensure_ascii=False)
+
+                    cur.execute("""
+                        INSERT INTO `registro_operaciones_bqa_one`
+                            (empresa, empresa_id, backend_emisor, backend, datos, usuario, cedula)
+                        VALUES
+                            (%s, %s, %s, 'enlazar_bot_dev', %s, %s, %s)
+                    """, (
+                        empresa_nom,
+                        emp_id,
+                        f"BOT_{modulo_nombre.upper().replace(' ', '_')}",
+                        detalle_audit,
+                        nombre_u,
+                        cedula_u
+                    ))
+
+                    if nombre_u not in nombres_vinculados:
+                        nombres_vinculados.append(nombre_u)
+
+                conn.commit()
+                break
+            except MySQLdb.OperationalError as e_op:
+                conn.rollback()
+                if e_op.args and e_op.args[0] == 1213 and intento < 2:
+                    time.sleep(0.25 * (intento + 1))
+                    continue
+                raise e_op
+
+        bot_instance.reply_to(
+            message,
+            f"✅ ¡Vínculo exitoso en {modulo_nombre} para {', '.join(nombres_vinculados)}!"
+        )
+
+    except MySQLdb.Error as e:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        print(f"⛔ Error MySQL en procesar_contacto [{modulo_nombre}]: {e}")
+        bot_instance.reply_to(message, "Error interno de servidor al conectar con la base de datos.")
+    except Exception as e_gen:
+        print(f"⛔ Error inesperado en procesar_contacto [{modulo_nombre}]: {e_gen}")
+        bot_instance.reply_to(message, "Ocurrió un error inesperado al procesar tu solicitud.")
+    finally:
+        if cur:
+            try:
+                cur.close()
+            except Exception:
+                pass
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def correr_bot(bot_instance, bot_nombre):
+    print(f"🚀 BOT {bot_nombre} CORRIENDO...")
+    while True:
+        try:
+            bot_instance.infinity_polling(timeout=60, long_polling_timeout=30, skip_pending=True)
+        except ApiTelegramException as e:
+            if getattr(e, "error_code", None) == 409:
+                print(f"⚠️ [{bot_nombre}]: Detectada otra instancia activa (409 Conflict). Pausando polling en este worker 30s...")
+                time.sleep(30)
+            else:
+                print(f"DEBUG 🔥 [{bot_nombre}]: ApiTelegramException: {e}. Reconectando en 5s...")
+                time.sleep(5)
+        except Exception as e:
+            print(f"DEBUG 🔥 [{bot_nombre}]: Excepción general en polling: {e}")
+            time.sleep(5)
+
+
+def _adquirir_candado_unico_proceso():
+    """
+    Evita que múltiples workers WSGI arranquen infinity_polling al mismo tiempo (Error 409 en Telegram),
+    sin emplear variables globales (Ley 2).
+    """
+    if getattr(iniciar_todos_los_bots, "_bots_iniciados", False):
+        return False
+
+    if os.name != "nt":
+        try:
+            import fcntl
+            lock_path = "/tmp/bqa_one_telegram_polling.lock"
+            fh = open(lock_path, "w")
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            setattr(iniciar_todos_los_bots, "_lock_fh", fh)
+        except (IOError, OSError):
+            print("ℹ️ [Telegram Bots] Otro worker ya posee el candado activo de polling. Omitiendo duplicado.")
+            return False
+        except Exception:
+            pass
+
+    setattr(iniciar_todos_los_bots, "_bots_iniciados", True)
+    return True
+
+
+def iniciar_todos_los_bots():
+    if not _adquirir_candado_unico_proceso():
+        return
+
+    print(f"Iniciando servicios Telegram BQA-ONE (Entorno: {ENTORNO.upper()})...")
+
+    bots_activos = [(bot_glp, "GLP"), (bot_especial, "ESPECIAL"), (bot_carga, "CARGA")]
+    for bot_instance, bot_name in bots_activos:
+        try:
+            bot_instance.remove_webhook()
+            print(f"DEBUG 🧹 [{bot_name}]: Webhook eliminado correctamente.")
+        except Exception as e_wh:
+            print(f"DEBUG ⚠️ [{bot_name}]: No se pudo limpiar webhook: {e_wh}")
+
+    threading.Thread(target=correr_bot, args=(bot_glp, "GLP"), daemon=True).start()
+    threading.Thread(target=correr_bot, args=(bot_especial, "TRANSPORTE ESPECIAL"), daemon=True).start()
+    threading.Thread(target=correr_bot, args=(bot_carga, "TRANSPORTE CARGA"), daemon=True).start()
