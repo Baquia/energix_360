@@ -1289,7 +1289,7 @@ def _generar_codigo_pedido(cliente_nombre, lote_id, ubicacion, proveedor, cur):
                 (%s, %s, 'generado', NOW(), %s, %s, %s)
         """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
     return codigo_pedido
-	# ==========================================
+# ==========================================
 # NOTIFICACIONES SMTP CORPORATIVAS (MOTOR ASÍNCRONO CON TIMEOUT Y SOPORTE SSL/TLS)
 # ==========================================
 def _despachar_correo_smtp(
@@ -2978,7 +2978,7 @@ def registrar_tanqueo():
         except Exception:
             pass
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-		@bp_glp.route('/registrar_consumo', methods=['POST'])
+@bp_glp.route('/registrar_consumo', methods=['POST'])
 @login_required_custom
 @paquete_ure_glp_required
 def registrar_consumo():
