@@ -316,14 +316,40 @@ function isForceOffline() {
 }
 
 function setForceOffline(v) {
-  localStorage.setItem(FORCE_OFFLINE_KEY, v ? "1" : "0");
+  const valBool = !!v;
+  localStorage.setItem(FORCE_OFFLINE_KEY, valBool ? "1" : "0");
 
-  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.controller.postMessage({
-      type: "GLP_FORCE_OFFLINE",
-      value: !!v
-    });
+  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
+    return Promise.resolve(valBool);
   }
+
+  return new Promise((resolve) => {
+    let resuelto = false;
+    const finalizar = () => {
+      if (resuelto) return;
+      resuelto = true;
+      navigator.serviceWorker.removeEventListener("message", onAck);
+      resolve(valBool);
+    };
+
+    const onAck = (event) => {
+      if (event.data && event.data.type === "GLP_FORCE_OFFLINE_ACK" && Boolean(event.data.value) === valBool) {
+        finalizar();
+      }
+    };
+
+    navigator.serviceWorker.addEventListener("message", onAck);
+    setTimeout(finalizar, 500);
+
+    try {
+      navigator.serviceWorker.controller.postMessage({
+        type: "GLP_FORCE_OFFLINE",
+        value: valBool
+      });
+    } catch (_) {
+      finalizar();
+    }
+  });
 }
 
 const OPERATIVIDAD = {
@@ -384,12 +410,12 @@ async function evaluarYAplicarOperatividadPWA() {
 
   if (!isOnline) {
     if (!isForceOffline()) {
-      setForceOffline(true);
+      await setForceOffline(true);
       console.log("[Operatividad] Entrando en modo OFFLINE...");
     }
   } else {
     if (isForceOffline()) {
-      setForceOffline(false);
+      await setForceOffline(false);
       console.log("[Operatividad] Volviendo a modo ONLINE (Sincronización manual obligatoria)...");
       mostrarAvisoSyncPendiente();
       reportarPendientesAlServidor();
@@ -675,8 +701,8 @@ function programarFlushOffline() {
       console.warn("No se pudo verificar la cola al volver online:", e);
     }
 
-    setTimeout(() => {
-      evaluarYAplicarOperatividadPWA();
+    setTimeout(async () => {
+      await evaluarYAplicarOperatividadPWA();
       reportarPendientesAlServidor();
     }, 2500);
   });
@@ -1302,6 +1328,8 @@ async function ejecutarSyncManual() {
     btn.style.opacity = "0.7";
   }
 
+  await setForceOffline(false);
+
   try {
     await fetch("/glp/notificar_intento_sync", {
       method: "POST",
@@ -1314,9 +1342,6 @@ async function ejecutarSyncManual() {
     });
   } catch (e) {}
 
-  setForceOffline(false);
-
-  await new Promise(r => setTimeout(r, 400));
   await flushOfflineQueue();
 
   const remaining = await getQueue();

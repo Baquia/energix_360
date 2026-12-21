@@ -1,4 +1,4 @@
-/* BQA-ONE / Energix360 - Service Worker v15.0-PnP
+/* BQA-ONE / Energix360 - Service Worker v15.1-PnP
    - App shell cache-first alineado con glp_script.js versionado y glp_styles.css
    - GLP APIs network-first (excluyendo /glp/context de CACHE_DYNAMIC para evitar purga de HTML/JS)
    - HTML navegaciones NETWORK-FIRST (Solución Usuario Fantasma)
@@ -6,8 +6,8 @@
 */
 
 // 1. CAMBIO DE VERSIÓN PARA FORZAR ACTUALIZACIÓN Y PURGA DE CACHÉ OBSOLETA EN CAMPO
-const CACHE_STATIC = "bqa-one-shell-v15.0";
-const CACHE_DYNAMIC = "bqa-one-dyn-v15.0";
+const CACHE_STATIC = "bqa-one-shell-v15.1";
+const CACHE_DYNAMIC = "bqa-one-dyn-v15.1";
 
 // ===== MODO OFFLINE GARANTIZADO =====
 let FORCE_OFFLINE = false;
@@ -17,7 +17,7 @@ self.addEventListener("message", (event) => {
 
   if (data.type === "GLP_FORCE_OFFLINE") {
     FORCE_OFFLINE = !!data.value;
-    console.log("[SW v15] FORCE_OFFLINE =", FORCE_OFFLINE);
+    console.log("[SW v15.1] FORCE_OFFLINE =", FORCE_OFFLINE);
 
     if (!FORCE_OFFLINE) {
       // Solo avisa al frontend que regresó la red para refrescar el recuadro #syncWarning y reportar pendientes (NO sincroniza solo)
@@ -48,7 +48,7 @@ const APP_SHELL = [
   "/static/BQA_ONE_512.png",
   "/static/logo_energix360.png",
   "/static/glp_styles.css",
-  "/static/glp_script.js?v=20261130_2",
+  "/static/glp_script.js?v=20261213_1",
   "/static/glp_script.js",
   "/static/glp_offline_styles.css",
   "/static/glp_offline_script.js",
@@ -68,7 +68,7 @@ async function limitCacheSize(cacheName, maxItems) {
 
 // INSTALL
 self.addEventListener("install", (event) => {
-  console.log("[SW v15] install");
+  console.log("[SW v15.1] install");
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_STATIC);
@@ -76,7 +76,7 @@ self.addEventListener("install", (event) => {
         try {
           await cache.add(new Request(url, { cache: "reload" }));
         } catch (err) {
-          console.warn("[SW v15] NO se pudo cachear", url, err);
+          console.warn("[SW v15.1] NO se pudo cachear", url, err);
         }
       }
     })()
@@ -86,14 +86,14 @@ self.addEventListener("install", (event) => {
 
 // ACTIVATE
 self.addEventListener("activate", (event) => {
-  console.log("[SW v15] activate");
+  console.log("[SW v15.1] activate");
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
           .filter((k) => ![CACHE_STATIC, CACHE_DYNAMIC].includes(k))
           .map((k) => {
-            console.log("[SW v15] borrando cache vieja:", k);
+            console.log("[SW v15.1] borrando cache vieja:", k);
             return caches.delete(k);
           })
       )
@@ -222,7 +222,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         } catch (err) {
-          console.warn("[SW v15] Sin red, buscando fallback para HTML:", path);
+          console.warn("[SW v15.1] Sin red, buscando fallback para HTML:", path);
 
           // 2. FALLBACK A CACHÉ (Solo si no hay red)
           let cached = await caches.match(req);

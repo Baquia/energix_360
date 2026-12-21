@@ -1,6 +1,7 @@
 # MÓDULO: GAS | SUBMÓDULO: B_bp_operador_glp | CONDICIÓN: OBLIGATORIO | TIPO: 1
 # app/blueprints/B_bp_operador_glp.py
 import os
+import sys as _sys
 import html
 import ssl
 import base64
@@ -20,6 +21,7 @@ import requests
 import holidays
 import MySQLdb.cursors
 from MySQLdb import IntegrityError, OperationalError
+from dotenv import load_dotenv
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.utils import make_msgid, formatdate
@@ -51,10 +53,37 @@ def _add_no_cache_headers_glp(response):
     return response
 
 
+def _cargar_env_proyecto_respaldo():
+    """
+    Carga determinista de respaldo del archivo `.env` en la raíz del proyecto sin
+    sobrescribir variables ya inyectadas en `os.environ` (Ley 2).
+    """
+    rutas_candidatas = []
+    try:
+        rutas_candidatas.append(os.path.abspath(os.path.join(app.root_path, "..", ".env")))
+    except Exception:
+        pass
+    rutas_candidatas.append(
+        os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
+    )
+
+    for ruta_env in rutas_candidatas:
+        if os.path.isfile(ruta_env):
+            load_dotenv(ruta_env, override=False)
+            break
+
+
 def _get_glp_settings():
     """Obtiene configuración y credenciales exclusivamente desde current_app.config / os.environ (Ley 2)."""
     if 'GLP_CO_HOLIDAYS' not in app.config:
         app.config['GLP_CO_HOLIDAYS'] = holidays.CO()
+
+    if not (
+        app.config.get("TELEGRAM_TOKEN_GLP")
+        or os.environ.get("TELEGRAM_TOKEN_GLP")
+        or os.environ.get("TOKEN_TELEGRAM")
+    ) or not (app.config.get("EMAIL_USER") or os.environ.get("EMAIL_USER")):
+        _cargar_env_proyecto_respaldo()
 
     email_user = app.config.get("EMAIL_USER") or os.environ.get("EMAIL_USER")
     email_pass = app.config.get("EMAIL_PASS") or os.environ.get("EMAIL_PASS")
@@ -266,10 +295,28 @@ def _limpiar_tags_html(texto):
     return _re.sub(r"</?(b|strong|i|em|code|pre)>", "", str(texto or ""))
 
 
+def _es_entorno_wsgi_sin_hilos_bg():
+    """
+    Detecta ejecución bajo uWSGI / PythonAnywhere donde los hilos daemon secundarios
+    se suspenden al cerrarse la petición HTTP antes de completar la conexión TLS hacia Telegram.
+    """
+    if str(os.environ.get("BQA_FORCE_ASYNC_THREADS", "")).strip() == "1":
+        return False
+    if (
+        os.environ.get("PYTHONANYWHERE_DOMAIN")
+        or os.environ.get("PYTHONANYWHERE_SITE")
+        or "pythonanywhere" in str(os.environ.get("MYSQL_HOST_PROD", "")).lower()
+        or "uwsgi" in _sys.modules
+    ):
+        return True
+    return False
+
+
 def _enviar_mensajes_telegram_hilo(chat_ids, mensaje_html, token_bot):
     """
-    Envía mensajes a Telegram en segundo plano usando parse_mode='HTML' (inmune a guiones bajos '_' en lotes),
-    con fallback inmediato a texto plano ante HTTP 400 y descarte rápido de chats bloqueados/inexistentes.
+    Envía mensajes a Telegram usando parse_mode='HTML' (inmune a guiones bajos '_' en lotes),
+    con fallback inmediato a texto plano ante HTTP 400, descarte rápido de chats bloqueados
+    y ejecución directa post-commit bajo uWSGI/PythonAnywhere para evitar congelamiento de hilos.
     """
     if not chat_ids or not token_bot:
         return
@@ -286,70 +333,81 @@ def _enviar_mensajes_telegram_hilo(chat_ids, mensaje_html, token_bot):
         return
 
     app_obj = app._get_current_object()
+    modo_sincrono_wsgi = _es_entorno_wsgi_sin_hilos_bg()
+    max_intentos = 2 if modo_sincrono_wsgi else 3
+    timeout_http = 6 if modo_sincrono_wsgi else 10
+    pausa_reintento = 0.6 if modo_sincrono_wsgi else 2.0
 
     def tarea_envio():
         url = f"https://api.telegram.org/bot{token_bot}/sendMessage"
-        for chat_id in ids_unicos:
-            payload = {
-                "chat_id": chat_id,
-                "text": mensaje_html,
-                "parse_mode": "HTML"
-            }
-            entregado = False
-            for intento in range(3):
-                try:
-                    resp = requests.post(url, data=payload, timeout=10)
-                    if resp.status_code == 200:
-                        entregado = True
-                        break
-
-                    cuerpo_err = (resp.text or "").lower()
-                    if resp.status_code in (400, 403) and (
-                        "chat not found" in cuerpo_err
-                        or "bot was blocked" in cuerpo_err
-                        or "user is deactivated" in cuerpo_err
-                    ):
-                        with app_obj.app_context():
-                            app_obj.logger.warning(
-                                f"⚠️ Telegram: chat_id {chat_id} no válido o bloqueado para el bot GLP: {resp.text}"
-                            )
-                        break
-
-                    if resp.status_code == 400 and "parse" in cuerpo_err:
-                        payload_plano = {
-                            "chat_id": chat_id,
-                            "text": _limpiar_tags_html(mensaje_html)
-                        }
-                        resp_fb = requests.post(url, data=payload_plano, timeout=10)
-                        if resp_fb.status_code == 200:
+        with requests.Session() as http_sess:
+            for chat_id in ids_unicos:
+                payload = {
+                    "chat_id": chat_id,
+                    "text": mensaje_html,
+                    "parse_mode": "HTML"
+                }
+                entregado = False
+                for intento in range(max_intentos):
+                    try:
+                        resp = http_sess.post(url, data=payload, timeout=timeout_http)
+                        if resp.status_code == 200:
                             entregado = True
                             break
 
-                    with app_obj.app_context():
-                        app_obj.logger.warning(
-                            f"⚠️ Telegram Error API a {chat_id} (Intento {intento + 1}): {resp.text}"
-                        )
-                except Exception as e:
-                    with app_obj.app_context():
-                        app_obj.logger.warning(
-                            f"⚠️ Telegram Fallo Red a {chat_id} (Intento {intento + 1}): {e}"
-                        )
-                time.sleep(2)
+                        cuerpo_err = (resp.text or "").lower()
+                        if resp.status_code in (400, 403) and (
+                            "chat not found" in cuerpo_err
+                            or "bot was blocked" in cuerpo_err
+                            or "user is deactivated" in cuerpo_err
+                        ):
+                            with app_obj.app_context():
+                                app_obj.logger.warning(
+                                    f"⚠️ Telegram: chat_id {chat_id} no válido o bloqueado para el bot GLP: {resp.text}"
+                                )
+                            break
 
-            if not entregado:
-                with app_obj.app_context():
-                    app_obj.logger.error(f"⛔ Telegram: No fue posible entregar notificación a chat_id {chat_id}.")
+                        if resp.status_code == 400 and "parse" in cuerpo_err:
+                            payload_plano = {
+                                "chat_id": chat_id,
+                                "text": _limpiar_tags_html(mensaje_html)
+                            }
+                            resp_fb = http_sess.post(url, data=payload_plano, timeout=timeout_http)
+                            if resp_fb.status_code == 200:
+                                entregado = True
+                                break
 
-    hilo = threading.Thread(target=tarea_envio, daemon=True)
-    hilo.start()
+                        with app_obj.app_context():
+                            app_obj.logger.warning(
+                                f"⚠️ Telegram Error API a {chat_id} (Intento {intento + 1}): {resp.text}"
+                            )
+                    except Exception as e:
+                        with app_obj.app_context():
+                            app_obj.logger.warning(
+                                f"⚠️ Telegram Fallo Red a {chat_id} (Intento {intento + 1}): {e}"
+                            )
+
+                    if intento < max_intentos - 1:
+                        time.sleep(pausa_reintento)
+
+                if not entregado:
+                    with app_obj.app_context():
+                        app_obj.logger.error(f"⛔ Telegram: No fue posible entregar notificación a chat_id {chat_id}.")
+
+    if modo_sincrono_wsgi:
+        tarea_envio()
+    else:
+        hilo = threading.Thread(target=tarea_envio, daemon=True)
+        hilo.start()
 
 
 def _obtener_chat_ids_empresa(id_empresa):
     """
-    Consulta aislada por empresa_id (Ley 1) con DISTINCT y exclusión de perfiles exclusivos
-    de otros bots de transporte para evitar colisiones de chat_id.
+    Consulta aislada por empresa_id (Ley 1) con DISTINCT, normalización textual del NIT
+    y exclusión completa de perfiles exclusivos de Transporte Carga / Flota para evitar colisiones de chat_id.
     """
-    if not id_empresa:
+    emp_id_str = str(id_empresa or "").strip()
+    if not emp_id_str or emp_id_str == "0":
         return []
     cur = mysql.connection.cursor()
     try:
@@ -366,11 +424,15 @@ def _obtener_chat_ids_empresa(id_empresa):
                       'controlador_flotaespecial',
                       'operador_flotacarga',
                       'gestor_flotacarga',
+                      'controlador_flotacarga',
                       'controlador_transportecarga',
+                      'controlador_mantenimiento_flota',
+                      'controlador_mantenimiento_flotacarga',
+                      'controlador_pesv',
                       'operador_bascula'
                   )
               )
-        """, (id_empresa,))
+        """, (emp_id_str,))
         rows = cur.fetchall()
         salida = []
         for r in rows:
@@ -413,6 +475,7 @@ def notificar_opglp_telegram(id_empresa, usuario, operacion, sede, fecha, estado
     """Envía la Notificación Maestra de Operaciones GLP solo tras confirmar el resultado real."""
     cfg = _get_glp_settings()
     if not cfg["telegram_token"]:
+        app.logger.warning("⚠️ TELEGRAM_TOKEN_GLP no configurado en entorno.")
         return False
 
     emoji_estado = "ÉXITO ✅"
@@ -534,6 +597,8 @@ def _procesar_recordatorios_vencidos_telegram(store_ref=None, lock_ref=None):
         except Exception:
             pass
 
+        token_vigente = item.get("token_bot") or _get_glp_settings().get("telegram_token", "")
+
         mensaje = (
             f"⏳ <b>OPERACIÓN PENDIENTE DE SINCRONIZAR</b>\n\n"
             f"En la granja <b>{_esc_tg(item.get('sede'))}</b>, el operador <b>{_esc_tg(item.get('usuario'))}</b> "
@@ -545,7 +610,7 @@ def _procesar_recordatorios_vencidos_telegram(store_ref=None, lock_ref=None):
             _enviar_mensajes_telegram_hilo(
                 chat_ids_frescos,
                 mensaje,
-                item.get("token_bot", "")
+                token_vigente
             )
         except Exception as e_loop:
             print(f"⚠️ Error en recordatorio horario Telegram: {e_loop}")
@@ -1224,9 +1289,7 @@ def _generar_codigo_pedido(cliente_nombre, lote_id, ubicacion, proveedor, cur):
                 (%s, %s, 'generado', NOW(), %s, %s, %s)
         """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
     return codigo_pedido
-
-
-# ==========================================
+	# ==========================================
 # NOTIFICACIONES SMTP CORPORATIVAS (MOTOR ASÍNCRONO CON TIMEOUT Y SOPORTE SSL/TLS)
 # ==========================================
 def _despachar_correo_smtp(
@@ -2039,6 +2102,8 @@ def _analizar_riesgo_glp(cur, id_empresa, empresa, ubicacion, lote, nivel_actual
         "dias_actuales": dias_operacion,
         "dias_extra_active": dias_extra
     }
+
+
 # =========================================================
 # ENDPOINTS OPERATIVOS PRINCIPALES
 # =========================================================
@@ -2913,9 +2978,7 @@ def registrar_tanqueo():
         except Exception:
             pass
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-
-
-@bp_glp.route('/registrar_consumo', methods=['POST'])
+		@bp_glp.route('/registrar_consumo', methods=['POST'])
 @login_required_custom
 @paquete_ure_glp_required
 def registrar_consumo():
@@ -4424,6 +4487,8 @@ def confirmar_arribo_pollito():
                     _enviar_mensajes_telegram_hilo(chat_ids, msg, cfg["telegram_token"])
                 except Exception as e_tel:
                     print(f"Error enviando alerta alojamiento Telegram: {e_tel}")
+            else:
+                app.logger.warning("⚠️ TELEGRAM_TOKEN_GLP no configurado en entorno.")
 
             try:
                 registrar_auditoria(

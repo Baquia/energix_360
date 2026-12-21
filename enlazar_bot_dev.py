@@ -11,65 +11,92 @@ import MySQLdb.cursors
 from dotenv import load_dotenv
 from telebot.apihelper import ApiTelegramException
 
-# Garantizar resolución del paquete local `app` al ejecutarse desde terminal o WSGI
+# Garantizar resolución del paquete local `app` y del `.env` al ejecutarse desde terminal, Always-On o WSGI
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
+
+RUTA_ENV_PROYECTO = os.path.join(BASE_DIR, ".env")
+if os.path.isfile(RUTA_ENV_PROYECTO):
+    load_dotenv(RUTA_ENV_PROYECTO, override=False)
+else:
+    load_dotenv()
 
 from app import obtener_config_bd_entorno
 
 # =======================================================
 # CONFIGURACIÓN UNIFICADA DE ENTORNO, BD Y TOKENS (.env)
 # =======================================================
-load_dotenv()
 CFG_BD = obtener_config_bd_entorno(cargar_env=False)
 ENTORNO = CFG_BD["entorno"]
 
-TOKEN_GLP = (os.environ.get("TELEGRAM_TOKEN_GLP") or "").strip()
-TOKEN_CARGA = (os.environ.get("TELEGRAM_TOKEN_CARGA") or "").strip()
 
-bot_glp = telebot.TeleBot(TOKEN_GLP) if TOKEN_GLP else None
-bot_carga = telebot.TeleBot(TOKEN_CARGA) if TOKEN_CARGA else None
+def _leer_token_glp():
+    return (
+        os.environ.get("TELEGRAM_TOKEN_GLP")
+        or os.environ.get("TOKEN_TELEGRAM")
+        or ""
+    ).strip()
+
+
+def _leer_token_carga():
+    return (os.environ.get("TELEGRAM_TOKEN_CARGA") or "").strip()
+
+
+TOKEN_GLP = _leer_token_glp()
+TOKEN_CARGA = _leer_token_carga()
 
 
 # =======================================================
 # LÓGICA BOT 1: GLP
 # =======================================================
-if bot_glp:
-    @bot_glp.message_handler(commands=['start'])
+def _construir_bot_glp(token):
+    instancia = telebot.TeleBot(token)
+
+    @instancia.message_handler(commands=['start'])
     def enviar_bienvenida_glp(message):
         print(f"DEBUG 🔍 [GLP]: Recibido /start de {message.chat.first_name}")
         markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
         markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
-        bot_glp.reply_to(
+        instancia.reply_to(
             message,
             "👋 Hola. Presiona el botón abajo para vincular tu cuenta de GLP:",
             reply_markup=markup
         )
 
-    @bot_glp.message_handler(content_types=['contact'])
+    @instancia.message_handler(content_types=['contact'])
     def recibir_contacto_glp(message):
-        procesar_contacto(message, bot_glp, "GLP")
+        procesar_contacto(message, instancia, "GLP")
+
+    return instancia
 
 
 # =======================================================
 # LÓGICA BOT 2: TRANSPORTE CARGA
 # =======================================================
-if bot_carga:
-    @bot_carga.message_handler(commands=['start'])
+def _construir_bot_carga(token):
+    instancia = telebot.TeleBot(token)
+
+    @instancia.message_handler(commands=['start'])
     def enviar_bienvenida_carga(message):
         print(f"DEBUG 🔍 [CARGA]: Recibido /start de {message.chat.first_name}")
         markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
         markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
-        bot_carga.reply_to(
+        instancia.reply_to(
             message,
             "🚛 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Carga:",
             reply_markup=markup
         )
 
-    @bot_carga.message_handler(content_types=['contact'])
+    @instancia.message_handler(content_types=['contact'])
     def recibir_contacto_carga(message):
-        procesar_contacto(message, bot_carga, "Transporte Carga")
+        procesar_contacto(message, instancia, "Transporte Carga")
+
+    return instancia
+
+
+bot_glp = _construir_bot_glp(TOKEN_GLP) if TOKEN_GLP else None
+bot_carga = _construir_bot_carga(TOKEN_CARGA) if TOKEN_CARGA else None
 
 
 # =======================================================
@@ -282,6 +309,51 @@ def _adquirir_candado_unico_proceso():
     return True
 
 
+def _lanzar_hilo_bot(bot_instance, bot_name):
+    try:
+        bot_instance.remove_webhook()
+        print(f"DEBUG 🧹 [{bot_name}]: Webhook eliminado correctamente.")
+    except Exception as e_wh:
+        print(f"DEBUG ⚠️ [{bot_name}]: No se pudo limpiar webhook: {e_wh}")
+
+    threading.Thread(target=correr_bot, args=(bot_instance, bot_name), daemon=True).start()
+
+
+def _verificar_y_levantar_bots_pendientes(es_arranque_inicial=False):
+    """
+    Recarga determinísticamente BASE_DIR/.env y levanta cualquier bot cuyo token
+    haya sido configurado tras el inicio del proceso Always-On (Ley 2: cero globales).
+    """
+    if os.path.isfile(RUTA_ENV_PROYECTO):
+        load_dotenv(RUTA_ENV_PROYECTO, override=False)
+
+    glp_activo = getattr(iniciar_todos_los_bots, "_glp_corriendo", False)
+    carga_activo = getattr(iniciar_todos_los_bots, "_carga_corriendo", False)
+
+    if not glp_activo:
+        tk_glp = _leer_token_glp()
+        if tk_glp:
+            instancia_glp = bot_glp if (bot_glp and TOKEN_GLP == tk_glp) else _construir_bot_glp(tk_glp)
+            _lanzar_hilo_bot(instancia_glp, "GLP")
+            setattr(iniciar_todos_los_bots, "_glp_corriendo", True)
+            glp_activo = True
+        elif es_arranque_inicial:
+            print(f"⚠️ [GLP]: TELEGRAM_TOKEN_GLP no configurado en {RUTA_ENV_PROYECTO} / os.environ. Bot omitido.")
+
+    if not carga_activo:
+        tk_carga = _leer_token_carga()
+        if tk_carga:
+            instancia_carga = bot_carga if (bot_carga and TOKEN_CARGA == tk_carga) else _construir_bot_carga(tk_carga)
+            _lanzar_hilo_bot(instancia_carga, "TRANSPORTE CARGA")
+            setattr(iniciar_todos_los_bots, "_carga_corriendo", True)
+            carga_activo = True
+        elif es_arranque_inicial:
+            print(f"⚠️ [TRANSPORTE CARGA]: TELEGRAM_TOKEN_CARGA no configurado en {RUTA_ENV_PROYECTO} / os.environ. Bot omitido.")
+
+    if es_arranque_inicial and not glp_activo and not carga_activo:
+        print("❌ No hay tokens de Telegram configurados. Servicio en espera con auto-verificación cada 60s.")
+
+
 def iniciar_todos_los_bots():
     if not _adquirir_candado_unico_proceso():
         return
@@ -290,30 +362,7 @@ def iniciar_todos_los_bots():
         f"Iniciando servicios Telegram BQA-ONE "
         f"(Entorno: {ENTORNO.upper()} | BD: {CFG_BD['db']})..."
     )
-
-    bots_activos = []
-    if bot_glp:
-        bots_activos.append((bot_glp, "GLP"))
-    else:
-        print("⚠️ [GLP]: TELEGRAM_TOKEN_GLP no configurado en .env / os.environ. Bot omitido.")
-
-    if bot_carga:
-        bots_activos.append((bot_carga, "TRANSPORTE CARGA"))
-    else:
-        print("⚠️ [TRANSPORTE CARGA]: TELEGRAM_TOKEN_CARGA no configurado en .env / os.environ. Bot omitido.")
-
-    if not bots_activos:
-        print("❌ No hay tokens de Telegram configurados. Servicio en espera.")
-        return
-
-    for bot_instance, bot_name in bots_activos:
-        try:
-            bot_instance.remove_webhook()
-            print(f"DEBUG 🧹 [{bot_name}]: Webhook eliminado correctamente.")
-        except Exception as e_wh:
-            print(f"DEBUG ⚠️ [{bot_name}]: No se pudo limpiar webhook: {e_wh}")
-
-        threading.Thread(target=correr_bot, args=(bot_instance, bot_name), daemon=True).start()
+    _verificar_y_levantar_bots_pendientes(es_arranque_inicial=True)
 
 
 if __name__ == "__main__":
@@ -321,6 +370,11 @@ if __name__ == "__main__":
     try:
         while True:
             time.sleep(60)
+            if getattr(iniciar_todos_los_bots, "_bots_iniciados", False) and (
+                not getattr(iniciar_todos_los_bots, "_glp_corriendo", False)
+                or not getattr(iniciar_todos_los_bots, "_carga_corriendo", False)
+            ):
+                _verificar_y_levantar_bots_pendientes(es_arranque_inicial=False)
     except KeyboardInterrupt:
         print("🛑 Servicio de Bots Telegram detenido manualmente.")
         sys.exit(0)

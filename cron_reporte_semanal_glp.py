@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 import os
 import sys
+import ssl
+import json
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -11,16 +13,59 @@ import MySQLdb
 import MySQLdb.cursors
 from dotenv import load_dotenv
 
-# Garantizar resolución del paquete local `app` al ejecutarse desde cron o terminal
+# Garantizar resolución del paquete local `app` y del `.env` al ejecutarse desde cron o terminal
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+RUTA_ENV_PROYECTO = os.path.join(BASE_DIR, ".env")
+if os.path.isfile(RUTA_ENV_PROYECTO):
+    load_dotenv(RUTA_ENV_PROYECTO, override=False)
+else:
+    load_dotenv()
+
 from app import obtener_config_bd_entorno
 
 
+def _parsear_lista_json_segura(valor):
+    """Convierte una cadena JSON o lista en un conjunto en minúsculas sin lanzar excepciones."""
+    if not valor:
+        return set()
+    if isinstance(valor, (list, tuple, set)):
+        return {str(x).strip().lower() for x in valor if str(x).strip()}
+    texto = str(valor).strip()
+    if not texto:
+        return set()
+    try:
+        parsed = json.loads(texto)
+        if isinstance(parsed, list):
+            return {str(x).strip().lower() for x in parsed if str(x).strip()}
+    except Exception:
+        return {s.strip().lower() for s in texto.split(",") if s.strip()}
+    return set()
+
+
+def _usuario_autorizado_reporte_glp(row_usr):
+    """
+    Valida si el usuario es controlador GLP o un `administrador_operaciones`
+    con el módulo granular `controlador_glp` habilitado.
+    """
+    perfil_low = str(row_usr.get("perfil") or "").strip().lower()
+    if perfil_low in ("controlador_glp", "supervisor_gas", "controlador_gas"):
+        return True
+    if perfil_low == "administrador_operaciones":
+        mods_usr = _parsear_lista_json_segura(row_usr.get("modulos_habilitados_usuario"))
+        if mods_usr.intersection({"controlador_glp", "supervisor_gas", "controlador_gas"}):
+            return True
+    return False
+
+
 def generar_reporte_semanal():
-    load_dotenv()
+    if os.path.isfile(RUTA_ENV_PROYECTO):
+        load_dotenv(RUTA_ENV_PROYECTO, override=False)
+    else:
+        load_dotenv()
+
     cfg_bd = obtener_config_bd_entorno(cargar_env=False)
 
     print(
@@ -43,13 +88,16 @@ def generar_reporte_semanal():
     EMAIL_ADMIN = (os.environ.get('EMAIL_ADMIN') or EMAIL_USER).strip()
 
     if not EMAIL_USER or not EMAIL_PASS:
-        print("❌ Error: No se encontraron credenciales SMTP (EMAIL_USER / EMAIL_PASS) en .env / os.environ.")
+        print(
+            f"❌ Error: No se encontraron credenciales SMTP (EMAIL_USER / EMAIL_PASS) "
+            f"en {RUTA_ENV_PROYECTO} / os.environ."
+        )
         return
 
-    # Ventana de Tiempo (Día 1 del mes hasta ayer)
+    # Ventana de Tiempo (Día 1 del mes correspondiente a ayer hasta ayer; seguro si corre día 1)
     hoy = datetime.now()
     fecha_fin = (hoy - timedelta(days=1)).date()
-    fecha_inicio = hoy.replace(day=1).date()
+    fecha_inicio = fecha_fin.replace(day=1)
 
     conn = None
     cur = None
@@ -66,6 +114,9 @@ def generar_reporte_semanal():
         conn.commit()
         cur = conn.cursor(MySQLdb.cursors.DictCursor)
 
+        cur.execute("SHOW COLUMNS FROM usuarios LIKE 'modulos_habilitados_usuario'")
+        tiene_col_modulos_usr = bool(cur.fetchone())
+
         cur.execute("SELECT DISTINCT id_empresa, empresa FROM cardex_glp WHERE estatus_lote = 'ACTIVO'")
         empresas = cur.fetchall()
 
@@ -73,15 +124,36 @@ def generar_reporte_semanal():
             emp_id = emp['id_empresa']
             emp_nombre = emp['empresa']
 
-            cur.execute("""
-                SELECT email
-                FROM usuarios
-                WHERE empresa_id = %s
-                  AND LOWER(TRIM(perfil)) IN ('controlador_glp', 'supervisor_gas', 'controlador_gas')
-                  AND email IS NOT NULL
-                  AND TRIM(email) != ''
-            """, (emp_id,))
-            destinatarios = [row['email'] for row in cur.fetchall()]
+            if tiene_col_modulos_usr:
+                cur.execute("""
+                    SELECT TRIM(email) AS email, perfil, modulos_habilitados_usuario
+                    FROM usuarios
+                    WHERE empresa_id = %s
+                      AND LOWER(TRIM(perfil)) IN (
+                          'controlador_glp',
+                          'supervisor_gas',
+                          'controlador_gas',
+                          'administrador_operaciones'
+                      )
+                      AND email IS NOT NULL
+                      AND TRIM(email) != ''
+                """, (emp_id,))
+            else:
+                cur.execute("""
+                    SELECT TRIM(email) AS email, perfil
+                    FROM usuarios
+                    WHERE empresa_id = %s
+                      AND LOWER(TRIM(perfil)) IN ('controlador_glp', 'supervisor_gas', 'controlador_gas')
+                      AND email IS NOT NULL
+                      AND TRIM(email) != ''
+                """, (emp_id,))
+
+            destinatarios = []
+            for row in cur.fetchall():
+                if _usuario_autorizado_reporte_glp(row):
+                    em = str(row.get('email') or '').strip()
+                    if em and '@' in em and em not in destinatarios:
+                        destinatarios.append(em)
 
             # A) Ranking de consumo
             cur.execute("""
@@ -104,7 +176,7 @@ def generar_reporte_semanal():
             costos = cur.fetchall()
             total_costo_empresa = sum([(c['costo_total'] or 0) for c in costos])
 
-            # C) Auditoría Multi-Tenant (Estricto WHERE id_empresa)
+            # C) Auditoría Multi-Tenant (Estricto WHERE id_empresa y exclusión de pedidos anulados/cerrados)
             cur.execute("""
                 SELECT c.fecha, c.ubicacion, c.estatus_lote, c.codigo_pedido, c.operacion
                 FROM cardex_glp c
@@ -124,7 +196,21 @@ def generar_reporte_semanal():
                       AND t.ubicacion = c.ubicacion
                       AND t.operacion = 'tanqueo'
                       AND t.id_empresa = %s
-                )
+                  )
+                  AND NOT EXISTS (
+                    SELECT 1 FROM pedidos_gas_glp p_chk
+                    WHERE p_chk.codigo_pedido COLLATE utf8mb4_general_ci = c.codigo_pedido COLLATE utf8mb4_general_ci
+                      AND (
+                          LOWER(TRIM(COALESCE(p_chk.estatus, ''))) IN ('anulado', 'cancelado')
+                          OR LOWER(TRIM(COALESCE(p_chk.estatus_flujo, ''))) IN (
+                              'anulado_sin_evidencia',
+                              'tanqueo_registrado',
+                              'legalizado_extemporaneo',
+                              'rechazado',
+                              'cancelado'
+                          )
+                      )
+                  )
                 ORDER BY c.ubicacion;
             """, (emp_id, fecha_inicio, fecha_fin, emp_id, emp_id))
             auditoria = cur.fetchall()
@@ -238,13 +324,21 @@ def _enviar_correo(empresa, f_ini, f_fin, ranking, costos, total_costo, auditori
         msg["Date"] = formatdate(localtime=True)
         msg.attach(MIMEText(cuerpo_html, "html", "utf-8"))
 
-        all_recipients = list(set(to_emails + [e_admin]))
+        all_recipients = list(set(to_emails + ([e_admin] if e_admin else [])))
+        contexto_ssl = ssl.create_default_context()
 
-        server = smtplib.SMTP(e_host, e_port)
-        server.starttls()
-        server.login(e_user, e_pass)
-        server.sendmail(e_user, all_recipients, msg.as_string())
-        server.quit()
+        if int(e_port) == 465:
+            with smtplib.SMTP_SSL(e_host, int(e_port), timeout=15, context=contexto_ssl) as server:
+                server.login(e_user, e_pass)
+                server.sendmail(e_user, all_recipients, msg.as_string())
+        else:
+            with smtplib.SMTP(e_host, int(e_port), timeout=15) as server:
+                server.ehlo()
+                server.starttls(context=contexto_ssl)
+                server.ehlo()
+                server.login(e_user, e_pass)
+                server.sendmail(e_user, all_recipients, msg.as_string())
+
         print(f"📧 Correo enviado exitosamente para {empresa}.")
     except Exception as e:
         print(f"⛔ Error enviando correo para {empresa}: {e}")
