@@ -1,10 +1,5 @@
 # MÓDULO: GAS | SUBMÓDULO: B_bp_operador_glp | CONDICIÓN: OBLIGATORIO | TIPO: 1
 # app/blueprints/B_bp_operador_glp.py
-from flask import render_template
-from flask import Blueprint, jsonify, request, session
-from flask import current_app as app
-from datetime import datetime, timedelta
-from app.utils import login_required_custom, registrar_auditoria
 import os
 import html
 import ssl
@@ -18,23 +13,46 @@ import math
 import time
 import threading
 import re as _re
+from functools import wraps
+from datetime import datetime, timedelta
+
 import requests
 import holidays
+import MySQLdb.cursors
 from MySQLdb import IntegrityError, OperationalError
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.utils import make_msgid, formatdate
+from flask import Blueprint, jsonify, request, session, render_template, redirect, url_for, flash
+from flask import current_app as app
+
 from app import mysql
+from app.utils import (
+    login_required_custom,
+    registrar_auditoria,
+    empresa_tiene_paquete_activo
+)
 
 bp_glp = Blueprint('bp_glp', __name__, url_prefix='/glp')
 bp_operador_glp = bp_glp
 
 
 # ==========================================
-# GESTIÓN DE CONFIGURACIÓN Y ESTADO EN APP.CONFIG (LEY 2)
+# GESTIÓN DE CONFIGURACIÓN, ANTI-CACHÉ Y PLUG & PLAY URE-GLP (LEYES 1, 2, 3 Y 5)
 # ==========================================
+@bp_glp.after_request
+def _add_no_cache_headers_glp(response):
+    """Evita caché intermedia en respuestas JSON/HTML del motor operativo GLP (Ley 5)."""
+    content_type = response.headers.get("Content-Type", "")
+    if "application/json" in content_type or "text/html" in content_type:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
 def _get_glp_settings():
-    """Obtiene configuración y caché de festivos exclusivamente desde current_app.config."""
+    """Obtiene configuración y credenciales exclusivamente desde current_app.config / os.environ (Ley 2)."""
     if 'GLP_CO_HOLIDAYS' not in app.config:
         app.config['GLP_CO_HOLIDAYS'] = holidays.CO()
 
@@ -51,8 +69,9 @@ def _get_glp_settings():
     telegram_token = (
         app.config.get("TELEGRAM_TOKEN_GLP")
         or os.environ.get("TELEGRAM_TOKEN_GLP")
-        or "8526515342:AAFDZuD3Qu-3Sc5VRfN9Wf_NoGh44YE25oE"
-    )
+        or os.environ.get("TOKEN_TELEGRAM")
+        or ""
+    ).strip()
 
     return {
         "co_holidays": app.config['GLP_CO_HOLIDAYS'],
@@ -67,13 +86,109 @@ def _get_glp_settings():
     }
 
 
+def _empresas_tiene_columna_ure_glp(cur):
+    """Verifica y cachea en current_app.config si `empresas` posee la columna `URE_GLP` (Ley 2)."""
+    if 'OP_GLP_EMPRESAS_TIENE_URE_GLP' in app.config:
+        return app.config['OP_GLP_EMPRESAS_TIENE_URE_GLP']
+    try:
+        cur.execute("SHOW COLUMNS FROM empresas LIKE 'URE_GLP'")
+        existe = bool(cur.fetchone())
+    except Exception:
+        existe = False
+    app.config['OP_GLP_EMPRESAS_TIENE_URE_GLP'] = existe
+    return existe
+
+
+def _pedidos_glp_tiene_columna_estatus_lote(cur):
+    """Verifica y cachea en current_app.config si `pedidos_gas_glp` posee la columna `estatus_lote` (Ley 2)."""
+    if 'OP_GLP_PEDIDOS_TIENE_ESTATUS_LOTE' in app.config:
+        return app.config['OP_GLP_PEDIDOS_TIENE_ESTATUS_LOTE']
+    try:
+        cur.execute("SHOW COLUMNS FROM pedidos_gas_glp LIKE 'estatus_lote'")
+        existe = bool(cur.fetchone())
+    except Exception:
+        existe = False
+    app.config['OP_GLP_PEDIDOS_TIENE_ESTATUS_LOTE'] = existe
+    return existe
+
+
+def _inquilino_tiene_ure_glp_activo(nit_empresa):
+    """
+    Valida si la empresa en sesión tiene activo el paquete/servicio `URE-GLP`
+    en sesión o en base de datos (`empresas.URE_GLP = 1` o `modulos_empresas_autorizadas`).
+    """
+    nit_str = str(nit_empresa or '').strip()
+    tipo_emp = str(session.get('tipo_empresa') or '').strip().lower()
+    if nit_str == '901811727' or 'webmaster' in tipo_emp:
+        return True
+
+    if empresa_tiene_paquete_activo('URE-GLP'):
+        return True
+
+    if not nit_str:
+        return False
+
+    cur = None
+    try:
+        mysql.connection.commit()
+        cur = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+        if _empresas_tiene_columna_ure_glp(cur):
+            cur.execute("SELECT URE_GLP FROM empresas WHERE nit = %s LIMIT 1", (nit_str,))
+            row_emp = cur.fetchone()
+            if row_emp and row_emp.get('URE_GLP') in (1, True, '1'):
+                session['ure_glp'] = 1
+                return True
+
+        cur.execute("""
+            SELECT 1
+            FROM modulos_empresas_autorizadas
+            WHERE id_empresa = %s
+              AND estatus = 'activo'
+              AND UPPER(TRIM(modulo)) IN ('URE-GLP', 'URE_GLP', 'GAS', 'GLP')
+            LIMIT 1
+        """, (nit_str,))
+        if cur.fetchone():
+            session['ure_glp'] = 1
+            return True
+    except Exception as e:
+        app.logger.warning(f"Aviso validando URE-GLP en B_bp_operador_glp: {e}")
+    finally:
+        if cur:
+            cur.close()
+    return False
+
+
+def paquete_ure_glp_required(f):
+    """
+    Barrera Plug & Play Multi-Tenant (Leyes 1 y 3): exige que la empresa autenticada
+    tenga activo el servicio de Gestión Energética GLP (`URE-GLP`) con bypass para `901811727`.
+    """
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        empresa_id = str(session.get('empresa_id') or session.get('nit') or '').strip()
+        if not _inquilino_tiene_ure_glp_activo(empresa_id):
+            es_api = (
+                request.method != 'GET'
+                or request.is_json
+                or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+                or 'application/json' in str(request.headers.get('Accept', '')).lower()
+            )
+            msg = "Acceso denegado: Su empresa no tiene habilitado el Servicio de Gestión Energética GLP (URE-GLP)."
+            if es_api:
+                return jsonify({"success": False, "message": msg}), 403
+            flash(msg, "danger")
+            return redirect(url_for('panel_principal'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
 def _obtener_contexto_sesion(data=None):
     """
     Normaliza y blinda los datos de sesión multi-tenant y evita cedula=None
     en registro_operaciones_bqa_one (Leyes 1 y 8).
     """
     payload = data if isinstance(data, dict) else {}
-    raw_id_emp = session.get('empresa_id') or session.get('id_empresa') or 0
+    raw_id_emp = session.get('empresa_id') or session.get('id_empresa') or session.get('nit') or 0
     try:
         id_empresa = int(raw_id_emp)
     except Exception:
@@ -96,7 +211,7 @@ def _obtener_contexto_sesion(data=None):
     if not cedula or cedula.lower() == 'none':
         cedula = 'N/D'
 
-    perfil = str(session.get('perfil') or 'Operador').strip()
+    perfil = str(session.get('nombre_perfil') or session.get('perfil') or 'Operador').strip()
 
     return {
         "id_empresa": id_empresa,
@@ -107,11 +222,22 @@ def _obtener_contexto_sesion(data=None):
     }
 
 
-def _registrar_operacion_bqa_one(cur, ctx, detalle_datos, backend_emisor="PWA_GLP"):
+def _registrar_operacion_bqa_one(cur, ctx, detalle_datos, backend_emisor="PWA_GLP", accion=None):
     """
-    Inserta en registro_operaciones_bqa_one respetando estrictamente el esquema de la Ley 8.
+    Inserta atómicamente en `registro_operaciones_bqa_one` respetando el esquema
+    estricto de la Ley 8 y garantizando siempre JSON válido con la clave `"accion"`.
     """
-    datos_str = json.dumps(detalle_datos, ensure_ascii=False) if isinstance(detalle_datos, (dict, list)) else str(detalle_datos)
+    if isinstance(detalle_datos, dict):
+        payload_obj = dict(detalle_datos)
+        if not payload_obj.get("accion"):
+            payload_obj["accion"] = accion or backend_emisor
+    else:
+        payload_obj = {
+            "accion": accion or backend_emisor,
+            "detalle": str(detalle_datos)
+        }
+
+    datos_str = json.dumps(payload_obj, ensure_ascii=False, default=str)
     cur.execute("""
         INSERT INTO `registro_operaciones_bqa_one`
             (empresa, empresa_id, backend_emisor, backend, datos, usuario, cedula)
@@ -125,6 +251,7 @@ def _registrar_operacion_bqa_one(cur, ctx, detalle_datos, backend_emisor="PWA_GL
         ctx["usuario"],
         ctx["cedula"]
     ))
+
 
 # ==========================================
 # NOTIFICACIONES TELEGRAM (ESTRICTO POST-COMMIT Y BLINDADO CONTRA CARACTERES ESPECIALES)
@@ -177,7 +304,6 @@ def _enviar_mensajes_telegram_hilo(chat_ids, mensaje_html, token_bot):
                         break
 
                     cuerpo_err = (resp.text or "").lower()
-                    # Si el chat no inició este bot o lo bloqueó, no reintentar inútilmente
                     if resp.status_code in (400, 403) and (
                         "chat not found" in cuerpo_err
                         or "bot was blocked" in cuerpo_err
@@ -189,7 +315,6 @@ def _enviar_mensajes_telegram_hilo(chat_ids, mensaje_html, token_bot):
                             )
                         break
 
-                    # Fallback automático a texto plano si falla el parseo de entidades HTML (HTTP 400)
                     if resp.status_code == 400 and "parse" in cuerpo_err:
                         payload_plano = {
                             "chat_id": chat_id,
@@ -260,6 +385,10 @@ def _obtener_chat_ids_empresa(id_empresa):
 def _enviar_alerta_telegram_oficial(id_empresa, ubicacion, usuario, nivel, codigo):
     """Envía alerta de solicitud de gas a los usuarios vinculados de la empresa."""
     cfg = _get_glp_settings()
+    if not cfg["telegram_token"]:
+        app.logger.warning("⚠️ TELEGRAM_TOKEN_GLP no configurado en entorno.")
+        return False
+
     mensaje = (
         f"🚨 <b>SOLICITUD DE GAS</b>\n\n"
         f"📍 <b>Sede:</b> {_esc_tg(ubicacion)}\n"
@@ -283,6 +412,9 @@ def _enviar_alerta_telegram_oficial(id_empresa, ubicacion, usuario, nivel, codig
 def notificar_opglp_telegram(id_empresa, usuario, operacion, sede, fecha, estado="exito"):
     """Envía la Notificación Maestra de Operaciones GLP solo tras confirmar el resultado real."""
     cfg = _get_glp_settings()
+    if not cfg["telegram_token"]:
+        return False
+
     emoji_estado = "ÉXITO ✅"
     if estado == "fallo":
         emoji_estado = "FALLO ❌"
@@ -311,6 +443,7 @@ def notificar_opglp_telegram(id_empresa, usuario, operacion, sede, fecha, estado
         app.logger.error(f"❌ Error crítico ejecutando notificar_opglp_telegram: {e}")
         return False
 
+
 # ==========================================
 # MONITOR DE ALERTAS HORARIAS A TELEGRAM (EN APP.CONFIG - LEY 2 + ANTI-FANTASMA MULTI-WORKER)
 # ==========================================
@@ -336,7 +469,6 @@ def _op_id_ya_resuelto_en_bd(id_empresa, op_id):
     try:
         cur_chk = mysql.connection.cursor()
 
-        # 1. Revisar si ya ingresó a cardex_glp (Inicio, Consumo, Tanqueo, Fin Calefacción)
         cur_chk.execute(
             "SELECT 1 FROM cardex_glp WHERE id_empresa = %s AND op_id = %s LIMIT 1",
             (id_empresa, op_id)
@@ -344,7 +476,6 @@ def _op_id_ya_resuelto_en_bd(id_empresa, op_id):
         if cur_chk.fetchone():
             return True
 
-        # 2. Revisar si fue Confirmación de Arribo o Descarte Anti-Poison-Pill auditado en otro worker
         patron_op = f"%{op_id}%"
         cur_chk.execute("""
             SELECT 1
@@ -390,13 +521,11 @@ def _procesar_recordatorios_vencidos_telegram(store_ref=None, lock_ref=None):
         emp_id_item = item.get("id_empresa")
         op_id_item = item.get("op_id")
 
-        # Si otro worker ya lo guardó o descartó en MySQL, purgar de este worker y NO enviar alerta fantasma
         if _op_id_ya_resuelto_en_bd(emp_id_item, op_id_item):
             with lock_ref:
                 store_ref.pop(clave, None)
             continue
 
-        # Refrescar destinatarios actuales de la empresa antes del envío horario
         chat_ids_frescos = item.get("chat_ids", [])
         try:
             consultados = _obtener_chat_ids_empresa(emp_id_item)
@@ -453,7 +582,6 @@ def _registrar_pendiente_sync(id_empresa, usuario, sede, operacion, op_id):
     if not id_empresa or not op_id:
         return
 
-    # Si otro worker ya sincronizó o descartó este op_id en BD, no volver a registrar alerta
     if _op_id_ya_resuelto_en_bd(id_empresa, op_id):
         _limpiar_pendiente_sync(id_empresa, op_id)
         return
@@ -485,7 +613,7 @@ def _registrar_pendiente_sync(id_empresa, usuario, sede, operacion, op_id):
 
     _iniciar_monitor_pendientes_telegram()
 
-    if enviar_ahora and chat_ids:
+    if enviar_ahora and chat_ids and cfg["telegram_token"]:
         mensaje = (
             f"⏳ <b>OPERACIÓN PENDIENTE DE SINCRONIZAR</b>\n\n"
             f"En la granja <b>{_esc_tg(sede)}</b>, el operador <b>{_esc_tg(usuario)}</b> "
@@ -504,6 +632,8 @@ def _limpiar_pendiente_sync(id_empresa, op_id):
     clave = f"{id_empresa}:{op_id}"
     with lock:
         store.pop(clave, None)
+
+
 # ==========================================
 # UTILIDADES DE BLINDAJE (IDEMPOTENCIA, NORMALIZACIÓN Y AUTO-SANACIÓN)
 # ==========================================
@@ -561,6 +691,7 @@ def _verificar_idempotencia(id_empresa, op_id, nombre_operacion, sede):
             except Exception:
                 pass
     return None
+
 
 def _manejar_error_idempotencia(error, id_empresa, op_id, nombre_operacion, sede):
     """Barrera final: Captura el error 1062 de MySQL ante condición de carrera en op_id."""
@@ -658,9 +789,8 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
     """
     Auto-sanación transaccional de inconsistencias heredadas:
     1) Si un lote activo sin '| Conf. por ' ya tiene operaciones posteriores (tanqueo o consumo)
-       en cardex_glp (ej. Granja Chucuní / Granja Cubana), convalida automáticamente la marca de arribo.
-    2) Si existen pedidos abiertos en pedidos_gas_glp para este lote (incluyendo 'pendiente_envio_auto'
-       o variantes de mayúsculas/espacios en cliente como Granja San Miguel), pero en cardex_glp ya se
+       en cardex_glp, convalida automáticamente la marca de arribo.
+    2) Si existen pedidos abiertos en pedidos_gas_glp para este lote, pero en cardex_glp ya se
        registró un tanqueo en fecha igual o posterior a la generación del pedido, los cierra como
        'tanqueo_registrado' y registra auditoría en registro_operaciones_bqa_one.
     Retorna (arribo_confirmado: bool, pedido_pendiente_codigo: str|None)
@@ -693,7 +823,7 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
             _registrar_operacion_bqa_one(
                 cur,
                 ctx,
-                f"Auto-convalidación arribo por operaciones previas - Lote: {nom_lote} - Sede: {sede}",
+                {"accion": "auto_convalidacion_arribo", "lote": nom_lote, "sede": sede},
                 backend_emisor="AUTO_HEAL_GLP"
             )
             hubo_mutacion = True
@@ -701,7 +831,6 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
         else:
             arribo_confirmado = False
 
-    # Verificar el último tanqueo real registrado en cardex_glp para este lote
     cur.execute("""
         SELECT MAX(fecha) AS ultima_fecha_tanqueo, COUNT(*) AS cant_tanqueos
         FROM cardex_glp
@@ -721,7 +850,6 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
         elif isinstance(ultima_fecha_tq, datetime):
             ultima_fecha_tq = ultima_fecha_tq.date()
 
-    # Consultar pedidos abiertos del lote ignorando diferencias de mayúsculas/espacios en cliente
     cur.execute("""
         SELECT id, codigo_pedido, COALESCE(DATE(fecha_solicitud), DATE(fecha_registro)) AS fecha_ped
         FROM pedidos_gas_glp
@@ -753,7 +881,6 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
         elif isinstance(pfec, datetime):
             pfec = pfec.date()
 
-        # También revisar si ese codigo_pedido ya aparece cumplido en una fila de tanqueo
         cur.execute("""
             SELECT 1
             FROM cardex_glp
@@ -789,7 +916,7 @@ def _autosanar_estado_lote(cur, ctx, sede, nom_lote, id_inicio, registro_inicio,
         _registrar_operacion_bqa_one(
             cur,
             ctx,
-            f"Auto-cierre de pedidos ya tanqueados ({', '.join(codigos_saneados)}) - Lote: {nom_lote} - Sede: {sede}",
+            {"accion": "auto_cierre_pedidos_tanqueados", "codigos": codigos_saneados, "lote": nom_lote, "sede": sede},
             backend_emisor="AUTO_HEAL_GLP"
         )
         hubo_mutacion = True
@@ -1082,13 +1209,22 @@ def _generar_codigo_pedido(cliente_nombre, lote_id, ubicacion, proveedor, cur):
     if codigo_pedido is None:
         raise Exception("No se pudo generar un código de pedido único.")
 
-    cur.execute("""
-        INSERT INTO pedidos_gas_glp
-            (cliente, codigo_pedido, estatus, fecha_registro, lote, ubicacion, proveedor)
-        VALUES
-            (%s, %s, 'generado', NOW(), %s, %s, %s)
-    """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
+    if _pedidos_glp_tiene_columna_estatus_lote(cur):
+        cur.execute("""
+            INSERT INTO pedidos_gas_glp
+                (cliente, codigo_pedido, estatus, estatus_lote, fecha_registro, lote, ubicacion, proveedor)
+            VALUES
+                (%s, %s, 'generado', 'ACTIVO', NOW(), %s, %s, %s)
+        """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
+    else:
+        cur.execute("""
+            INSERT INTO pedidos_gas_glp
+                (cliente, codigo_pedido, estatus, fecha_registro, lote, ubicacion, proveedor)
+            VALUES
+                (%s, %s, 'generado', NOW(), %s, %s, %s)
+        """, (cliente_nombre, codigo_pedido, lote_id, ubicacion, proveedor))
     return codigo_pedido
+
 
 # ==========================================
 # NOTIFICACIONES SMTP CORPORATIVAS (MOTOR ASÍNCRONO CON TIMEOUT Y SOPORTE SSL/TLS)
@@ -1707,7 +1843,12 @@ def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principa
                     _registrar_operacion_bqa_one(
                         cur_post,
                         ctx_copia,
-                        f"Confirmación envío SMTP proveedor ({proveedor_principal}) - Pedido: {codigo_pedido} - Sede: {ubicacion}",
+                        {
+                            "accion": "confirmacion_envio_smtp_proveedor",
+                            "proveedor": proveedor_principal,
+                            "codigo_pedido": codigo_pedido,
+                            "sede": ubicacion
+                        },
                         backend_emisor="SMTP_AUTO_GLP"
                     )
                     mysql.connection.commit()
@@ -1727,6 +1868,7 @@ def _enviar_alerta_pedido_inicio(empresa, ubicacion, lote_id, proveedor_principa
         async_send=True,
         on_success_db=_marcar_enviado_auto_bd
     )
+
 
 # ==========================================
 # CEREBRO MATEMÁTICO & COPILOTO MULTI-TENANT
@@ -1897,15 +2039,14 @@ def _analizar_riesgo_glp(cur, id_empresa, empresa, ubicacion, lote, nivel_actual
         "dias_actuales": dias_operacion,
         "dias_extra_active": dias_extra
     }
-
-
 # =========================================================
 # ENDPOINTS OPERATIVOS PRINCIPALES
 # =========================================================
 @bp_glp.route('/context', methods=['GET'])
 @login_required_custom
+@paquete_ure_glp_required
 def glp_context():
-    """Endpoint de operatividad PWA protegido por sesión activa (Ley 3) y pulso oportunista de alertas."""
+    """Endpoint de operatividad PWA protegido por sesión activa y paquete URE-GLP (Ley 3)."""
     ctx = _obtener_contexto_sesion()
     try:
         _procesar_recordatorios_vencidos_telegram()
@@ -1920,6 +2061,7 @@ def glp_context():
 
 @bp_glp.route('/obtener_tanques', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def obtener_tanques():
     try:
         try:
@@ -1933,6 +2075,9 @@ def obtener_tanques():
 
         if not sede or not id_empresa:
             return jsonify({"success": False, "message": "Sesión expirada o sede faltante. Por favor reingresa."})
+
+        # Refresco de snapshot InnoDB para lectura en tiempo real (Ley 5)
+        mysql.connection.commit()
 
         with mysql.connection.cursor() as cur:
             cur.execute("""
@@ -2076,6 +2221,7 @@ def obtener_tanques():
 
 @bp_glp.route('/registrar_inicio', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def registrar_inicio_calefaccion():
     try:
         data = request.get_json(force=True)
@@ -2267,7 +2413,14 @@ def registrar_inicio_calefaccion():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Inicio calefacción - Lote: {lote_id} - Sede: {ubicacion} - Pollitos: {pollitos} - Pedido: {codigo_generado or 'N/A'}"
+                        {
+                            "accion": "inicio_calefaccion",
+                            "lote": lote_id,
+                            "sede": ubicacion,
+                            "pollitos": pollitos,
+                            "codigo_pedido": codigo_generado or "N/A",
+                            "op_id": op_id
+                        }
                     )
 
                     mysql.connection.commit()
@@ -2275,7 +2428,7 @@ def registrar_inicio_calefaccion():
 
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -2379,8 +2532,10 @@ def registrar_inicio_calefaccion():
         )
         return jsonify({"success": False, "message": f"Error interno al iniciar calefacción: {str(e)}"}), 500
 
+
 @bp_glp.route('/registrar_tanqueo', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def registrar_tanqueo():
     try:
         data = request.get_json(force=True) or {}
@@ -2452,8 +2607,6 @@ def registrar_tanqueo():
                     if not lote_id:
                         return jsonify({"success": False, "message": "No hay lote activo en esta sede."})
 
-                    # SOLUCIÓN SAN MIGUEL: Cierre integral de TODOS los pedidos abiertos del lote
-                    # incluyendo 'pendiente_envio_auto' e insensible a mayúsculas/espacios en cliente
                     cur.execute("""
                         SELECT id, codigo_pedido
                         FROM pedidos_gas_glp
@@ -2588,7 +2741,6 @@ def registrar_tanqueo():
                         (round(saldo_estimado_kg, 2), round(saldo_estimado_gal, 2), id_operacion, id_empresa)
                     )
 
-                    # Peaje físico estricto en servidor: NO silenciar ValueError si nivel_inicial > saldo anterior
                     tks_consumo = [
                         {"numero": t.get("numero"), "capacidad": t.get("capacidad"), "nivel": t.get("nivel_inicial")}
                         for t in tanques
@@ -2645,7 +2797,14 @@ def registrar_tanqueo():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Tanqueo - Sede: {ubicacion} - Lote: {lote_id} - Carga: {round(masa_facturada_total, 2)} kg - Pedidos cerrados: {', '.join(codigos_cerrados) or 'Sin pedido previo'}"
+                        {
+                            "accion": "registrar_tanqueo",
+                            "sede": ubicacion,
+                            "lote": lote_id,
+                            "masa_kg_facturada": round(masa_facturada_total, 2),
+                            "pedidos_cerrados": codigos_cerrados,
+                            "op_id": op_id
+                        }
                     )
 
                     mysql.connection.commit()
@@ -2653,14 +2812,11 @@ def registrar_tanqueo():
 
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
 
-        # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: CORREOS, AUDITORÍA Y TELEGRAM
-        # =========================================================
         try:
             registrar_auditoria(
                 empresa_id=id_empresa,
@@ -2757,11 +2913,11 @@ def registrar_tanqueo():
         except Exception:
             pass
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
-# ======================
-# Registrar consumo (VERSIÓN ATÓMICA Y BLINDADA POST-COMMIT)
-# ======================
+
+
 @bp_glp.route('/registrar_consumo', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def registrar_consumo():
     try:
         data = request.get_json(force=True) or {}
@@ -2902,7 +3058,6 @@ def registrar_consumo():
                         except Exception:
                             cap = 0.0
 
-                        # CORRECCIÓN CRÍTICA: Soportar fotoBase64 enviado por preguntarNivelFoto y testigo
                         tst = tk.get("fotoBase64") or tk.get("testigo")
 
                         set_cols.append(f"`nivel tk-{num}` = %s")
@@ -2974,7 +3129,14 @@ def registrar_consumo():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Consumo - Sede: {ubicacion} - Lote: {lote_id} - Gasto: {round(consumo_kg, 2)} kg - Solicitud: {analisis_riesgo['codigo'] or 'No'}"
+                        {
+                            "accion": "registrar_consumo",
+                            "sede": ubicacion,
+                            "lote": lote_id,
+                            "neto_gastado_kg": round(consumo_kg, 2),
+                            "codigo_pedido": analisis_riesgo["codigo"] or "No",
+                            "op_id": op_id
+                        }
                     )
 
                     mysql.connection.commit()
@@ -2982,15 +3144,12 @@ def registrar_consumo():
 
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     print(f"⚠️ Deadlock en Consumo (Intento {intento + 1})... reintentando.")
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
 
-        # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: AUDITORÍA, CORREO Y TELEGRAM
-        # =========================================================
         try:
             registrar_auditoria(
                 id_empresa, empresa, "GLP", usuario,
@@ -3051,11 +3210,10 @@ def registrar_consumo():
         )
         return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
 
-# ======================
-# Finalizar calefacción (VERSION PRODUCCIÓN BLINDADA POST-COMMIT)
-# ======================
+
 @bp_glp.route('/finalizar_calefaccion_batch', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def finalizar_calefaccion_batch():
     try:
         data = request.get_json(force=True) or {}
@@ -3099,6 +3257,8 @@ def finalizar_calefaccion_batch():
                 saldo_estimado_kg = 0.0
 
                 with mysql.connection.cursor() as cur:
+                    tiene_estatus_lote_pedidos = _pedidos_glp_tiene_columna_estatus_lote(cur)
+
                     cur.execute("""
                         SELECT id, lote, fecha, registro
                         FROM cardex_glp
@@ -3209,7 +3369,6 @@ def finalizar_calefaccion_batch():
                         (round(saldo_estimado_kg, 2), round(saldo_estimado_kg / densidad, 2), id_operacion, id_empresa)
                     )
 
-                    # Peaje físico estricto en servidor: NO silenciar ValueError si nivel > saldo previo
                     consumo_kg, kg_pollito, pollitos = _calcular_consumo_lote(
                         cur, id_empresa, ubicacion, lote_id, id_operacion, tanques
                     )
@@ -3222,22 +3381,33 @@ def finalizar_calefaccion_batch():
                         (proveedor_cierre, id_operacion, id_empresa)
                     )
 
-                    cur.execute(
-                        "UPDATE cardex_glp SET estatus_lote = 'INACTIVO' WHERE id_empresa = %s AND lote = %s",
-                        (id_empresa, lote_id)
-                    )
                     cur.execute("""
-                        UPDATE pedidos_gas_glp
+                        UPDATE cardex_glp
                         SET estatus_lote = 'INACTIVO'
-                        WHERE TRIM(UPPER(cliente)) = TRIM(UPPER(%s))
+                        WHERE id_empresa = %s
                           AND TRIM(UPPER(ubicacion)) = TRIM(UPPER(%s))
                           AND lote = %s
-                    """, (empresa, ubicacion, lote_id))
+                    """, (id_empresa, ubicacion, lote_id))
+
+                    if tiene_estatus_lote_pedidos:
+                        cur.execute("""
+                            UPDATE pedidos_gas_glp
+                            SET estatus_lote = 'INACTIVO'
+                            WHERE TRIM(UPPER(cliente)) = TRIM(UPPER(%s))
+                              AND TRIM(UPPER(ubicacion)) = TRIM(UPPER(%s))
+                              AND lote = %s
+                        """, (empresa, ubicacion, lote_id))
 
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Fin calefacción - Lote: {lote_id} - Sede: {ubicacion} - Saldo final: {round(saldo_estimado_kg, 2)} kg"
+                        {
+                            "accion": "finalizar_calefaccion",
+                            "lote": lote_id,
+                            "sede": ubicacion,
+                            "saldo_final_kg": round(saldo_estimado_kg, 2),
+                            "op_id": op_id
+                        }
                     )
 
                     mysql.connection.commit()
@@ -3245,15 +3415,16 @@ def finalizar_calefaccion_batch():
 
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] == 1054 and 'estatus_lote' in str(e_op):
+                    app.config['OP_GLP_PEDIDOS_TIENE_ESTATUS_LOTE'] = False
+                    if intento < max_intentos - 1:
+                        continue
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     print(f"⚠️ Deadlock en Cierre (Intento {intento + 1})...")
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
 
-        # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: AUDITORÍA Y TELEGRAM
-        # =========================================================
         try:
             registrar_auditoria(
                 id_empresa, empresa, "GLP", usuario,
@@ -3302,19 +3473,22 @@ def finalizar_calefaccion_batch():
             id_empresa, usuario, "Finalización de Calefacción", ubicacion,
             datetime.now().strftime("%Y-%m-%d"), estado="fallo"
         )
-        return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"})
+        return jsonify({"success": False, "message": f"Error del sistema: {str(e)}"}), 500
+
 
 # ==========================================
 # CONSULTA Y VALIDACIÓN DE PEDIDOS / FACTURAS
 # ==========================================
 @bp_glp.route('/consultar_pedidos_pendientes', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def consultar_pedidos_pendientes():
     ctx = _obtener_contexto_sesion()
     if not ctx["id_empresa"] or ctx["empresa"] == 'N/D':
         return jsonify({"success": False, "message": "Falta el nombre de la empresa en la sesión."}), 400
 
     try:
+        mysql.connection.commit()
         cur = mysql.connection.cursor()
         cur.execute("""
             SELECT
@@ -3368,6 +3542,7 @@ def consultar_pedidos_pendientes():
 
 @bp_glp.route('/validar_pedido', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def validar_pedido():
     data = request.get_json(force=True, silent=True) or {}
     ctx = _obtener_contexto_sesion(data)
@@ -3419,7 +3594,13 @@ def validar_pedido():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Validar Pedido GLP - ID: {pedido_id} - Código: {cod_ped} - Sede: {ubi_ped} - Factura: {numero_factura}",
+                        {
+                            "accion": "validar_pedido_factura_glp",
+                            "pedido_id": pedido_id,
+                            "codigo_pedido": cod_ped,
+                            "sede": ubi_ped,
+                            "numero_factura": numero_factura
+                        },
                         backend_emisor="FACTURACION_GLP"
                     )
 
@@ -3427,7 +3608,7 @@ def validar_pedido():
                     break
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -3455,13 +3636,16 @@ def validar_pedido():
 
 @bp_glp.route('/facturas', methods=['GET'])
 @login_required_custom
+@paquete_ure_glp_required
 def ver_facturas_glp():
     ctx = _obtener_contexto_sesion()
     empresa = ctx["empresa"]
     nombre = ctx["usuario"]
     cedula = ctx["cedula"]
+    nit_empresa = str(ctx["id_empresa"] or session.get('empresa_id') or session.get('nit') or '').strip()
 
     try:
+        mysql.connection.commit()
         cur = mysql.connection.cursor()
         cur.execute("""
             SELECT
@@ -3505,6 +3689,9 @@ def ver_facturas_glp():
             'C_facturas_glp.html',
             pedidos=pedidos_listos,
             empresa=empresa,
+            nit=nit_empresa,
+            empresa_id=nit_empresa,
+            usuario=nombre,
             nombre=nombre,
             cedula=cedula
         )
@@ -3519,6 +3706,7 @@ def ver_facturas_glp():
 # ==========================================
 @bp_glp.route('/solicitar_pedido_manual', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def solicitar_pedido_manual():
     data = request.get_json(force=True, silent=True) or {}
     ctx = _obtener_contexto_sesion(data)
@@ -3587,14 +3775,20 @@ def solicitar_pedido_manual():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Solicitud Pedido Manual - Código: {codigo} - Sede: {ubicacion}"
+                        {
+                            "accion": "solicitar_pedido_manual",
+                            "codigo_pedido": codigo,
+                            "sede": ubicacion,
+                            "nivel_solicitado": nivel_solicitado,
+                            "dias_extra": dias_extra
+                        }
                     )
 
                     mysql.connection.commit()
                     break
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -3621,6 +3815,7 @@ def solicitar_pedido_manual():
 
 @bp_glp.route('/anular_pedido_sin_evidencia', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def anular_pedido_sin_evidencia():
     data = request.get_json(force=True, silent=True) or {}
     ctx = _obtener_contexto_sesion(data)
@@ -3630,7 +3825,7 @@ def anular_pedido_sin_evidencia():
     usuario = ctx["usuario"]
     perfil = ctx["perfil"]
     empresa_actor = ctx["empresa"]
-    es_webmaster = "webmaster" in perfil.lower()
+    es_webmaster = ("webmaster" in perfil.lower()) or (str(session.get('empresa_id') or '').strip() == '901811727')
 
     if not pedido_id or len(justificacion) < 10:
         return jsonify({"success": False, "message": "La justificación es obligatoria y debe ser detallada."}), 400
@@ -3686,14 +3881,21 @@ def anular_pedido_sin_evidencia():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Anular pedido sin evidencia - Código: {codigo} - Cliente: {cliente} - Sede: {ubicacion}"
+                        {
+                            "accion": "anular_pedido_sin_evidencia",
+                            "pedido_id": pedido_id,
+                            "codigo_pedido": codigo,
+                            "cliente": cliente,
+                            "sede": ubicacion,
+                            "justificacion": justificacion
+                        }
                     )
 
                     mysql.connection.commit()
                     break
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -3740,7 +3942,7 @@ def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, fact
         if em and "@" in str(em):
             destinatarios.append(str(em).strip())
 
-    rol_texto = "Administrador del Sistema (Webmaster)" if "webmaster" in perfil.lower() else "Supervisor de Sede"
+    rol_texto = "Administrador del Sistema (Webmaster)" if "webmaster" in perfil.lower() else "Controlador GLP"
 
     cuerpo = f"""
     <!DOCTYPE html>
@@ -3788,6 +3990,7 @@ def _enviar_correo_investigacion_anulacion(cur, cliente, ubicacion, codigo, fact
 
 @bp_glp.route('/legalizar_tanqueo_extemporaneo', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def legalizar_tanqueo_extemporaneo():
     data = request.get_json(force=True, silent=True) or {}
     ctx = _obtener_contexto_sesion(data)
@@ -3797,7 +4000,7 @@ def legalizar_tanqueo_extemporaneo():
     op_id = data.get('op_id')
 
     usuario = ctx["usuario"]
-    es_webmaster = "webmaster" in ctx["perfil"].lower()
+    es_webmaster = ("webmaster" in ctx["perfil"].lower()) or (str(session.get('empresa_id') or '').strip() == '901811727')
 
     if not pedido_id or not fecha_real or not tanques:
         return jsonify({"success": False, "message": "Faltan datos obligatorios para legalizar."}), 400
@@ -3957,14 +4160,20 @@ def legalizar_tanqueo_extemporaneo():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Legalizar Tanqueo Extemp - Código: {codigo_pedido} - Sede: {ubicacion} - Fecha: {fecha_real}"
+                        {
+                            "accion": "legalizar_tanqueo_extemporaneo",
+                            "codigo_pedido": codigo_pedido,
+                            "sede": ubicacion,
+                            "fecha_real": str(fecha_real),
+                            "op_id": op_id
+                        }
                     )
 
                     mysql.connection.commit()
                     break
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -4080,10 +4289,11 @@ def _recalcular_historia_lote(cur, id_empresa, ubicacion, lote_id):
 
 
 # ==========================================
-# CONFIRMACIÓN DE ARRIBO DE POLLITOS (SOLUCIÓN CASO CHUCUNÍ)
+# CONFIRMACIÓN DE ARRIBO DE POLLITOS
 # ==========================================
 @bp_glp.route('/confirmar_arribo_pollito', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def confirmar_arribo_pollito():
     try:
         data = request.get_json(force=True, silent=True) or {}
@@ -4152,7 +4362,6 @@ def confirmar_arribo_pollito():
                         lote_nom = registro_row[2] or ""
                         reg_texto = registro_row[3] or ""
 
-                    # Idempotencia: si ya tiene '| Conf. por ', actualizar población/fecha limpia sin duplicar etiqueta
                     if "| Conf. por " in reg_texto:
                         ya_confirmado_previo = True
                         cur.execute("""
@@ -4176,40 +4385,45 @@ def confirmar_arribo_pollito():
                     _registrar_operacion_bqa_one(
                         cur,
                         ctx,
-                        f"Confirmar arribo pollito - Sede: {sede} - Lote: {lote_nom} - Pob Real: {poblacion_real} - Fecha: {fecha_arribo_date} - OP: {op_id_req or 'N/A'}"
+                        {
+                            "accion": "confirmar_arribo_pollito",
+                            "sede": sede,
+                            "lote": lote_nom,
+                            "poblacion_real": poblacion_real,
+                            "fecha_arribo": str(fecha_arribo_date),
+                            "op_id": op_id_req or "N/A"
+                        }
                     )
 
                     mysql.connection.commit()
                     break
             except OperationalError as e_op:
                 mysql.connection.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < max_intentos - 1:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < max_intentos - 1:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
 
         _limpiar_pendiente_sync(id_empresa, op_id_req)
 
-        # =========================================================
-        # ZONA ESTRICTA POST-COMMIT: TELEGRAM EN HTML ESCAPADO SOLO SI NO ERA DUPLICADO
-        # =========================================================
         if not ya_confirmado_previo:
             cfg = _get_glp_settings()
-            prefijo_sync = "🔄 <b>(SYNC)</b> " if es_sync else ""
-            texto_est = f"{pollitos_est:,}" if pollitos_est > 0 else "No reportada"
-            msg = (
-                f"{prefijo_sync}🐣 <b>ALOJAMIENTO CONFIRMADO</b>\n"
-                f"📍 <b>Sede:</b> {_esc_tg(sede)}\n"
-                f"👤 <b>Operador:</b> {_esc_tg(usuario)}\n"
-                f"🔢 <b>Población Real:</b> {poblacion_real:,} (Est: {_esc_tg(texto_est)})\n"
-                f"📅 <b>Arribo:</b> {fecha_arribo_date.strftime('%Y-%m-%d')}\n"
-                f"✅ El reloj del lote <b>{_esc_tg(lote_nom)}</b> ha iniciado."
-            )
-            try:
-                chat_ids = _obtener_chat_ids_empresa(id_empresa)
-                _enviar_mensajes_telegram_hilo(chat_ids, msg, cfg["telegram_token"])
-            except Exception as e_tel:
-                print(f"Error enviando alerta alojamiento Telegram: {e_tel}")
+            if cfg["telegram_token"]:
+                prefijo_sync = "🔄 <b>(SYNC)</b> " if es_sync else ""
+                texto_est = f"{pollitos_est:,}" if pollitos_est > 0 else "No reportada"
+                msg = (
+                    f"{prefijo_sync}🐣 <b>ALOJAMIENTO CONFIRMADO</b>\n"
+                    f"📍 <b>Sede:</b> {_esc_tg(sede)}\n"
+                    f"👤 <b>Operador:</b> {_esc_tg(usuario)}\n"
+                    f"🔢 <b>Población Real:</b> {poblacion_real:,} (Est: {_esc_tg(texto_est)})\n"
+                    f"📅 <b>Arribo:</b> {fecha_arribo_date.strftime('%Y-%m-%d')}\n"
+                    f"✅ El reloj del lote <b>{_esc_tg(lote_nom)}</b> ha iniciado."
+                )
+                try:
+                    chat_ids = _obtener_chat_ids_empresa(id_empresa)
+                    _enviar_mensajes_telegram_hilo(chat_ids, msg, cfg["telegram_token"])
+                except Exception as e_tel:
+                    print(f"Error enviando alerta alojamiento Telegram: {e_tel}")
 
             try:
                 registrar_auditoria(
@@ -4244,11 +4458,13 @@ def confirmar_arribo_pollito():
         )
         return jsonify({"success": False, "message": f"Error confirmando arribo: {str(e)}"}), 500
 
+
 # ==========================================
 # RUTA PARA ANÁLISIS DE LOTE (DASHBOARD)
 # ==========================================
 @bp_glp.route('/consultar_analisis_lote', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def consultar_analisis_lote():
     try:
         data = request.get_json(force=True, silent=True) or {}
@@ -4258,6 +4474,8 @@ def consultar_analisis_lote():
 
         if not sede or not id_empresa:
             return jsonify({"success": False, "message": "Faltan datos o sesión expirada."}), 400
+
+        mysql.connection.commit()
 
         with mysql.connection.cursor() as cur:
             cur.execute("""
@@ -4276,7 +4494,6 @@ def consultar_analisis_lote():
 
             lote_id = lote_row['lote'] if isinstance(lote_row, dict) else lote_row[0]
 
-            # Validación Multi-Tenant estricta (Ley 1) en población de arranque
             cur.execute("""
                 SELECT pollitos
                 FROM cardex_glp
@@ -4369,6 +4586,7 @@ def consultar_analisis_lote():
 # ==========================================
 @bp_glp.route('/notificar_intento_sync', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def notificar_intento_sync():
     """Informa a Telegram de la intención de sincronización manual del operador."""
     try:
@@ -4389,11 +4607,12 @@ def notificar_intento_sync():
 
 @bp_glp.route('/notificar_operaciones_pendientes_background', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def notificar_operaciones_pendientes_background():
     """
     Registra en el monitor horario del servidor (current_app.config) las operaciones
     retenidas en IndexedDB para notificar a Telegram cada 1 hora hasta que se sincronicen.
-    Mantiene @login_required_custom y CSRF activo (Leyes 3 y 4).
+    Mantiene @login_required_custom, @paquete_ure_glp_required y CSRF activo (Leyes 3 y 4).
     """
     try:
         data = request.get_json(force=True, silent=True) or {}
@@ -4428,6 +4647,7 @@ def notificar_operaciones_pendientes_background():
 
 @bp_glp.route('/limpiar_pendientes_rechazados', methods=['POST'])
 @login_required_custom
+@paquete_ure_glp_required
 def limpiar_pendientes_rechazados():
     """
     Elimina del monitor horario aquellas operaciones retenidas que fueron descartadas
@@ -4467,7 +4687,7 @@ def limpiar_pendientes_rechazados():
                     break
                 except OperationalError as e_op:
                     mysql.connection.rollback()
-                    if e_op.args and e_op.args[0] == 1213 and intento < 2:
+                    if e_op.args and e_op.args[0] in (1213, 1205) and intento < 2:
                         time.sleep(0.25 * (intento + 1))
                         continue
                     raise e_op

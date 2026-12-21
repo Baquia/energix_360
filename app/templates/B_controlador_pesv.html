@@ -1,201 +1,815 @@
-<!-- MÓDULO: TRANSPORTE CARGA | SUBMÓDULO: PESV | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: PESV | CONDICIÓN: OPCIONAL | TIPO: 2 -->
 <!-- app/templates/B_controlador_pesv.html -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Plan Estratégico de Seguridad Vial (PESV) | {{ empresa }}</title>
     <meta name="theme-color" content="#015249">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES)     */
+        /* ========================================================================= */
         :root {
-            --verde: #015249;        
-            --verde-osc: #003b35;    
+            --verde: #015249;
+            --verde-osc: #003b35;
+            --verde-med: #026c60;
+            --acento-suave: #eefcf9;
+            --acento-borde: #bcebe1;
+            --bg-canvas: #f4f7f6;
             --surface: #ffffff;
-            --text: #111827;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --radius: 10px;
-            --sidebar-width: 260px;
-            --topbar-height: 70px;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --sidebar-width: 270px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-hover: 0 18px 30px -8px rgba(1, 82, 73, 0.13), 0 6px 12px -4px rgba(15, 23, 42, 0.05);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { 
-            width: 100%; height: 100%; font-family: Verdana, sans-serif; 
-            background-color: #f8fafc; color: var(--text); display: flex; overflow: hidden; 
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
-        a { text-decoration: none; color: inherit; }
-        .sidebar { 
-            width: var(--sidebar-width); min-width: var(--sidebar-width); 
-            background: var(--surface); border-right: 1px solid var(--border); 
-            display: flex; flex-direction: column; height: 100vh; z-index: 1000; 
+
+        html, body {
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
-        .sidebar-header { height: var(--topbar-height); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); }
-        .logo-app { max-height: 35px; width: auto; }
-        .nav-menu { flex-grow: 1; padding: 20px 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: var(--radius); color: var(--text-muted); font-size: 14px; font-weight: 600; transition: all 0.2s; }
-        .nav-item:hover { background-color: #f9fafb; color: var(--verde); }
-        .nav-item.active { background-color: #eefcf9; color: var(--verde); border-left: 4px solid var(--verde); }
-        .sidebar-footer { padding: 20px 15px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;}
-        .logout-btn, .hub-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border-radius: var(--radius); font-size: 13px; font-weight: bold; transition: 0.2s; }
-        .logout-btn { color: #ef4444; border: 1px solid #fee2e2; background: #fef2f2; }
-        .logout-btn:hover { background: #fee2e2; }
-        .hub-btn { color: #334155; border: 1px solid #e2e8f0; background: #f8fafc; }
-        .hub-btn:hover { background: #e2e8f0; }
-        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        .topbar { height: var(--topbar-height); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .user-info { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
-        .user-name { font-weight: 700; font-size: 14px; color: var(--verde); }
-        .user-role { font-size: 10px; color: var(--text-muted); background: #f3f4f6; padding: 3px 10px; border-radius: 12px; margin-top: 3px; font-weight: 600; }
-        .logo-cliente { max-height: 40px; width: auto; object-fit: contain; }
-        .content-area { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column;}
-        .action-header { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto 25px auto; width: 100%;}
-        .action-title-group { display: flex; align-items: center; gap: 15px; }
-        .action-header h2 { color: var(--verde); font-size: 22px; font-weight: 800; margin: 0;}
-        .btn-close-view { background: #e2e8f0; color: #475569; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; transition: 0.2s;}
-        .btn-close-view:hover { background: #cbd5e1; color: #0f172a; }
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; max-width: 1100px; margin: 0 auto 30px auto; width: 100%;}
-        .kpi-card { background: var(--surface); border-radius: 16px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 15px; }
-        .kpi-icon { font-size: 28px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 12px; flex-shrink: 0; }
-        .kpi-data h3 { font-size: 24px; color: var(--verde); margin-bottom: 2px; }
-        .kpi-data p { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; line-height: 1.2; }
-        .cards-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1100px; margin: 0 auto; width: 100%;}
-        .card { background: var(--surface); border-radius: 16px; padding: 25px 20px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.05); text-align: center; flex: 1 1 250px; transition: transform 0.2s; cursor: pointer; }
-        .card:hover { transform: translateY(-5px); border-color: var(--verde); }
-        .card-icon { font-size: 36px; margin-bottom: 12px; }
-        .card-title { font-size: 15px; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
-        .card-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
-        .main-footer { text-align: center; padding: 15px; color: #94a3b8; font-size: 12px; margin-top: auto; font-weight: 500; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding-bottom: 96px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+        /* ========================================================================= */
+        .topbar {
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 36px;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .logo-app,
+        .logo-cliente {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+        }
+
+        .logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 310px;
+        }
+
+        .user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--verde);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .company-name {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--verde-osc);
+            background: var(--acento-suave);
+            border: 1px solid var(--acento-borde);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        /* ========================================================================= */
+        /* LAYOUT PRINCIPAL Y SIDEBAR CORPORATIVO                                    */
+        /* ========================================================================= */
+        .workspace-layout {
+            display: flex;
+            flex: 1 0 auto;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px 28px 0 28px;
+            gap: 24px;
+        }
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+            position: sticky;
+            top: 112px;
+            overflow: hidden;
+            z-index: 900;
+        }
+
+        .nav-menu {
+            flex-grow: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-group-title {
+            margin: 14px 12px 6px 12px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .sidebar-group-title:first-child {
+            margin-top: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background-color: var(--surface-soft);
+            color: var(--verde);
+        }
+
+        .nav-item.active {
+            background-color: var(--acento-suave);
+            color: var(--verde);
+            border-left-color: var(--verde);
+            font-weight: 800;
+        }
+
+        .nav-icon {
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        /* ========================================================================= */
+        /* ÁREA DE CONTENIDO, KPIS Y TARJETAS DE AUDITORÍA                           */
+        /* ========================================================================= */
+        .main-wrapper {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1240px;
+            margin: 0 auto 24px auto;
+            width: 100%;
+        }
+
+        .action-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .action-header h2 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--verde);
+            font-size: clamp(19px, 2vw, 24px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .btn-close-view {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        .btn-close-view:hover {
+            background: var(--acento-suave);
+            border-color: var(--verde);
+            color: var(--verde);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            max-width: 1240px;
+            margin: 0 auto 28px auto;
+            width: 100%;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .kpi-icon {
+            font-size: 26px;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            flex-shrink: 0;
+        }
+
+        .kpi-data h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--verde);
+            margin-bottom: 2px;
+        }
+
+        .kpi-data p {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.25;
+            letter-spacing: 0.02em;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 1240px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: linear-gradient(165deg, #ffffff 0%, #fafcfd 100%);
+            border-radius: var(--radius-card);
+            padding: 28px 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--acento-borde);
+        }
+
+        .card-icon {
+            font-size: 34px;
+            margin-bottom: 14px;
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: var(--acento-suave);
+            border: 1px solid var(--acento-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            max-width: 340px;
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO EXACTO Y DOCK FLOTANTE INFERIOR DERECHO                         */
+        /* ========================================================================= */
+        .main-footer {
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: 16px 20px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-top: auto;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+        /* ========================================================================= */
+
+        /* Nivel 1: PC / Escritorio (>= 1024px) */
+        @media (min-width: 1024px) {
+            .topbar {
+                min-height: 92px;
+                padding: 0 36px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 64px;
+                max-height: 64px;
+                max-width: 220px;
+            }
+
+            .brand-divider {
+                height: 46px;
+            }
+        }
+
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .topbar {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .workspace-layout {
+                padding: 20px 20px 0 20px;
+                gap: 20px;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Adaptación del menú lateral a barra superior horizontal deslizable bajo 900px */
+        @media (max-width: 900px) {
+            .workspace-layout {
+                flex-direction: column;
+                padding: 16px 16px 0 16px;
+                gap: 16px;
+            }
+
+            .sidebar {
+                flex: none;
+                width: 100%;
+                height: auto;
+                position: static;
+                border-radius: 14px;
+            }
+
+            .sidebar-group-title {
+                display: none;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .nav-item {
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                border-radius: 10px;
+                padding: 10px 15px;
+                flex: 0 0 auto;
+            }
+
+            .nav-item.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--verde);
+            }
+        }
+
+        /* Nivel 3: Móviles / Smartphones (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            body {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .topbar {
+                min-height: 66px;
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .topbar-left {
+                gap: 10px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .brand-divider {
+                height: 26px;
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 158px;
+            }
+
+            .user-name {
+                font-size: 12.5px;
+                text-overflow: ellipsis;
+            }
+
+            .company-name {
+                font-size: 10px;
+                text-overflow: ellipsis;
+            }
+
+            .user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .workspace-layout {
+                padding: 12px 12px 0 12px;
+            }
+
+            .cards-grid,
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 22px 18px;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
+        }
     </style>
 </head>
 <body>
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <img class="logo-app" src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Energix 360" onerror="this.style.display='none'">
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set nit_activo = nit if (nit is defined and nit) else session.get('nit', session.get('empresa_id', '')) %}
+
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <img class="logo-app" src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" onerror="this.style.display='none'">
+            <span class="brand-divider" id="bqaBrandDividerPesv"></span>
+            <img src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}" class="logo-cliente" alt="Logo Cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerPesv'); if(d) d.style.display='none';">
         </div>
-        <nav class="nav-menu">
-            <div style="margin: 15px 0 5px 15px; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Gestión PESV</div>
-            <a href="{{ url_for('controlador_pesv.index_pesv') }}" class="nav-item {% if active_module == 'dashboard' %}active{% endif %}">
-                <span class="nav-icon">🛡️</span> Dashboard Principal
-            </a>
-            <a href="{{ url_for('auditorias_pesv.index_auditorias') }}" class="nav-item">
-                <span class="nav-icon">📋</span> Auditorías Flota
-            </a>
-
-            <div style="margin: 15px 0 5px 15px; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Gestión Interna</div>
-            <a href="{{ url_for('flotacarga_flota.gestion_vehiculos') }}" class="nav-item">
-                <span class="nav-icon">🚛</span> Vehículos
-            </a>
-            <a href="{{ url_for('flotacarga_flota.gestion_operadores') }}" class="nav-item">
-                <span class="nav-icon">👷</span> Conductores / Auxiliares
-            </a>
-            <a href="{{ url_for('flotacarga_flota.gestion_preoperacionales') }}" class="nav-item">
-                <span class="nav-icon">📋</span> Preoperacionales
-            </a>
-            <a href="{{ url_for('flotacarga_flota.gestion_documentos_vencidos') }}" class="nav-item">
-                <span class="nav-icon">⚠️</span> Documentos Vencidos
-            </a>
-        </nav>
-        <div class="sidebar-footer">
-            <a href="/hub_administracion/dashboard" class="hub-btn"><span>⬅️</span> Volver al Hub</a>
-            <a href="/logout" class="logout-btn"><span>🚪</span> Salir</a>
+        <div class="user-info">
+            <span class="user-name">{{ usuario_activo }}</span>
+            <span class="company-name">{{ empresa_activa }}</span>
+            <span class="user-role">Controlador PESV</span>
         </div>
-    </aside>
+    </header>
 
-    <main class="main-wrapper">
-        <!-- ARCHIVO: B_controlador_pesv.html -->
-<!-- UBICACIÓN: Buscar la etiqueta <header class="topbar"> (aproximadamente en la línea 81) y reemplazar todo ese bloque <header>...</header> exactamente con el siguiente código: -->
-
-        <header class="topbar">
-            <div class="topbar-left" style="display: flex; align-items: center; gap: 15px; flex-shrink: 1; overflow: hidden;">
-                <img src="{{ url_for('static', filename='BQA_ONE_512.PNG') }}" alt="BQA-ONE" style="max-height: 35px; width: auto; object-fit: contain; flex-shrink: 0;" onerror="this.style.display='none'">
-                <span style="width: 1px; height: 28px; background-color: #cbd5e1; display: block; flex-shrink: 0;"></span>
-                <img src="{{ url_for('static', filename='logo_' ~ empresa_id ~ '.png') }}" class="logo-cliente" alt="Empresa" style="max-height: 40px; width: auto; object-fit: contain; flex-shrink: 1;" onerror="this.style.display='none'">
-            </div>
-            <div class="user-info" style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; margin-left: 10px;">
-                <span class="user-name" style="font-weight: 800; font-size: 14px; color: #015249;">Hola {{ nombre }}</span>
-                <span class="user-role">Controlador PESV</span>
-            </div>
-        </header>
-        <div class="content-area">
-            <div class="action-header">
-                <div class="action-title-group">
-                    <a href="/gestor_flota/hub_herramientas/" class="btn-close-view" title="Cerrar vista">&times;</a>
-                    <h2>Dashboard: Plan Estratégico de Seguridad Vial</h2>
-                </div>
-            </div>
-
-            <!-- KPIs GENERADOS AUTOMÁTICAMENTE DESDE TABLAS OPERATIVAS -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="color: #0284c7; background: #e0f2fe;">👷</div>
-                    <div class="kpi-data">
-                        <h3>{{ kpis.conductores_activos }}</h3>
-                        <p>Conductores<br>Activos</p>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="color: #ea580c; background: #ffedd5;">⚠️</div>
-                    <div class="kpi-data">
-                        <h3>{{ kpis.alertas_documentos_cond }}</h3>
-                        <p>Docs. Personal<br>Vencidos</p>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="color: #8b5cf6; background: #ede9fe;">⏱️</div>
-                    <div class="kpi-data">
-                        <h3>{{ kpis.horas_conduccion_hoy }}h</h3>
-                        <p>Horas Conducción<br>Acumuladas Hoy</p>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="color: #e11d48; background: #ffe4e6;">🛑</div>
-                    <div class="kpi-data">
-                        <h3>{{ kpis.vehiculos_bloqueados }}</h3>
-                        <p>Vehículos<br>Bloqueados</p>
-                    </div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="color: #f59e0b; background: #fef3c7;">🚨</div>
-                    <div class="kpi-data">
-                        <h3>{{ kpis.novedades_ruta }}</h3>
-                        <p>Novedades<br>en Ruta (Hoy)</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ACCESOS A MÓDULOS DE AUDITORÍA -->
-            <div class="cards-grid">
-                
-                <a href="#" onclick="alert('La auditoría de Comportamiento Humano se consolidará en la próxima actualización.'); return false;" class="card" style="text-decoration: none;">
-                    <div class="card-icon">🪪</div>
-                    <div class="card-title">Comportamiento Humano</div>
-                    <div class="card-desc">Control automatizado de fatiga y verificación en tiempo real de licencias y seguridad social.</div>
+    <div class="workspace-layout">
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <div class="sidebar-group-title">Gestión PESV</div>
+                <a href="{{ url_for('controlador_pesv.index_pesv') }}" class="nav-item {% if active_module == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">🛡️</span> Dashboard Principal
                 </a>
-                
-                <a href="#" onclick="alert('La auditoría de Vehículos Seguros se consolidará en la próxima actualización.'); return false;" class="card" style="text-decoration: none;">
-                    <div class="card-icon">🚛</div>
-                    <div class="card-title">Vehículos Seguros</div>
-                    <div class="card-desc">Consolidación de inspecciones preoperacionales y control documental (SOAT, Tecnomecánica).</div>
-                </a>
-                
-                <a href="#" onclick="alert('El mapa de atención de novedades se consolidará en la próxima actualización.'); return false;" class="card" style="text-decoration: none;">
-                    <div class="card-icon">🗺️</div>
-                    <div class="card-title">Atención de Novedades</div>
-                    <div class="card-desc">Trazabilidad analítica extraída de los reportes operativos de incidentes y varadas en campo.</div>
+                <a href="{{ url_for('auditorias_pesv.index_auditorias') }}" class="nav-item">
+                    <span class="nav-icon">📋</span> Auditorías Flota
                 </a>
 
-                <a href="{{ url_for('auditorias_pesv.index_auditorias') }}" class="card" style="text-decoration: none; border-color: var(--verde); box-shadow: 0 4px 12px rgba(1, 82, 73, 0.1);">
-                    <div class="card-icon">📋</div>
-                    <div class="card-title">Auditorías Flota</div>
-                    <div class="card-desc">Panel centralizado de inspecciones diarias obligatorias con firma digital y registro fotográfico.</div>
+                <div class="sidebar-group-title">Gestión Interna</div>
+                <a href="{{ url_for('flotacarga_flota.gestion_vehiculos') }}" class="nav-item">
+                    <span class="nav-icon">🚛</span> Vehículos
                 </a>
+                <a href="{{ url_for('flotacarga_flota.gestion_operadores') }}" class="nav-item">
+                    <span class="nav-icon">👷</span> Conductores / Auxiliares
+                </a>
+                <a href="{{ url_for('flotacarga_flota.gestion_preoperacionales') }}" class="nav-item">
+                    <span class="nav-icon">📋</span> Preoperacionales
+                </a>
+                <a href="{{ url_for('flotacarga_flota.gestion_documentos_vencidos') }}" class="nav-item">
+                    <span class="nav-icon">⚠️</span> Documentos Vencidos
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-wrapper">
+            <div class="content-area">
+                <div class="action-header">
+                    <div class="action-title-group">
+                        <a href="/gestor_flota/hub_herramientas/" class="btn-close-view" title="Cerrar vista">&times;</a>
+                        <h2>Dashboard: Plan Estratégico de Seguridad Vial</h2>
+                    </div>
+                </div>
+
+                <!-- KPIs GENERADOS AUTOMÁTICAMENTE DESDE TABLAS OPERATIVAS -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="color: #0284c7; background: #e0f2fe;">👷</div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.conductores_activos }}</h3>
+                            <p>Conductores<br>Activos</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="color: #ea580c; background: #ffedd5;">⚠️</div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.alertas_documentos_cond }}</h3>
+                            <p>Docs. Personal<br>Vencidos</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="color: #8b5cf6; background: #ede9fe;">⏱️</div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.horas_conduccion_hoy }}h</h3>
+                            <p>Horas Conducción<br>Acumuladas Hoy</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="color: #e11d48; background: #ffe4e6;">🛑</div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.vehiculos_bloqueados }}</h3>
+                            <p>Vehículos<br>Bloqueados</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="color: #f59e0b; background: #fef3c7;">🚨</div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.novedades_ruta }}</h3>
+                            <p>Novedades<br>en Ruta (Hoy)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACCESOS A MÓDULOS DE AUDITORÍA -->
+                <div class="cards-grid">
+                    <a href="#" onclick="alert('La auditoría de Comportamiento Humano se consolidará en la próxima actualización.'); return false;" class="card">
+                        <div class="card-icon">🪪</div>
+                        <div class="card-title">Comportamiento Humano</div>
+                        <div class="card-desc">Control automatizado de fatiga y verificación en tiempo real de licencias y seguridad social.</div>
+                    </a>
+
+                    <a href="#" onclick="alert('La auditoría de Vehículos Seguros se consolidará en la próxima actualización.'); return false;" class="card">
+                        <div class="card-icon">🚛</div>
+                        <div class="card-title">Vehículos Seguros</div>
+                        <div class="card-desc">Consolidación de inspecciones preoperacionales y control documental (SOAT, Tecnomecánica).</div>
+                    </a>
+
+                    <a href="#" onclick="alert('El mapa de atención de novedades se consolidará en la próxima actualización.'); return false;" class="card">
+                        <div class="card-icon">🗺️</div>
+                        <div class="card-title">Atención de Novedades</div>
+                        <div class="card-desc">Trazabilidad analítica extraída de los reportes operativos de incidentes y varadas en campo.</div>
+                    </a>
+
+                    <a href="{{ url_for('auditorias_pesv.index_auditorias') }}" class="card" style="border-color: var(--verde); box-shadow: 0 6px 18px -4px rgba(1, 82, 73, 0.14);">
+                        <div class="card-icon">📋</div>
+                        <div class="card-title">Auditorías Flota</div>
+                        <div class="card-desc">Panel centralizado de inspecciones diarias obligatorias con firma digital y registro fotográfico.</div>
+                    </a>
+                </div>
             </div>
-            
-            <div class="main-footer">
+
+            <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+            <footer class="main-footer">
                 BQA-ONE © 2026 |
-            </div>
-        </div>
-    </main>
+            </footer>
+        </main>
+    </div>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+    </nav>
 </body>
 </html>

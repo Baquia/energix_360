@@ -1,78 +1,76 @@
+# MÓDULO: UNIVERSAL | SUBMÓDULO: BOT_TELEGRAM | CONDICIÓN: OBLIGATORIO | TIPO: 1
 # enlazar_bot_dev.py
 import os
+import sys
 import json
+import time
+import threading
 import telebot
 import MySQLdb
-import threading
-import sys
-import time
+import MySQLdb.cursors
+from dotenv import load_dotenv
 from telebot.apihelper import ApiTelegramException
 
+# Garantizar resolución del paquete local `app` al ejecutarse desde terminal o WSGI
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from app import obtener_config_bd_entorno
+
 # =======================================================
-# CONFIGURACIÓN DE ENTORNO Y BASE DE DATOS
+# CONFIGURACIÓN UNIFICADA DE ENTORNO, BD Y TOKENS (.env)
 # =======================================================
-ENTORNO = os.environ.get("BQA_ENTORNO", "produccion").strip().lower()
+load_dotenv()
+CFG_BD = obtener_config_bd_entorno(cargar_env=False)
+ENTORNO = CFG_BD["entorno"]
 
-if ENTORNO == "desarrollo":
-    DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
-    DB_USER = os.environ.get("DB_USER", "root")
-    DB_PASS = os.environ.get("DB_PASS", "")
-    DB_NAME = os.environ.get("DB_NAME", "energix_360")
-else:
-    DB_HOST = os.environ.get("DB_HOST", "baquiasoft.mysql.pythonanywhere-services.com")
-    DB_USER = os.environ.get("DB_USER", "baquiasoft")
-    DB_PASS = os.environ.get("DB_PASS", "Ataraxia123*/")
-    DB_NAME = os.environ.get("DB_NAME", "baquiasoft$energix_v2")
+TOKEN_GLP = (os.environ.get("TELEGRAM_TOKEN_GLP") or "").strip()
+TOKEN_CARGA = (os.environ.get("TELEGRAM_TOKEN_CARGA") or "").strip()
 
-TOKEN_GLP = os.environ.get("TELEGRAM_TOKEN_GLP", "8526515342:AAFDZuD3Qu-3Sc5VRfN9Wf_NoGh44YE25oE")
-TOKEN_ESPECIAL = os.environ.get("TELEGRAM_TOKEN_ESPECIAL", "8841682239:AAFOj8TpeOW4ulhIkNoIyGaTZ2MLlI9ydVo")
-TOKEN_CARGA = os.environ.get("TELEGRAM_TOKEN_CARGA", "9048182085:AAEKMgL6cCWbybgZtvbQfov29B-FIJ1uWNo")
+bot_glp = telebot.TeleBot(TOKEN_GLP) if TOKEN_GLP else None
+bot_carga = telebot.TeleBot(TOKEN_CARGA) if TOKEN_CARGA else None
 
-bot_glp = telebot.TeleBot(TOKEN_GLP)
-bot_especial = telebot.TeleBot(TOKEN_ESPECIAL)
-bot_carga = telebot.TeleBot(TOKEN_CARGA)
 
 # =======================================================
 # LÓGICA BOT 1: GLP
 # =======================================================
-@bot_glp.message_handler(commands=['start'])
-def enviar_bienvenida_glp(message):
-    print(f"DEBUG 🔍 [GLP]: Recibido /start de {message.chat.first_name}")
-    markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
-    bot_glp.reply_to(message, "👋 Hola. Presiona el botón abajo para vincular tu cuenta de GLP:", reply_markup=markup)
+if bot_glp:
+    @bot_glp.message_handler(commands=['start'])
+    def enviar_bienvenida_glp(message):
+        print(f"DEBUG 🔍 [GLP]: Recibido /start de {message.chat.first_name}")
+        markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
+        markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
+        bot_glp.reply_to(
+            message,
+            "👋 Hola. Presiona el botón abajo para vincular tu cuenta de GLP:",
+            reply_markup=markup
+        )
 
-@bot_glp.message_handler(content_types=['contact'])
-def recibir_contacto_glp(message):
-    procesar_contacto(message, bot_glp, "GLP")
+    @bot_glp.message_handler(content_types=['contact'])
+    def recibir_contacto_glp(message):
+        procesar_contacto(message, bot_glp, "GLP")
 
-# =======================================================
-# LÓGICA BOT 2: TRANSPORTE ESPECIAL
-# =======================================================
-@bot_especial.message_handler(commands=['start'])
-def enviar_bienvenida_especial(message):
-    print(f"DEBUG 🔍 [ESPECIAL]: Recibido /start de {message.chat.first_name}")
-    markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
-    bot_especial.reply_to(message, "🚐 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Especial:", reply_markup=markup)
-
-@bot_especial.message_handler(content_types=['contact'])
-def recibir_contacto_especial(message):
-    procesar_contacto(message, bot_especial, "Transporte Especial")
 
 # =======================================================
-# LÓGICA BOT 3: TRANSPORTE CARGA
+# LÓGICA BOT 2: TRANSPORTE CARGA
 # =======================================================
-@bot_carga.message_handler(commands=['start'])
-def enviar_bienvenida_carga(message):
-    print(f"DEBUG 🔍 [CARGA]: Recibido /start de {message.chat.first_name}")
-    markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
-    bot_carga.reply_to(message, "🚛 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Carga:", reply_markup=markup)
+if bot_carga:
+    @bot_carga.message_handler(commands=['start'])
+    def enviar_bienvenida_carga(message):
+        print(f"DEBUG 🔍 [CARGA]: Recibido /start de {message.chat.first_name}")
+        markup = telebot.types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
+        markup.add(telebot.types.KeyboardButton(text="📱 Compartir mi número", request_contact=True))
+        bot_carga.reply_to(
+            message,
+            "🚛 Hola. Presiona el botón abajo para vincular tu cuenta de Transporte Carga:",
+            reply_markup=markup
+        )
 
-@bot_carga.message_handler(content_types=['contact'])
-def recibir_contacto_carga(message):
-    procesar_contacto(message, bot_carga, "Transporte Carga")
+    @bot_carga.message_handler(content_types=['contact'])
+    def recibir_contacto_carga(message):
+        procesar_contacto(message, bot_carga, "Transporte Carga")
+
 
 # =======================================================
 # LÓGICA DE BASE DE DATOS, FILTRO DE PERFILES Y AUDITORÍA LEY 8
@@ -85,30 +83,37 @@ def procesar_contacto(message, bot_instance, modulo_nombre):
     tel_busqueda = tel[-9:]
     chat_id = str(message.chat.id)
 
+    cfg_bd = obtener_config_bd_entorno(cargar_env=False)
     print(f"DEBUG 📞 [{modulo_nombre}]: Procesando contacto {tel}. Buscando: %{tel_busqueda}")
 
     conn = None
     cur = None
     try:
-        conn = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME, connect_timeout=10, charset="utf8mb4")
+        conn = MySQLdb.connect(
+            host=cfg_bd["host"],
+            user=cfg_bd["user"],
+            passwd=cfg_bd["password"],
+            db=cfg_bd["db"],
+            port=cfg_bd["port"],
+            connect_timeout=10,
+            charset="utf8mb4"
+        )
         cur = conn.cursor(MySQLdb.cursors.DictCursor)
 
-        # Filtro de perfiles aplicado a TODOS los usuarios para evitar colisión entre los 3 bots
-        if modulo_nombre == "Transporte Especial":
+        # Filtro estricto de perfiles para aislar los bots activos (GLP vs Transporte Carga)
+        if modulo_nombre == "Transporte Carga":
             query_sql = """
                 SELECT *
                 FROM usuarios
                 WHERE telefono LIKE %s
                   AND empresa_id IS NOT NULL
-                  AND TRIM(LOWER(perfil)) IN ('operador_flotaespecial', 'controlador_flotaespecial')
-            """
-        elif modulo_nombre == "Transporte Carga":
-            query_sql = """
-                SELECT *
-                FROM usuarios
-                WHERE telefono LIKE %s
-                  AND empresa_id IS NOT NULL
-                  AND TRIM(LOWER(perfil)) IN ('operador_flotacarga', 'gestor_flotacarga', 'controlador_transportecarga', 'operador_bascula')
+                  AND TRIM(LOWER(perfil)) IN (
+                      'operador_flotacarga',
+                      'gestor_flotacarga',
+                      'controlador_transportecarga',
+                      'controlador_flotacarga',
+                      'operador_bascula'
+                  )
             """
         else:
             query_sql = """
@@ -119,11 +124,10 @@ def procesar_contacto(message, bot_instance, modulo_nombre):
                   AND (
                       perfil IS NULL
                       OR TRIM(LOWER(perfil)) NOT IN (
-                          'operador_flotaespecial',
-                          'controlador_flotaespecial',
                           'operador_flotacarga',
                           'gestor_flotacarga',
                           'controlador_transportecarga',
+                          'controlador_flotacarga',
                           'operador_bascula'
                       )
                   )
@@ -133,20 +137,36 @@ def procesar_contacto(message, bot_instance, modulo_nombre):
         usuarios = cur.fetchall()
 
         if len(usuarios) == 0:
-            bot_instance.reply_to(message, f"El número {tel} no está registrado en tu perfil de {modulo_nombre}.")
+            bot_instance.reply_to(
+                message,
+                f"El número {tel} no está registrado en tu perfil de {modulo_nombre}."
+            )
             return
 
-        # Actualizar vínculo en todos los registros válidos del mismo titular en este módulo (con bloqueo FOR UPDATE y Ley 1)
+        # Actualizar vínculo en todos los registros válidos del titular (Ley 1 + Ley 5 + Ley 8)
         nombres_vinculados = []
         for intento in range(3):
             try:
                 nombres_vinculados = []
                 for user in usuarios:
                     uid = user['id']
-                    emp_id = int(user['empresa_id'])
+                    emp_raw = str(user['empresa_id']).strip()
+                    emp_id = int(emp_raw) if emp_raw.isdigit() else emp_raw
                     nombre_u = str(user.get('nombre') or user.get('usuario') or 'Usuario').strip()
-                    empresa_nom = str(user.get('empresa') or f"Empresa_{emp_id}").strip()
+                    empresa_nom = str(user.get('empresa') or '').strip()
                     cedula_u = str(user.get('cedula') or user.get('documento') or uid).strip()
+
+                    if not empresa_nom:
+                        cur.execute(
+                            "SELECT nombre_comercial FROM empresas WHERE nit = %s LIMIT 1",
+                            (emp_raw,)
+                        )
+                        row_emp = cur.fetchone()
+                        empresa_nom = (
+                            str(row_emp['nombre_comercial']).strip()
+                            if row_emp and row_emp.get('nombre_comercial')
+                            else f"Empresa_{emp_raw}"
+                        )
 
                     cur.execute(
                         "SELECT id FROM usuarios WHERE id = %s AND empresa_id = %s FOR UPDATE",
@@ -186,7 +206,7 @@ def procesar_contacto(message, bot_instance, modulo_nombre):
                 break
             except MySQLdb.OperationalError as e_op:
                 conn.rollback()
-                if e_op.args and e_op.args[0] == 1213 and intento < 2:
+                if e_op.args and e_op.args[0] in (1213, 1205) and intento < 2:
                     time.sleep(0.25 * (intento + 1))
                     continue
                 raise e_op
@@ -266,9 +286,26 @@ def iniciar_todos_los_bots():
     if not _adquirir_candado_unico_proceso():
         return
 
-    print(f"Iniciando servicios Telegram BQA-ONE (Entorno: {ENTORNO.upper()})...")
+    print(
+        f"Iniciando servicios Telegram BQA-ONE "
+        f"(Entorno: {ENTORNO.upper()} | BD: {CFG_BD['db']})..."
+    )
 
-    bots_activos = [(bot_glp, "GLP"), (bot_especial, "ESPECIAL"), (bot_carga, "CARGA")]
+    bots_activos = []
+    if bot_glp:
+        bots_activos.append((bot_glp, "GLP"))
+    else:
+        print("⚠️ [GLP]: TELEGRAM_TOKEN_GLP no configurado en .env / os.environ. Bot omitido.")
+
+    if bot_carga:
+        bots_activos.append((bot_carga, "TRANSPORTE CARGA"))
+    else:
+        print("⚠️ [TRANSPORTE CARGA]: TELEGRAM_TOKEN_CARGA no configurado en .env / os.environ. Bot omitido.")
+
+    if not bots_activos:
+        print("❌ No hay tokens de Telegram configurados. Servicio en espera.")
+        return
+
     for bot_instance, bot_name in bots_activos:
         try:
             bot_instance.remove_webhook()
@@ -276,6 +313,14 @@ def iniciar_todos_los_bots():
         except Exception as e_wh:
             print(f"DEBUG ⚠️ [{bot_name}]: No se pudo limpiar webhook: {e_wh}")
 
-    threading.Thread(target=correr_bot, args=(bot_glp, "GLP"), daemon=True).start()
-    threading.Thread(target=correr_bot, args=(bot_especial, "TRANSPORTE ESPECIAL"), daemon=True).start()
-    threading.Thread(target=correr_bot, args=(bot_carga, "TRANSPORTE CARGA"), daemon=True).start()
+        threading.Thread(target=correr_bot, args=(bot_instance, bot_name), daemon=True).start()
+
+
+if __name__ == "__main__":
+    iniciar_todos_los_bots()
+    try:
+        while True:
+            time.sleep(60)
+    except KeyboardInterrupt:
+        print("🛑 Servicio de Bots Telegram detenido manualmente.")
+        sys.exit(0)

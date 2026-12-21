@@ -1,0 +1,3479 @@
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: MANTENIMIENTO_FLOTA | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mantenimiento de Flota | {{ empresa }}</title>
+    <meta name="theme-color" content="#015249">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde: #015249;
+            --verde-osc: #003b35;
+            --verde-med: #026c60;
+            --verde-suave: #eefcf9;
+            --verde-borde: #bcebe1;
+            --bg-canvas: #f3f6f8;
+            --bg-gris: #f3f6f8;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --radius-sm: 8px;
+            --radius: 14px;
+            --radius-lg: 18px;
+            --sidebar-width: 274px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 4px 14px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-md: 0 14px 30px -8px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(circle at 100% 0%, rgba(1, 82, 73, 0.05) 0%, transparent 45%);
+            color: var(--text);
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ================= SIDEBAR LATERAL ================= */
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            flex-shrink: 0;
+            z-index: 1000;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-header {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 22px;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdfe 100%);
+        }
+
+        .sidebar-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+            border: 1px solid var(--verde-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85);
+        }
+
+        .sidebar-brand-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--verde);
+            line-height: 1.25;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        .nav-menu {
+            flex-grow: 1;
+            padding: 20px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-section-label {
+            margin: 16px 0 6px 12px;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .nav-section-label:first-child {
+            margin-top: 2px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            line-height: 1.35;
+            border: 1px solid transparent;
+        }
+
+        .nav-item-main {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--surface-soft);
+            color: var(--verde);
+            border-color: var(--border);
+            transform: translateX(2px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, var(--verde-suave) 0%, #f5fffe 100%);
+            color: var(--verde);
+            font-weight: 800;
+            border-color: var(--verde-borde);
+            box-shadow: inset 3.5px 0 0 var(--verde), var(--shadow-xs);
+        }
+
+        .nav-close-pill {
+            font-size: 12px;
+            font-weight: 900;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(1, 82, 73, 0.12);
+            color: var(--verde);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: 0.18s ease;
+        }
+
+        .nav-item.active:hover .nav-close-pill {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .nav-item.disabled-item {
+            opacity: 0.62;
+            cursor: not-allowed;
+            background: #f8fafc;
+            border: 1px dashed var(--border-strong);
+        }
+
+        .nav-item.disabled-item:hover {
+            transform: none;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-hint {
+            padding: 15px 18px;
+            border-top: 1px solid var(--border);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+            background: #fcfdfe;
+        }
+
+        /* ================= CONTENEDOR PRINCIPAL Y TOPBAR CORPORATIVO ================= */
+        .main-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            width: calc(100vw - var(--sidebar-width));
+        }
+
+        .topbar {
+            width: 100%;
+            max-width: 100% !important;
+            height: var(--topbar-height);
+            min-height: var(--topbar-height);
+            background: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 36px;
+            flex-shrink: 0;
+            gap: 20px;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08);
+            z-index: 20;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 20px;
+            color: var(--verde);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .menu-toggle:hover {
+            background: var(--verde-suave);
+            border-color: var(--verde-borde);
+        }
+
+        .brand-logos {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+        }
+
+        .logo-bqa,
+        .logo-cliente {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+            transition: transform 0.2s ease;
+        }
+
+        .logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            padding: 8px 15px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 300px;
+        }
+
+        .user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--verde);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .company-label {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--verde-osc);
+            background: var(--verde-suave);
+            border: 1px solid var(--verde-borde);
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-top: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 28px 36px 98px 36px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-grow: 1;
+        }
+
+        /* ================= ALERTAS FLASH Y CABECERAS DE SECCIÓN ================= */
+        .flash-messages {
+            margin-bottom: 20px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+        }
+
+        .flash-alert {
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid currentColor;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .flash-success { background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .flash-warning { background-color: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .flash-danger { background-color: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .view-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-close-view {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 19px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-close-view:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .dashboard-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--text);
+            font-size: clamp(20px, 2.2vw, 24px);
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -0.02em;
+        }
+
+        .dashboard-subtitle {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .sync-indicator {
+            font-size: 12px;
+            font-weight: 700;
+            color: #047857;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #ecfdf5;
+            padding: 7px 15px;
+            border-radius: 999px;
+            border: 1px solid #a7f3d0;
+            box-shadow: var(--shadow-xs);
+        }
+
+        /* ================= FRANJA KPI INTEGRADA EN EL TABLERO ================= */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-strip.collapsed {
+            display: none;
+        }
+
+        .kpi-card {
+            background: linear-gradient(165deg, #ffffff 0%, #fafcfd 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .kpi-label {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+        }
+
+        .kpi-value {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--verde);
+            line-height: 1.15;
+        }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* ================= BOTONES GENERALES ================= */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 6px 14px -4px rgba(1, 82, 73, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px -5px rgba(1, 82, 73, 0.38);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.28);
+            white-space: nowrap;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-strong);
+            background: #ffffff;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            color: #475569;
+            font-size: 12.5px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        .btn-danger-sm {
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #dc2626;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-danger-sm:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .btn-action-sm {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+            background: #ecfdf5;
+            color: #065f46;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-action-sm:hover {
+            background: #d1fae5;
+            transform: translateY(-1px);
+        }
+
+        .btn-edit-sm {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-edit-sm:hover {
+            background: #dbeafe;
+            transform: translateY(-1px);
+        }
+
+        /* ================= VISTA POR DEFECTO: TABLERO DE PROGRAMACIÓN ================= */
+        .board-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .vehiculo-row {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            align-items: stretch;
+        }
+
+        .vh-info-pane {
+            flex: 0 0 182px;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border-right: 1px solid var(--border);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .vh-placa {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--verde);
+            letter-spacing: 0.04em;
+            margin-bottom: 5px;
+        }
+
+        .vh-tipo {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            line-height: 1.35;
+        }
+
+        .vh-alerts-pane {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 13px 16px;
+            gap: 14px;
+            transition: background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            flex-wrap: wrap;
+        }
+
+        .alert-item:hover {
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .alert-item.critica { border-left: 5px solid #ef4444; }
+        .alert-item.ajuste { border-left: 5px solid #f59e0b; }
+        .alert-item.telemetria { border-left: 5px solid #3b82f6; }
+        .alert-item.preventivo { border-left: 5px solid #0d9488; background: #f0fdfa; }
+
+        .al-origen {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+            min-width: 112px;
+            text-align: center;
+        }
+        .al-origen.ori-preop { background: #fee2e2; color: #b91c1c; }
+        .al-origen.ori-ruta { background: #dbeafe; color: #1d4ed8; }
+        .al-origen.ori-prev { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+
+        .al-fecha { font-size: 11.5px; color: #64748b; font-weight: 700; min-width: 115px; }
+        .al-titulo { font-size: 13.5px; font-weight: 800; color: #0f172a; min-width: 190px; }
+        .al-desc { font-size: 12.5px; color: #475569; flex: 1; line-height: 1.45; min-width: 220px; }
+        .al-estado { font-size: 10.5px; font-weight: 800; text-transform: uppercase; text-align: right; min-width: 85px; letter-spacing: 0.03em; }
+
+        .estado-critica { color: #dc2626; }
+        .estado-ajuste { color: #d97706; }
+        .estado-telemetria { color: #2563eb; }
+        .estado-preventivo { color: #0f766e; }
+
+        .empty-state {
+            background: var(--surface);
+            border: 1.5px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 50px 24px;
+            text-align: center;
+            box-shadow: var(--shadow-xs);
+        }
+
+        /* ================= PANELES DESPLEGABLES SECUNDARIOS ================= */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .panel-card-header {
+            padding: 18px 24px;
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .panel-card-body {
+            padding: 22px 24px;
+        }
+
+        .tipologia-select {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1.5px solid var(--verde);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--verde);
+            min-width: 310px;
+            background: #ffffff;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .tipologia-select:focus {
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .search-placas-input {
+            padding: 10px 15px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13.5px;
+            min-width: 245px;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-placas-input:focus {
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 14px 16px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1.5px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            color: var(--text-secondary);
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f4fbf9;
+        }
+
+        .inp-freq-km,
+        .inp-freq-dias {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .inp-freq-km:focus,
+        .inp-freq-dias:focus {
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(1, 82, 73, 0.12);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            border: 1px solid transparent;
+        }
+        .pill-green { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .pill-amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .pill-red { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .pill-blue { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+        .pill-gray { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+        .alcance-switch {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+        }
+
+        .alcance-opt {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #475569;
+            border: none;
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .alcance-opt.active {
+            background: #ffffff;
+            color: var(--verde);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .vh-baseline-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .vh-baseline-card {
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            background: #ffffff;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .vh-baseline-card.active-card {
+            border-color: var(--verde);
+            box-shadow: 0 6px 18px -6px rgba(1, 82, 73, 0.14);
+        }
+
+        .vh-baseline-top {
+            padding: 15px 20px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .vh-baseline-card.active-card .vh-baseline-top {
+            background: linear-gradient(90deg, var(--verde-suave) 0%, #f7fffe 100%);
+        }
+
+        .vh-baseline-body {
+            padding: 18px 20px;
+        }
+
+        .modo-selector-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modo-box {
+            border: 1.5px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 13px 15px;
+            cursor: pointer;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            background: #ffffff;
+            transition: all 0.18s ease;
+        }
+
+        .modo-box:hover {
+            border-color: #94a3b8;
+        }
+
+        .modo-box.selected {
+            border-color: var(--verde);
+            background: #f0fdfa;
+            box-shadow: 0 0 0 3px rgba(1, 82, 73, 0.08);
+        }
+
+        .vh-assigned-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .vh-assigned-header {
+            background: var(--surface-soft);
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* ================= CALENDARIO MENSUAL ================= */
+        .calendar-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            padding: 16px 22px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cal-nav-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cal-month-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--verde);
+            min-width: 190px;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .cal-legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .calendar-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+
+        .calendar-grid {
+            min-width: 980px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .cal-weekday {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 11px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .cal-day-cell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-height: 142px;
+            padding: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .cal-day-cell.outside-month {
+            background: #f1f5f9;
+            opacity: 0.58;
+        }
+
+        .cal-day-cell.today-cell {
+            border: 2px solid var(--verde);
+            box-shadow: 0 0 0 3px rgba(1, 82, 73, 0.08);
+        }
+
+        .cal-day-cell.overload-cell {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .cal-day-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 5px;
+        }
+
+        .cal-day-num {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .cal-cap-badge {
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .cal-cap-badge.warn {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .cal-events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-grow: 1;
+        }
+
+        .cal-event-chip {
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            line-height: 1.25;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .cal-event-chip:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .cal-event-chip.est-programado,
+        .cal-event-chip.est-solicitado {
+            background: #dbeafe;
+            color: #1e3a8a;
+            border-left-color: #2563eb;
+        }
+
+        .cal-event-chip.est-en_mantenimiento {
+            background: #ffedd5;
+            color: #9a3412;
+            border-left-color: #ea580c;
+        }
+
+        .cal-event-chip.est-ejecutado {
+            background: #d1fae5;
+            color: #065f46;
+            border-left-color: #059669;
+        }
+
+        .cal-add-day-btn {
+            margin-top: auto;
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #64748b;
+            background: none;
+            border: 1px dashed var(--border-strong);
+            border-radius: 7px;
+            padding: 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+
+        .cal-add-day-btn:hover {
+            color: var(--verde);
+            border-color: var(--verde);
+            background: var(--verde-suave);
+        }
+
+        /* ================= MODALES Y FORMULARIOS ================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            width: 100%;
+            max-width: 780px;
+            border-radius: 20px;
+            padding: 28px 30px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            max-height: 88vh;
+            max-height: 88dvh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            gap: 12px;
+        }
+
+        .modal-header h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            color: #475569;
+            margin-bottom: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            color: var(--text);
+            background: #ffffff;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+
+        .form-group textarea {
+            min-height: 76px;
+        }
+
+        .form-group input:hover,
+        .form-group select:hover,
+        .form-group textarea:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .form-group input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            font-weight: 700;
+            cursor: not-allowed;
+        }
+
+        .section-title {
+            margin: 20px 0 12px;
+            color: var(--verde);
+            font-size: 12.5px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            padding-left: 10px;
+            border-left: 3.5px solid var(--verde);
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* ================= FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR ================= */
+        .footer {
+            text-align: center;
+            padding: 26px 15px 8px;
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            z-index: 999;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.95);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn-back {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .dock-btn-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .dock-btn-exit {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .dock-btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= RESPONSIVE DESIGN (3 NIVELES) ================= */
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+                --sidebar-width: 256px;
+            }
+
+            .topbar {
+                padding: 0 22px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 50px;
+                max-height: 50px;
+                max-width: 175px;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .content-area {
+                padding: 22px 22px 96px 22px;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Colapso inteligente de Sidebar bajo 900px */
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+                box-shadow: 10px 0 30px rgba(15, 23, 42, 0.18);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .main-wrapper {
+                width: 100vw;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            .modo-selector-row {
+                grid-template-columns: 1fr;
+            }
+
+            .vehiculo-row {
+                flex-direction: column;
+            }
+
+            .vh-info-pane {
+                flex: none;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 14px 16px;
+            }
+        }
+
+        /* Nivel 3: Smartphones / Móviles (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 64px;
+            }
+
+            body {
+                flex-direction: column;
+            }
+
+            .topbar {
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .topbar-left {
+                gap: 10px;
+            }
+
+            .brand-logos {
+                gap: 10px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .brand-divider {
+                height: 26px;
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 155px;
+            }
+
+            .user-name {
+                font-size: 12.5px;
+            }
+
+            .company-label {
+                font-size: 10px;
+            }
+
+            .user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .content-area {
+                padding: 18px 14px 92px 14px;
+            }
+
+            .panel-card-header,
+            .panel-card-body {
+                padding: 16px;
+            }
+
+            .tipologia-select,
+            .search-placas-input {
+                min-width: 0;
+                width: 100%;
+                font-size: 16px;
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea,
+            .inp-freq-km,
+            .inp-freq-dias {
+                font-size: 16px;
+            }
+
+            .alcance-switch {
+                width: 100%;
+                display: flex;
+            }
+
+            .alcance-opt {
+                flex: 1;
+                text-align: center;
+                padding: 8px 10px;
+            }
+
+            .cal-nav-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .cal-month-title {
+                min-width: 0;
+                font-size: 16px;
+            }
+
+            .modal-overlay {
+                padding: 10px;
+            }
+
+            .modal-box {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+
+            .bqa-bottom-dock {
+                bottom: 12px;
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- MENÚ LATERAL CON APERTURA Y CIERRE A DISCRECIÓN DEL USUARIO -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand-icon">🔧</div>
+            <div>
+                <div class="sidebar-brand-title">Control de Mantenimiento</div>
+                <div class="sidebar-brand-sub">Gestión Preventiva y Taller</div>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-section-label">Vista Principal</div>
+            <a href="{{ url_for('mantenimiento_flota.dashboard') }}"
+               class="nav-item {% if active_view == 'tablero' %}active{% endif %}">
+                <span class="nav-item-main">
+                    <span>🏠</span>
+                    <span>Tablero de Programación</span>
+                </span>
+            </a>
+
+            <div class="nav-section-label">Herramientas (Abrir / Cerrar)</div>
+
+            {% set cal_abierto = (active_view == 'calendario') %}
+            <a href="{{ url_for('mantenimiento_flota.dashboard') if cal_abierto else url_for('mantenimiento_flota.calendario_programacion') }}"
+               class="nav-item {% if cal_abierto %}active{% endif %}"
+               title="{{ 'Clic para cerrar Calendario y volver al Tablero' if cal_abierto else 'Clic para abrir Calendario de Programación' }}">
+                <span class="nav-item-main">
+                    <span>📅</span>
+                    <span>Calendario de Programación</span>
+                </span>
+                {% if cal_abierto %}<span class="nav-close-pill">&times;</span>{% endif %}
+            </a>
+
+            {% set lb_config_abierto = (active_view == 'linea_base' and active_tab != 'asignadas') %}
+            <a href="{{ url_for('mantenimiento_flota.dashboard') if lb_config_abierto else url_for('mantenimiento_flota.linea_base', tab='configurar') }}"
+               class="nav-item {% if lb_config_abierto %}active{% endif %}"
+               title="{{ 'Clic para cerrar Línea Base y volver al Tablero' if lb_config_abierto else 'Clic para abrir Línea Base / Empalme Preventivo' }}">
+                <span class="nav-item-main">
+                    <span>🧭</span>
+                    <span>Línea Base / Empalme Preventivo</span>
+                </span>
+                {% if lb_config_abierto %}<span class="nav-close-pill">&times;</span>{% endif %}
+            </a>
+
+            {% set lb_asig_abierto = (active_view == 'linea_base' and active_tab == 'asignadas') %}
+            <a href="{{ url_for('mantenimiento_flota.dashboard') if lb_asig_abierto else url_for('mantenimiento_flota.linea_base', tab='asignadas') }}"
+               class="nav-item {% if lb_asig_abierto %}active{% endif %}"
+               title="{{ 'Clic para cerrar Rutinas Asignadas y volver al Tablero' if lb_asig_abierto else 'Clic para consultar Rutinas Asignadas por Vehículo' }}">
+                <span class="nav-item-main">
+                    <span>📋</span>
+                    <span>Rutinas Asignadas por Vehículo</span>
+                </span>
+                {% if lb_asig_abierto %}<span class="nav-close-pill">&times;</span>{% endif %}
+            </a>
+
+            <a href="javascript:void(0);" class="nav-item disabled-item" title="Próximamente">
+                <span class="nav-item-main">
+                    <span>🗂️</span>
+                    <span>Hojas de Vida (En construcción)</span>
+                </span>
+            </a>
+        </nav>
+
+        <div class="sidebar-hint">
+            💡 Seleccione cualquier herramienta para abrirla y vuelva a hacer clic sobre ella (o en <strong>&times;</strong>) para cerrarla y regresar al Tablero.
+        </div>
+    </aside>
+
+    <!-- ENVOLTORIO PRINCIPAL -->
+    <main class="main-wrapper">
+        <!-- NAVBAR / TOPBAR NORMATIVO BQA-ONE (REGLA 6) -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+                <div class="brand-logos">
+                    <img src="{{ url_for('static', filename='logo_energix360.png') }}"
+                         class="logo-bqa"
+                         alt="Energix 360"
+                         onerror="this.style.display='none'">
+                    <span id="topbarLogoDivider" class="brand-divider"></span>
+                    <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}"
+                         class="logo-cliente"
+                         alt="Logo Empresa"
+                         onerror="this.style.display='none'; var d=document.getElementById('topbarLogoDivider'); if(d) d.style.display='none';">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="user-info">
+                    <span class="user-name">{{ usuario }}</span>
+                    <span class="company-label">{{ empresa }}</span>
+                    <span class="user-role">{{ (perfil or 'Controlador') | replace('_', ' ') }}</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div class="flash-messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-alert {% if category == 'success' %}flash-success{% elif category == 'warning' %}flash-warning{% else %}flash-danger{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <div class="dashboard-container">
+
+                {% if active_view == 'tablero' %}
+                <!-- ========================================================================= -->
+                <!-- VISTA POR DEFECTO: TABLERO DE PROGRAMACIÓN DE MANTENIMIENTO               -->
+                <!-- ========================================================================= -->
+                <div class="dashboard-header">
+                    <div>
+                        <h1 class="dashboard-title">Tablero de Programación de Mantenimiento</h1>
+                        <p class="dashboard-subtitle">Alertas automáticas de Ruta, Preoperacionales y Rutinas Preventivas próximas (&le; 8 días o &le; 800 km)</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn-cancel" id="btnToggleResumen" onclick="toggleResumenKpi()">
+                            📊 Ocultar Resumen Flota
+                        </button>
+                        <div class="sync-indicator" id="syncStatus">
+                            <span style="display:inline-block; width:8px; height:8px; background:#059669; border-radius:50%;"></span>
+                            En Vivo
+                        </div>
+                    </div>
+                </div>
+
+                {% if resumen_operativo is defined %}
+                <div class="kpi-strip" id="kpiResumenStrip">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Flota Propia Total</span>
+                        <span class="kpi-value" id="kpi_total_flota">{{ resumen_operativo.total_flota }}</span>
+                        <span class="kpi-sub">Unidades activas empresa</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Disponibles Hoy</span>
+                        <span class="kpi-value" id="kpi_disponibles_hoy" style="color: #059669;">{{ resumen_operativo.disponibles_hoy }}</span>
+                        <span class="kpi-sub">Listos para despacho</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Programados Hoy</span>
+                        <span class="kpi-value" id="kpi_programados_hoy" style="color: #2563eb;">{{ resumen_operativo.programados_hoy }}</span>
+                        <span class="kpi-sub">Con cita de taller hoy</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">En Mantenimiento</span>
+                        <span class="kpi-value" id="kpi_en_taller_hoy" style="color: #ea580c;">{{ resumen_operativo.en_mantenimiento_hoy }}</span>
+                        <span class="kpi-sub">Inmovilizados en taller</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Órdenes sin Fecha</span>
+                        <span class="kpi-value" id="kpi_sin_fecha" style="color: #64748b;">{{ resumen_operativo.ordenes_sin_fecha }}</span>
+                        <span class="kpi-sub">
+                            <a href="{{ url_for('mantenimiento_flota.calendario_programacion') }}" style="color: var(--verde); text-decoration: underline;">Asignar en Calendario</a>
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="board-container" id="boardContainer">
+                    {% if tablero %}
+                        {% for placa, data in tablero.items() %}
+                        <div class="vehiculo-row">
+                            <div class="vh-info-pane">
+                                <div class="vh-placa">{{ placa }}</div>
+                                <div class="vh-tipo">{{ data.info_vehiculo.tipo }}<br>{{ data.info_vehiculo.referencia or '' }}</div>
+                            </div>
+                            <div class="vh-alerts-pane">
+                                {% for alerta in data.alertas %}
+                                <div class="alert-item {% if alerta.estado == 'CRÍTICA' %}critica{% elif alerta.estado == 'AJUSTE' %}ajuste{% elif alerta.origen == 'PREVENTIVO' %}preventivo{% else %}telemetria{% endif %}"
+                                     data-placa="{{ placa }}"
+                                     data-tipo="{{ data.info_vehiculo.tipo }}"
+                                     data-fecha="{{ alerta.fecha }}"
+                                     data-origen="{{ alerta.origen }}"
+                                     data-sistema="{{ alerta.sistema }}"
+                                     data-km="{{ alerta.kilometraje }}"
+                                     data-titulo="{{ alerta.titulo }}"
+                                     data-desc="{{ alerta.descripcion }}"
+                                     data-empalme="{{ alerta.id_empalme or '' }}"
+                                     data-tipomant="{{ alerta.tipo_mant_sugerido or ('Preventivo' if alerta.origen == 'PREVENTIVO' else 'Correctivo') }}"
+                                     onclick="abrirModalOrdenDesdeElemento(this)"
+                                     title="Clic para Programar y Generar Orden de Mantenimiento">
+                                    <div class="al-origen {% if alerta.origen == 'PREOPERACIONAL' %}ori-preop{% elif alerta.origen == 'PREVENTIVO' %}ori-prev{% else %}ori-ruta{% endif %}">
+                                        {{ alerta.origen }}
+                                    </div>
+                                    <div class="al-fecha">{{ alerta.fecha }}</div>
+                                    <div class="al-titulo">{{ alerta.titulo }}</div>
+                                    <div class="al-desc">{{ alerta.descripcion }}</div>
+                                    <div class="al-estado {% if alerta.estado == 'CRÍTICA' %}estado-critica{% elif alerta.estado == 'AJUSTE' %}estado-ajuste{% elif alerta.origen == 'PREVENTIVO' %}estado-preventivo{% else %}estado-telemetria{% endif %}">
+                                        {{ alerta.estado }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state" id="emptyStateDiv">
+                            <div style="font-size: 40px; margin-bottom: 12px;">🎉</div>
+                            <h3 style="color: #1e293b; font-size: 16px; font-weight: 800; margin-bottom: 6px;">Operación Estable</h3>
+                            <p style="color: #64748b; font-size: 13px; max-width: 560px; margin: 0 auto; line-height: 1.5;">
+                                Ningún vehículo presenta novedades de ruta, hallazgos preoperacionales ni rutinas preventivas dentro del umbral de alerta (8 días o 800 km).
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% elif active_view == 'linea_base' and active_tab != 'asignadas' %}
+                <!-- ========================================================================= -->
+                <!-- PANEL DESPLEGABLE: LÍNEA BASE / EMPALME DE RUTINA PREVENTIVA              -->
+                <!-- ========================================================================= -->
+                <div class="dashboard-header">
+                    <div class="view-title-group">
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-close-view" title="Cerrar vista y volver al Tablero de Programación">&times;</a>
+                        <div>
+                            <h1 class="dashboard-title">Línea Base / Empalme de Rutina Preventiva</h1>
+                            <p class="dashboard-subtitle">Establezca el punto de partida preventivo de cada vehículo pendiente o prográmelo directamente</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn-secondary" onclick="openModal('modalRutinaPersonalizada')">
+                            ➕ Agregar Rutina Personalizada
+                        </button>
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">
+                            &times; Cerrar Panel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Selector superior de Tipología Vehicular -->
+                <div class="panel-card" style="margin-bottom: 18px;">
+                    <div class="panel-card-header" style="background: #ffffff;">
+                        <div>
+                            <div style="font-size: 14px; font-weight: 800; color: #0f172a;">Seleccione el Tipo de Vehículo a Parametrizar</div>
+                            <div style="font-size: 12px; color: #64748b;">Al elegir el tipo se cargan sus rutinas sugeridas y los vehículos propios pendientes por configurar.</div>
+                        </div>
+                        <form method="GET" action="{{ url_for('mantenimiento_flota.linea_base') }}" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: auto; max-width: 100%;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="tab" value="configurar">
+                            {% if incluir_configurados %}
+                            <input type="hidden" name="incluir_configurados" value="1">
+                            {% endif %}
+                            <select name="tipologia" class="tipologia-select" onchange="this.form.submit()">
+                                {% for t_key, t_obj in catalogo_sugerido.items() %}
+                                <option value="{{ t_key }}" {% if t_key == tipologia_inicial %}selected{% endif %}>
+                                    {{ t_obj.nombre }}
+                                    {% if t_key in tipologias_pendientes_flota %}
+                                        — ★ {{ tipologias_pendientes_flota[t_key]|length }} pendiente(s)
+                                    {% elif t_key in tipologias_en_flota %}
+                                        — ✓ {{ tipologias_en_flota[t_key]|length }} ya configurado(s)
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO UNIFICADO DE LÍNEA BASE -->
+                <form id="formLineaBaseUnificada" action="{{ url_for('mantenimiento_flota.guardar_linea_base_unificada') }}" method="POST"
+                      onsubmit="return validarYConfirmarLineaBase();">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="tipologia_actual" value="{{ tipologia_inicial }}">
+                    <input type="hidden" name="modo_alcance" id="modo_alcance" value="PLACA">
+
+                    <!-- SECCIÓN 1: RUTINAS PREVENTIVAS SUGERIDAS Y PERSONALIZADAS -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <h3 style="font-size: 15px; font-weight: 800; color: #0f172a;">1. Rutinas Preventivas Aplicables — {{ tipologia_nombre_actual }}</h3>
+                                <p style="font-size: 12px; color: #64748b; margin-top: 2px;">Marque las rutinas que implementará y ajuste cada cuántos kilómetros o días se ejecutan (se activará siempre lo que ocurra primero).</p>
+                            </div>
+                            <button type="button" class="btn-cancel" onclick="openModal('modalRutinaPersonalizada')">➕ Otra Rutina Personalizada</button>
+                        </div>
+
+                        <div class="panel-card-body">
+                            {% if rutinas_tabla %}
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 42px; text-align: center;">
+                                                <input type="checkbox" checked onclick="marcarTodasRutinas(this.checked)" title="Marcar / Desmarcar todas" style="transform: scale(1.2); cursor: pointer;">
+                                            </th>
+                                            <th>Rutina Preventiva / Sistema</th>
+                                            <th>Rango Sugerido Fabricante</th>
+                                            <th style="width: 140px;">Cada Cuántos Km</th>
+                                            <th style="width: 140px;">Cada Cuántos Días</th>
+                                            <th>Descripción de la Rutina</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for r in rutinas_tabla %}
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <input type="checkbox" class="chk-rutina-unificada" name="rutina_codigo" value="{{ r.codigo }}" checked
+                                                       onchange="recalcularPrevisualizaciones()" style="transform: scale(1.2); cursor: pointer;">
+                                                <input type="hidden" name="nombre_{{ r.codigo }}" value="{{ r.nombre }}">
+                                                <input type="hidden" name="sistema_{{ r.codigo }}" value="{{ r.sistema }}">
+                                                <input type="hidden" name="desc_{{ r.codigo }}" value="{{ r.descripcion }}">
+                                                <input type="hidden" name="rango_km_{{ r.codigo }}" value="{{ r.rango_km }}">
+                                                <input type="hidden" name="rango_tiempo_{{ r.codigo }}" value="{{ r.rango_tiempo }}">
+                                                <input type="hidden" name="es_pers_{{ r.codigo }}" value="{{ r.es_personalizada }}">
+                                            </td>
+                                            <td>
+                                                <div style="font-weight: 800; color: #0f172a;">{{ r.nombre }}</div>
+                                                <div style="margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                                                    <span class="pill pill-gray">{{ r.sistema }}</span>
+                                                    {% if r.es_personalizada == 1 %}
+                                                    <span class="pill pill-blue">Personalizada</span>
+                                                    {% if r.id_catalogo %}
+                                                    <button type="button" class="btn-danger-sm" style="padding: 2px 6px; font-size: 10px;"
+                                                            onclick="confirmarEliminarRutinaPersonalizada('{{ r.id_catalogo }}', '{{ r.nombre }}')">
+                                                        Eliminar
+                                                    </button>
+                                                    {% endif %}
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                            <td style="font-size: 11.5px; color: #475569;">
+                                                <div><strong>Km/Hrs:</strong> {{ r.rango_km }}</div>
+                                                <div style="margin-top: 3px;"><strong>Tiempo:</strong> {{ r.rango_tiempo }}</div>
+                                            </td>
+                                            <td>
+                                                <input type="number" min="0" step="100"
+                                                       class="inp-freq-km"
+                                                       name="freq_km_{{ r.codigo }}"
+                                                       value="{{ r.frecuencia_km if r.frecuencia_km is not none else '' }}"
+                                                       oninput="recalcularPrevisualizaciones()"
+                                                       placeholder="No aplica">
+                                            </td>
+                                            <td>
+                                                <input type="number" min="0" step="1"
+                                                       class="inp-freq-dias"
+                                                       name="freq_dias_{{ r.codigo }}"
+                                                       value="{{ r.frecuencia_dias if r.frecuencia_dias is not none else '' }}"
+                                                       oninput="recalcularPrevisualizaciones()"
+                                                       placeholder="No aplica">
+                                            </td>
+                                            <td style="font-size: 12px; color: #475569; line-height: 1.4;">
+                                                {{ r.descripcion }}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="empty-state" style="padding: 30px 15px;">
+                                <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">No hay rutinas personalizadas creadas todavía en esta categoría.</p>
+                                <button type="button" class="btn-secondary" onclick="openModal('modalRutinaPersonalizada')">➕ Crear Primera Rutina Personalizada</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 2: VEHÍCULOS PENDIENTES Y LÍNEA BASE INICIAL -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <h3 style="font-size: 15px; font-weight: 800; color: #0f172a;">2. Vehículos a Configurar y Punto de Partida del Conteo</h3>
+                                <p style="font-size: 12px; color: #64748b; margin-top: 2px;">
+                                    El sistema consulta automáticamente en la Maestra de Mantenimiento cuándo fue la última intervención. Los vehículos ya configurados se ocultan de esta lista.
+                                </p>
+                            </div>
+
+                            {% if vehiculos_pendientes and grupos_pendientes|length > 0 %}
+                            <div class="alcance-switch">
+                                <button type="button" class="alcance-opt active" id="btnAlcancePlaca" onclick="setModoAlcance('PLACA')">Por Placa Individual</button>
+                                <button type="button" class="alcance-opt" id="btnAlcanceGrupo" onclick="setModoAlcance('GRUPO_TIPO')">Por Grupo (Tipo)</button>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="panel-card-body">
+                            {% if vehiculos_ocultos_configurados > 0 %}
+                            <div style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 11px 15px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; font-weight: 700;">
+                                <span>✓ {{ vehiculos_ocultos_configurados }} vehículo(s) de esta categoría ya tienen rutinas preventivas asignadas y se ocultaron de la lista de pendientes.</span>
+                                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                                    <a href="{{ url_for('mantenimiento_flota.linea_base', tipologia=tipologia_inicial, tab='asignadas') }}" style="color: #1d4ed8; text-decoration: underline;">Abrir Rutinas Asignadas ➔</a>
+                                    <a href="{{ url_for('mantenimiento_flota.linea_base', tipologia=tipologia_inicial, tab='configurar', incluir_configurados='1') }}" style="color: #475569; text-decoration: underline; font-weight: 600;">Mostrar también configurados</a>
+                                </div>
+                            </div>
+                            {% elif incluir_configurados %}
+                            <div style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 10px 15px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; font-weight: 700;">
+                                <span>Mostrando también vehículos que ya cuentan con rutinas configuradas (para añadirles rutinas adicionales).</span>
+                                <a href="{{ url_for('mantenimiento_flota.linea_base', tipologia=tipologia_inicial, tab='configurar') }}" style="color: var(--verde); text-decoration: underline;">Ocultar ya configurados</a>
+                            </div>
+                            {% endif %}
+
+                            {% if vehiculos_pendientes %}
+                            <!-- MODO 1: CONFIGURACIÓN POR VEHÍCULO INDIVIDUAL (PLACA) -->
+                            <div id="contenedorAlcancePlaca" class="vh-baseline-grid">
+                                {% for vh in vehiculos_pendientes %}
+                                {% set tiene_hist = vh.ult_mant_maestra is not none %}
+                                <div class="vh-baseline-card active-card" id="card_vh_{{ vh.placa }}">
+                                    <div class="vh-baseline-top">
+                                        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                                            <input type="checkbox" class="chk-placa-pendiente" name="placas_seleccionadas" value="{{ vh.placa }}" checked
+                                                   onchange="toggleTarjetaVehiculo('{{ vh.placa }}', this.checked)"
+                                                   style="transform: scale(1.3); cursor: pointer;">
+                                            <div>
+                                                <span style="font-size: 18px; font-weight: 900; color: var(--verde); letter-spacing: 0.5px;">{{ vh.placa }}</span>
+                                                <span style="font-size: 12px; font-weight: 700; color: #475569; margin-left: 8px;">{{ vh.tipo }}{% if vh.referencia %} • {{ vh.referencia }}{% endif %}</span>
+                                            </div>
+                                        </label>
+
+                                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                            <span class="pill pill-gray">🛰️ Odómetro actual: {{ "{:,.0f}".format(vh.km_actual) }} km (Últ. viaje: {{ vh.ultima_fecha_viaje }})</span>
+                                            {% if tiene_hist %}
+                                            <span class="pill pill-green">
+                                                ✅ Últ. Mantenimiento en Maestra: {{ vh.ult_mant_maestra.fecha }} ({{ "{:,.0f}".format(vh.ult_mant_maestra.km) }} km)
+                                            </span>
+                                            {% else %}
+                                            <span class="pill pill-amber">
+                                                ℹ️ Sin mantenimientos previos en Maestra
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="vh-baseline-body" id="body_vh_{{ vh.placa }}">
+                                        <div class="modo-selector-row">
+                                            <!-- OPCIÓN A: ÚLTIMA VEZ QUE SE REALIZÓ -->
+                                            <label class="modo-box {% if tiene_hist %}selected{% endif %}" id="box_ult_{{ vh.placa }}"
+                                                   onclick="cambiarModoPlaca('{{ vh.placa }}', 'ULTIMA_VEZ')">
+                                                <input type="radio" name="modo_empalme_{{ vh.placa }}" value="ULTIMA_VEZ"
+                                                       {% if tiene_hist %}checked{% endif %} style="margin-top: 3px; transform: scale(1.15);">
+                                                <div>
+                                                    <div style="font-size: 12.5px; font-weight: 800; color: #0f172a;">Sí conozco cuándo se realizó por última vez</div>
+                                                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Inicia el conteo de km y días sumando el intervalo a partir de ese último registro.</div>
+                                                </div>
+                                            </label>
+
+                                            <!-- OPCIÓN B: PROGRAMACIÓN INICIAL DIRECTA -->
+                                            <label class="modo-box {% if not tiene_hist %}selected{% endif %}" id="box_prox_{{ vh.placa }}"
+                                                   onclick="cambiarModoPlaca('{{ vh.placa }}', 'META_DIRECTA')">
+                                                <input type="radio" name="modo_empalme_{{ vh.placa }}" value="META_DIRECTA"
+                                                       {% if not tiene_hist %}checked{% endif %} style="margin-top: 3px; transform: scale(1.15);">
+                                                <div>
+                                                    <div style="font-size: 12.5px; font-weight: 800; color: #0f172a;">Sin certeza previa — Programar próximo Km y Fecha</div>
+                                                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Digite cuándo debe hacerse el próximo mantenimiento; inicia el conteo y <strong>queda programado de una vez</strong>.</div>
+                                                </div>
+                                            </label>
+                                        </div>
+
+                                        <!-- Inputs Opción A: Último Mantenimiento -->
+                                        <div class="grid-2" id="inputs_ult_{{ vh.placa }}" style="display: {% if tiene_hist %}grid{% else %}none{% endif %}; background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <label>Última Fecha en que se realizó</label>
+                                                <input type="date" name="ult_fecha_{{ vh.placa }}" id="ult_fecha_{{ vh.placa }}"
+                                                       value="{{ vh.ult_mant_maestra.fecha if tiene_hist else '' }}"
+                                                       onchange="recalcularPrevisualizaciones()">
+                                            </div>
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <label>Último Kilometraje al que se realizó</label>
+                                                <input type="number" step="0.1" min="0" name="ult_km_{{ vh.placa }}" id="ult_km_{{ vh.placa }}"
+                                                       value="{{ vh.ult_mant_maestra.km if tiene_hist else '' }}"
+                                                       placeholder="Ej. {{ vh.km_actual|int }}"
+                                                       oninput="recalcularPrevisualizaciones()">
+                                            </div>
+                                            <div id="preview_ult_{{ vh.placa }}" style="grid-column: 1 / -1; font-size: 11.5px; color: var(--verde); font-weight: 700;"></div>
+                                        </div>
+
+                                        <!-- Inputs Opción B: Programación Inicial Directa -->
+                                        <div class="grid-2" id="inputs_prox_{{ vh.placa }}" style="display: {% if not tiene_hist %}grid{% else %}none{% endif %}; background: #f0fdfa; padding: 14px; border-radius: 10px; border: 1px solid #99f6e4;">
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <label>Próxima Fecha Programada (Agenda en Calendario)</label>
+                                                <input type="date" name="prox_fecha_{{ vh.placa }}" id="prox_fecha_{{ vh.placa }}">
+                                                <small style="font-size: 11px; color: #0f766e;">Al definir fecha, queda agendado en el Calendario y alertará 8 días antes.</small>
+                                            </div>
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <label>Próximo Kilometraje Objetivo (Actual: {{ "{:,.0f}".format(vh.km_actual) }} km)</label>
+                                                <input type="number" step="0.1" min="0" name="prox_km_{{ vh.placa }}" id="prox_km_{{ vh.placa }}"
+                                                       placeholder="Ej. {{ (vh.km_actual + 5000)|int }}">
+                                                <small style="font-size: 11px; color: #0f766e;">El sistema vigilará los viajes y alertará cuando falten 800 km.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- MODO 2: CONFIGURACIÓN EN LOTE POR GRUPO (IDENTIFICADOR: TIPO) -->
+                            <div id="contenedorAlcanceGrupo" style="display: none; background: #f8fafc; border: 1.5px solid var(--verde); border-radius: 12px; padding: 18px;">
+                                <div class="form-group">
+                                    <label>Grupo de Vehículos Pendientes (Identificador: Tipo) <span style="color:#ef4444;">*</span></label>
+                                    <select name="tipo_grupo_objetivo" id="tipo_grupo_objetivo">
+                                        <option value="">Seleccione grupo por tipo...</option>
+                                        {% for grp in grupos_pendientes %}
+                                        <option value="{{ grp.tipo }}">{{ grp.tipo }} — {{ grp.cantidad }} vehículo(s) pendiente(s): {{ grp.placas | join(', ') }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="modo-selector-row">
+                                    <label class="modo-box selected" id="box_grupo_prox" onclick="cambiarModoGrupo('META_DIRECTA')">
+                                        <input type="radio" name="grupo_modo_empalme" value="META_DIRECTA" checked style="margin-top: 3px; transform: scale(1.15);">
+                                        <div>
+                                            <div style="font-size: 12.5px; font-weight: 800;">Programación inicial directa para todo el grupo</div>
+                                            <div style="font-size: 11px; color: #64748b;">Fija la próxima fecha y/o próximo kilometraje y deja agendadas las unidades de inmediato.</div>
+                                        </div>
+                                    </label>
+                                    <label class="modo-box" id="box_grupo_ult" onclick="cambiarModoGrupo('ULTIMA_VEZ')">
+                                        <input type="radio" name="grupo_modo_empalme" value="ULTIMA_VEZ" style="margin-top: 3px; transform: scale(1.15);">
+                                        <div>
+                                            <div style="font-size: 12.5px; font-weight: 800;">Misma última fecha / kilometraje realizado para el grupo</div>
+                                            <div style="font-size: 11px; color: #64748b;">Útil para lotes de vehículos nuevos o intervenidos en la misma jornada.</div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="grid-2" id="inputs_grupo_prox">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>Próxima Fecha Programada del Grupo</label>
+                                        <input type="date" name="grupo_prox_fecha" id="grupo_prox_fecha">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>Próximo Kilometraje Objetivo del Grupo</label>
+                                        <input type="number" step="0.1" min="0" name="grupo_prox_km" id="grupo_prox_km" placeholder="Ej. 10000">
+                                    </div>
+                                </div>
+
+                                <div class="grid-2" id="inputs_grupo_ult" style="display: none;">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>Última Fecha Realizada del Grupo</label>
+                                        <input type="date" name="grupo_ult_fecha" id="grupo_ult_fecha">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label>Último Kilometraje Realizado del Grupo</label>
+                                        <input type="number" step="0.1" min="0" name="grupo_ult_km" id="grupo_ult_km" placeholder="Ej. 0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                                <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">Cancelar y Volver al Tablero</a>
+                                <button type="submit" class="btn-primary" style="padding: 12px 24px; font-size: 14px;">
+                                    💾 Guardar Línea Base e Iniciar Conteo Preventivo
+                                </button>
+                            </div>
+
+                            {% else %}
+                            <div class="empty-state" style="padding: 36px 20px;">
+                                <div style="font-size: 34px; margin-bottom: 10px;">✅</div>
+                                <h3 style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">No hay vehículos pendientes en "{{ tipologia_nombre_actual }}"</h3>
+                                <p style="font-size: 12.5px; color: #64748b; max-width: 520px; margin: 0 auto 14px;">
+                                    Todos los vehículos propios de esta categoría ya cuentan con su línea base preventiva asignada, o su empresa no registra unidades propias de este tipo.
+                                </p>
+                                <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                                    <a href="{{ url_for('mantenimiento_flota.linea_base', tipologia=tipologia_inicial, tab='asignadas') }}" class="btn-secondary">
+                                        📋 Abrir Rutinas Asignadas
+                                    </a>
+                                    <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">
+                                        Volver al Tablero
+                                    </a>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Formulario auxiliar oculto para eliminar rutinas personalizadas sin anidar forms -->
+                <form id="formEliminarRutinaPersonalizada" action="{{ url_for('mantenimiento_flota.eliminar_rutina_catalogo') }}" method="POST" style="display: none;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="id_rutina_catalogo" id="inp_del_rutina_cat">
+                </form>
+
+                {% elif active_view == 'linea_base' and active_tab == 'asignadas' %}
+                <!-- ========================================================================= -->
+                <!-- PANEL DESPLEGABLE: RUTINAS PREVENTIVAS ASIGNADAS POR VEHÍCULO             -->
+                <!-- ========================================================================= -->
+                <div class="dashboard-header">
+                    <div class="view-title-group">
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-close-view" title="Cerrar vista y volver al Tablero de Programación">&times;</a>
+                        <div>
+                            <h1 class="dashboard-title">Rutinas Preventivas Asignadas por Vehículo</h1>
+                            <p class="dashboard-subtitle">Consulte o ajuste la base de conteo activa de cada unidad configurada ({{ vehiculos_con_rutinas|length }} vehículo(s))</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="buscadorPlacasAsignadas" class="search-placas-input" oninput="filtrarTarjetasAsignadas()"
+                               placeholder="🔍 Filtrar por placa o tipo...">
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">
+                            &times; Cerrar Panel
+                        </a>
+                    </div>
+                </div>
+
+                {% if vehiculos_con_rutinas %}
+                    {% for v_asig in vehiculos_con_rutinas %}
+                    <div class="vh-assigned-card item-placa-asignada" data-filtro="{{ v_asig.placa }} {{ v_asig.tipo | upper }}">
+                        <div class="vh-assigned-header">
+                            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                                <span style="font-size: 20px; font-weight: 900; color: var(--verde);">{{ v_asig.placa }}</span>
+                                <span class="pill pill-gray">{{ v_asig.tipo }}</span>
+                                <span style="font-size: 12px; color: #475569; font-weight: 700;">
+                                    🛣️ Odómetro actual: {{ "{:,.0f}".format(v_asig.km_actual) }} km • Últ. viaje: {{ v_asig.ultima_fecha_viaje }}
+                                </span>
+                                {% if v_asig.ult_mant_maestra %}
+                                <span class="pill pill-green">
+                                    Últ. Ejecutado en Maestra: {{ v_asig.ult_mant_maestra.fecha }} ({{ "{:,.0f}".format(v_asig.ult_mant_maestra.km) }} km)
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <form action="{{ url_for('mantenimiento_flota.eliminar_empalme_preventivo') }}" method="POST"
+                                  onsubmit="return window.confirm('¿Está seguro de retirar TODAS las rutinas del vehículo {{ v_asig.placa }} para reconfigurarlo desde cero?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="placa_completa" value="{{ v_asig.placa }}">
+                                <button type="submit" class="btn-danger-sm">🔄 Limpiar y Reconfigurar Placa</button>
+                            </form>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rutina Preventiva Asignada</th>
+                                        <th>Intervalo</th>
+                                        <th>Base de Inicio</th>
+                                        <th>Próxima Fecha</th>
+                                        <th>Próximo Kilometraje</th>
+                                        <th>Estado Conteo</th>
+                                        <th style="text-align: right;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rt in v_asig.rutinas %}
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight: 800; color: #0f172a;">{{ rt.nombre_rutina }}</div>
+                                            <div style="font-size: 11px; color: #64748b;">{{ rt.sistema }}</div>
+                                        </td>
+                                        <td style="white-space: nowrap; font-size: 12px;">
+                                            {% if rt.frecuencia_km %}<div>Cada {{ "{:,.0f}".format(rt.frecuencia_km) }} km</div>{% endif %}
+                                            {% if rt.frecuencia_dias %}<div>Cada {{ rt.frecuencia_dias }} días</div>{% endif %}
+                                        </td>
+                                        <td style="font-size: 11.5px; color: #475569;">
+                                            {% if rt.modo_empalme == 'ULTIMA_VEZ' %}
+                                                <div><strong>Últ. vez realizada:</strong></div>
+                                                <div>
+                                                    {% if rt.ultima_fecha_realizada %}{{ rt.ultima_fecha_realizada }}{% endif %}
+                                                    {% if rt.ultimo_km_realizado is not none %} ({{ "{:,.0f}".format(rt.ultimo_km_realizado) }} km){% endif %}
+                                                </div>
+                                            {% else %}
+                                                <div><strong>Programación inicial directa</strong></div>
+                                                <div style="color:#64748b;">Sin historial previo</div>
+                                            {% endif %}
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            {% if rt.fecha_ejecucion %}
+                                                <div style="font-weight: 800;">📅 {{ rt.fecha_ejecucion }}</div>
+                                                <div style="font-size: 11px; font-weight: 700; color: {% if rt.dias_restantes <= 8 %}#dc2626{% else %}#64748b{% endif %};">
+                                                    {% if rt.dias_restantes < 0 %}Vencida hace {{ rt.dias_restantes|abs }} d{% else %}En {{ rt.dias_restantes }} día(s){% endif %}
+                                                </div>
+                                            {% else %}
+                                                <span style="color:#94a3b8; font-size:11px;">Solo por km</span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            {% if rt.km_ejecucion is not none %}
+                                                <div style="font-weight: 800;">🛣️ {{ "{:,.0f}".format(rt.km_ejecucion) }} km</div>
+                                                <div style="font-size: 11px; font-weight: 700; color: {% if rt.km_restantes <= 800 %}#dc2626{% else %}#059669{% endif %};">
+                                                    {% if rt.km_restantes < 0 %}Excedido {{ "{:,.0f}".format(rt.km_restantes|abs) }} km{% else %}Faltan {{ "{:,.0f}".format(rt.km_restantes) }} km{% endif %}
+                                                </div>
+                                            {% else %}
+                                                <span style="color:#94a3b8; font-size:11px;">Solo por tiempo</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if rt.semaforo == 'VENCIDO' %}
+                                                <span class="pill pill-red">{{ rt.semaforo_texto }}</span>
+                                            {% elif rt.semaforo == 'PROXIMO' %}
+                                                <span class="pill pill-amber">{{ rt.semaforo_texto }}</span>
+                                            {% elif rt.semaforo in ('PROGRAMADO', 'EN_TALLER') %}
+                                                <span class="pill pill-blue">{{ rt.semaforo_texto }}</span>
+                                            {% else %}
+                                                <span class="pill pill-green">{{ rt.semaforo_texto }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="text-align: right; white-space: nowrap;">
+                                            <button type="button" class="btn-edit-sm"
+                                                    data-id="{{ rt.id }}"
+                                                    data-placa="{{ rt.placa }}"
+                                                    data-rutina="{{ rt.nombre_rutina }}"
+                                                    data-fkm="{{ rt.frecuencia_km if rt.frecuencia_km is not none else '' }}"
+                                                    data-fdias="{{ rt.frecuencia_dias if rt.frecuencia_dias is not none else '' }}"
+                                                    data-modo="{{ rt.modo_empalme }}"
+                                                    data-ultfecha="{{ rt.ultima_fecha_realizada or '' }}"
+                                                    data-ultkm="{{ rt.ultimo_km_realizado if rt.ultimo_km_realizado is not none else '' }}"
+                                                    data-proxfecha="{{ rt.fecha_ejecucion or '' }}"
+                                                    data-proxkm="{{ rt.km_ejecucion if rt.km_ejecucion is not none else '' }}"
+                                                    onclick="abrirModalEditarEmpalme(this)"
+                                                    title="Editar fechas o kilómetros de esta rutina">
+                                                ✏️ Editar
+                                            </button>
+
+                                            <button type="button" class="btn-action-sm"
+                                                    data-placa="{{ rt.placa }}"
+                                                    data-tipo="{{ rt.tipo }}"
+                                                    data-fecha="{{ rt.fecha_ejecucion or hoy_str }}"
+                                                    data-origen="PREVENTIVO"
+                                                    data-sistema="{{ rt.sistema }}"
+                                                    data-km="{{ rt.km_actual }}"
+                                                    data-titulo="{{ rt.nombre_rutina }}"
+                                                    data-desc="{{ rt.descripcion_rutina }}"
+                                                    data-empalme="{{ rt.id }}"
+                                                    data-tipomant="Preventivo"
+                                                    onclick="abrirModalOrdenDesdeElemento(this, 'asignadas')"
+                                                    title="Agendar orden en el Calendario de Mantenimiento">
+                                                📅 Agendar
+                                            </button>
+
+                                            <form action="{{ url_for('mantenimiento_flota.eliminar_empalme_preventivo') }}" method="POST"
+                                                  style="display: inline-block; margin-left: 3px;"
+                                                  onsubmit="return window.confirm('¿Está seguro de retirar la rutina {{ rt.nombre_rutina }} del vehículo {{ rt.placa }}?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="id_empalme" value="{{ rt.id }}">
+                                                <button type="submit" class="btn-danger-sm" title="Retirar rutina">🗑️</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div style="font-size: 38px; margin-bottom: 10px;">📋</div>
+                        <h3 style="font-size: 16px; font-weight: 800; color: #1e293b; margin-bottom: 6px;">Aún no hay vehículos con rutinas preventivas asignadas</h3>
+                        <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Abra <strong>Línea Base / Empalme Preventivo</strong> en el menú lateral para configurar las unidades de su flota.</p>
+                        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                            <a href="{{ url_for('mantenimiento_flota.linea_base', tab='configurar') }}" class="btn-primary">🧭 Configurar Línea Base</a>
+                            <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">Cerrar y Volver al Tablero</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% elif active_view == 'calendario' %}
+                <!-- ========================================================================= -->
+                <!-- PANEL DESPLEGABLE: CALENDARIO MENSUAL DE PROGRAMACIÓN                     -->
+                <!-- ========================================================================= -->
+                <div class="dashboard-header">
+                    <div class="view-title-group">
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-close-view" title="Cerrar vista y volver al Tablero de Programación">&times;</a>
+                        <div>
+                            <h1 class="dashboard-title">Calendario de Programación de Mantenimiento</h1>
+                            <p class="dashboard-subtitle">Distribuya los ingresos a taller por día para proteger la disponibilidad operativa de la flota</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn-primary" onclick="abrirModalProgramacionDirecta('{{ hoy_str }}')">
+                            ➕ Programar Vehículo en Calendario
+                        </button>
+                        <a href="{{ url_for('mantenimiento_flota.dashboard') }}" class="btn-cancel">
+                            &times; Cerrar Calendario
+                        </a>
+                    </div>
+                </div>
+
+                {% if ordenes_sin_fecha %}
+                <div class="panel-card" style="border-color: #93c5fd;">
+                    <div class="panel-card-header" style="background: #eff6ff;">
+                        <div style="font-size: 13.5px; font-weight: 800; color: #1e3a8a;">
+                            📌 Órdenes Solicitadas Pendientes por Asignar Día en el Calendario ({{ ordenes_sin_fecha|length }})
+                        </div>
+                    </div>
+                    <div class="panel-card-body" style="padding: 14px 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        {% for osf in ordenes_sin_fecha %}
+                        <div style="border: 1px solid #bfdbfe; background: #ffffff; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-weight: 900; color: var(--verde); font-size: 14px;">{{ osf.placa }} <small style="color:#64748b;">({{ osf.tipo }})</small></div>
+                                <div style="font-size: 11.5px; color: #334155; font-weight: 700;">{{ osf.sistema }} — {{ osf.tipo_de_mantenimiento }}</div>
+                                <div style="font-size: 11px; color: #64748b;">Solicitada: {{ osf.fecha_str }}</div>
+                            </div>
+                            <button type="button" class="btn-action-sm"
+                                    data-id="{{ osf.id }}"
+                                    data-placa="{{ osf.placa }}"
+                                    data-tipo="{{ osf.tipo }}"
+                                    data-sistema="{{ osf.sistema }}"
+                                    data-detalle="{{ osf.detalle_repuesto_insumo or '' }}"
+                                    data-estado="{{ osf.estado }}"
+                                    data-fechaprog="{{ hoy_str }}"
+                                    data-fechafin="{{ hoy_str }}"
+                                    data-ordennro="{{ osf.orden_de_servicio_nro or '' }}"
+                                    data-proveedor="{{ osf.proveedor_que_ejecuta or '' }}"
+                                    data-idprov="{{ osf.id_proveedor_que_ejecuta or '' }}"
+                                    data-valunit="{{ osf.valor_repuesto_insumo_unit or 0 }}"
+                                    data-cantidad="{{ osf.cantidad or 1 }}"
+                                    data-manoobra="{{ osf.valor_mano_de_obra or 0 }}"
+                                    onclick="abrirModalGestionCalendario(this)">
+                                📅 Asignar Fecha
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- BARRA DE NAVEGACIÓN DEL MES Y LEYENDA -->
+                <div class="calendar-toolbar">
+                    <div class="cal-nav-group">
+                        <a href="{{ url_for('mantenimiento_flota.calendario_programacion', anio=nav_calendario.anio_ant, mes=nav_calendario.mes_ant) }}" class="btn-cancel">◀ Mes Anterior</a>
+                        <div class="cal-month-title">{{ nav_calendario.nombre_mes }} {{ nav_calendario.anio }}</div>
+                        <a href="{{ url_for('mantenimiento_flota.calendario_programacion', anio=nav_calendario.anio_sig, mes=nav_calendario.mes_sig) }}" class="btn-cancel">Mes Siguiente ▶</a>
+                    </div>
+                    <div class="cal-legend">
+                        <span><i class="legend-dot" style="background:#2563eb;"></i>Programado ({{ nav_calendario.programados_mes }})</span>
+                        <span><i class="legend-dot" style="background:#ea580c;"></i>En Mantenimiento ({{ nav_calendario.en_taller_mes }})</span>
+                        <span><i class="legend-dot" style="background:#059669;"></i>Ejecutado</span>
+                        <span><i class="legend-dot" style="background:#f59e0b;"></i>⚠️ Coincidencia Flota/Tipo</span>
+                    </div>
+                </div>
+
+                <!-- CUADRÍCULA MENSUAL INTERACTIVA -->
+                <div class="calendar-scroll-wrap">
+                    <div class="calendar-grid">
+                        <div class="cal-weekday">Lunes</div>
+                        <div class="cal-weekday">Martes</div>
+                        <div class="cal-weekday">Miércoles</div>
+                        <div class="cal-weekday">Jueves</div>
+                        <div class="cal-weekday">Viernes</div>
+                        <div class="cal-weekday">Sábado</div>
+                        <div class="cal-weekday">Domingo</div>
+
+                        {% for semana in semanas_calendario %}
+                            {% for d in semana %}
+                            <div class="cal-day-cell {% if not d.en_mes %}outside-month{% endif %} {% if d.es_hoy %}today-cell{% endif %} {% if d.alerta_capacidad and d.en_mes %}overload-cell{% endif %}">
+                                <div class="cal-day-top">
+                                    <span class="cal-day-num">
+                                        {{ d.dia_num }}{% if d.es_hoy %} <small style="color:var(--verde); font-weight:800;">HOY</small>{% endif %}
+                                    </span>
+                                    <span class="cal-cap-badge {% if d.alerta_capacidad %}warn{% endif %}" title="Vehículos disponibles para ruta este día">
+                                        {% if d.alerta_capacidad %}⚠️ {% endif %}Disp: {{ d.disponibles_dia }}/{{ resumen_operativo.total_flota }}
+                                    </span>
+                                </div>
+
+                                <div class="cal-events-list">
+                                    {% for ev in d.eventos %}
+                                    <div class="cal-event-chip est-{{ ev.estado }}"
+                                         data-id="{{ ev.id }}"
+                                         data-placa="{{ ev.placa }}"
+                                         data-tipo="{{ ev.tipo }}"
+                                         data-sistema="{{ ev.sistema }}"
+                                         data-detalle="{{ ev.detalle }}"
+                                         data-estado="{{ ev.estado }}"
+                                         data-fechaprog="{{ ev.fecha_programada or d.fecha_iso }}"
+                                         data-fechafin="{{ ev.fecha_fin_programada or d.fecha_iso }}"
+                                         data-ordennro="{{ ev.orden_nro }}"
+                                         data-proveedor="{{ ev.proveedor }}"
+                                         data-idprov="{{ ev.id_proveedor }}"
+                                         data-valunit="{{ ev.valor_unit }}"
+                                         data-cantidad="{{ ev.cantidad }}"
+                                         data-manoobra="{{ ev.mano_obra }}"
+                                         onclick="abrirModalGestionCalendario(this)"
+                                         title="Clic para reprogramar fecha, pasar a En Mantenimiento o cerrar como Ejecutado">
+                                        <div style="font-weight: 900; display: flex; justify-content: space-between;">
+                                            <span>🚛 {{ ev.placa }}</span>
+                                            <span style="font-size: 9.5px; text-transform: uppercase;">
+                                                {% if ev.estado == 'en_mantenimiento' %}TALLER{% elif ev.estado == 'ejecutado' %}OK{% else %}PROG{% endif %}
+                                            </span>
+                                        </div>
+                                        <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.9;">
+                                            {{ ev.sistema }}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                {% if d.en_mes %}
+                                <button type="button" class="cal-add-day-btn" onclick="abrirModalProgramacionDirecta('{{ d.fecha_iso }}')">
+                                    + Agendar día
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- FOOTER NORMATIVO BQA-ONE (REGLA 6) -->
+            <div class="footer">
+                BQA-ONE © 2026 | Sistema de Gestión y Auditoría de Flotas
+            </div>
+        </div>
+    </main>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        {% if perfil != 'controlador_mantenimiento_flota' %}
+        <a href="{{ url_volver_hub | default('/hub_administracion/dashboard') }}" class="dock-btn dock-btn-back">⬅ Volver al Hub</a>
+        {% else %}
+        <a href="/hub_administracion/dashboard" class="dock-btn dock-btn-back" style="display:none;">⬅ Volver al Hub</a>
+        {% endif %}
+        <a href="/logout" class="dock-btn dock-btn-exit">Salir</a>
+    </nav>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 1: GENERAR / PROGRAMAR ORDEN DESDE TABLERO O RUTINAS ASIGNADAS      -->
+    <!-- ========================================================================= -->
+    <div id="modalOrdenServicio" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Programar y Generar Orden de Mantenimiento</h3>
+                <button class="close-btn" type="button" onclick="closeModal('modalOrdenServicio')">&times;</button>
+            </div>
+            <form action="{{ url_for('mantenimiento_flota.crear_orden_mantenimiento') }}" method="POST"
+                  onsubmit="return window.confirm('¿Está seguro de generar y programar esta orden de mantenimiento en el sistema?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="id_empalme_preventivo" id="m_id_empalme" value="">
+                <input type="hidden" name="redirect_to" id="m_redirect_to" value="{{ 'calendario' if active_view == 'calendario' else 'dashboard' }}">
+
+                <h4 class="section-title">Datos de la Alerta / Vehículo</h4>
+                <div class="grid-3">
+                    <div class="form-group"><label>Placa Vehículo</label><input type="text" name="placa" id="m_placa" readonly></div>
+                    <div class="form-group"><label>Tipo Vehículo</label><input type="text" name="tipo_vehiculo" id="m_tipo" readonly></div>
+                    <div class="form-group"><label>Origen Solicitud</label><input type="text" name="origen_solicitud" id="m_origen" readonly></div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>Fecha Referencia</label><input type="text" name="fecha_alerta" id="m_fecha" readonly></div>
+                    <div class="form-group"><label>Sistema Intervenido</label><input type="text" name="sistema" id="m_sistema" readonly></div>
+                    <div class="form-group"><label>Kilometraje Actual</label><input type="number" step="0.1" name="kilometraje" id="m_kilometraje" readonly></div>
+                </div>
+                <div class="form-group"><label>Actividad / Hallazgo</label><input type="text" name="titulo_novedad" id="m_titulo" readonly></div>
+
+                <h4 class="section-title">Programación en Calendario y Estado Operativo</h4>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Fecha Ingreso a Taller <span style="color:#ef4444;">*</span></label>
+                        <input type="date" name="fecha_programada" id="m_fecha_programada" value="{{ hoy_str }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Estimada Salida</label>
+                        <input type="date" name="fecha_fin_programada" id="m_fecha_fin_programada" value="{{ hoy_str }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado Inicial en Calendario</label>
+                        <select name="estado_inicial" id="m_estado_inicial">
+                            <option value="programado" selected>📅 Programado en Calendario</option>
+                            <option value="en_mantenimiento">🔧 Ya está En Mantenimiento (Taller)</option>
+                            <option value="solicitado">📌 Dejar solo Solicitado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h4 class="section-title">Parámetros de Taller y Costeo Preliminar</h4>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo de Mantenimiento</label>
+                        <select name="tipo_mantenimiento" id="m_tipo_mantenimiento" required>
+                            <option value="Correctivo">Correctivo (Por Hallazgo / Falla)</option>
+                            <option value="Preventivo">Preventivo (Programado / Línea Base)</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>N° Orden Física (Opcional)</label><input type="text" name="orden_servicio_nro" placeholder="Ej. OS-4560"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Taller / Proveedor Ejecutor</label><input type="text" name="proveedor_ejecuta" placeholder="Ej. Taller Autorizado Diesel"></div>
+                    <div class="form-group"><label>NIT Proveedor (Opcional)</label><input type="text" name="id_proveedor" placeholder="Ej. 900123456"></div>
+                </div>
+                <div class="form-group"><label>Detalle de Trabajos / Repuestos / Insumos</label><textarea name="detalle_insumo" id="m_detalle_insumo" rows="2" placeholder="Describa actividades, repuestos o fluidos..."></textarea></div>
+                <div class="grid-3">
+                    <div class="form-group"><label>Valor Unitario Insumos $</label><input type="number" step="0.01" min="0" name="valor_insumo" value="0"></div>
+                    <div class="form-group"><label>Cantidad</label><input type="number" step="0.01" min="0.01" name="cantidad" value="1"></div>
+                    <div class="form-group"><label>Valor Mano de Obra $</label><input type="number" step="0.01" min="0" name="valor_mano_obra" value="0"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalOrdenServicio')">Cancelar</button>
+                    <button type="submit" class="btn-primary">💾 Guardar y Programar en Calendario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if active_view == 'linea_base' %}
+    <!-- ========================================================================= -->
+    <!-- MODAL 2: AGREGAR RUTINA PREVENTIVA PERSONALIZADA                          -->
+    <!-- ========================================================================= -->
+    <div id="modalRutinaPersonalizada" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>➕ Agregar Rutina Preventiva Personalizada</h3>
+                <button class="close-btn" type="button" onclick="closeModal('modalRutinaPersonalizada')">&times;</button>
+            </div>
+            <form action="{{ url_for('mantenimiento_flota.agregar_rutina_personalizada') }}" method="POST"
+                  onsubmit="return window.confirm('¿Está seguro de agregar esta rutina preventiva personalizada para su flota?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipología donde aparecerá</label>
+                        <select name="tipologia_referencia">
+                            {% for t_key, t_obj in catalogo_sugerido.items() %}
+                            <option value="{{ t_key }}" {% if t_key == tipologia_inicial %}selected{% endif %}>{{ t_obj.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sistema del Vehículo <span style="color:#ef4444;">*</span></label>
+                        <select name="sistema" required>
+                            <option value="Condiciones Mecánicas Básicas">Condiciones Mecánicas Básicas</option>
+                            <option value="Sistema de Frenos y Mandos">Sistema de Frenos y Mandos</option>
+                            <option value="Suspensión y Llantas">Suspensión y Llantas</option>
+                            <option value="Transmisión y Tren Motriz">Transmisión y Tren Motriz</option>
+                            <option value="Sistema de Luces">Sistema de Luces</option>
+                            <option value="Carrocería y Estructura">Carrocería y Estructura</option>
+                            <option value="Unidad de Refrigeración (Termo)">Unidad de Refrigeración (Termo)</option>
+                            <option value="Sistema Hidráulico y Volco">Sistema Hidráulico y Volco</option>
+                            <option value="Auditoría Preventiva PESV">Auditoría Preventiva PESV</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre de la Rutina Preventiva <span style="color:#ef4444;">*</span></label>
+                    <input type="text" name="nombre_rutina" required placeholder="Ej. Lavado de tanque ACPM y trampa decantadora">
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Frecuencia en Kilómetros (Cada cuántos km)</label>
+                        <input type="number" min="0" step="100" name="frecuencia_km" placeholder="Ej. 15000 (Deje vacío si es solo por tiempo)">
+                    </div>
+                    <div class="form-group">
+                        <label>Frecuencia en Tiempo (Cada cuántos días)</label>
+                        <input type="number" min="0" step="1" name="frecuencia_dias" placeholder="Ej. 90 (Deje vacío si es solo por km)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción Detallada de la Rutina <span style="color:#ef4444;">*</span></label>
+                    <textarea name="descripcion_rutina" rows="3" required placeholder="Describa las tareas e inspecciones que incluye esta rutina..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalRutinaPersonalizada')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Rutina Personalizada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 2B: EDITAR PARÁMETROS DE RUTINA ASIGNADA A UN VEHÍCULO              -->
+    <!-- ========================================================================= -->
+    <div id="modalEditarEmpalme" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="ed_titulo_modal">Editar Rutina Asignada</h3>
+                <button class="close-btn" type="button" onclick="closeModal('modalEditarEmpalme')">&times;</button>
+            </div>
+            <form action="{{ url_for('mantenimiento_flota.editar_empalme_preventivo') }}" method="POST"
+                  onsubmit="return validarYConfirmarEdicionEmpalme();">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="id_empalme" id="ed_id_empalme">
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Vehículo (Placa)</label>
+                        <input type="text" id="ed_placa" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Rutina Preventiva</label>
+                        <input type="text" id="ed_nombre_rutina" readonly>
+                    </div>
+                </div>
+
+                <h4 class="section-title">Intervalo de Repetición</h4>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Cada Cuántos Kilómetros</label>
+                        <input type="number" min="0" step="100" name="frecuencia_km" id="ed_fkm" placeholder="No aplica">
+                    </div>
+                    <div class="form-group">
+                        <label>Cada Cuántos Días</label>
+                        <input type="number" min="0" step="1" name="frecuencia_dias" id="ed_fdias" placeholder="No aplica">
+                    </div>
+                </div>
+
+                <h4 class="section-title">Método de Conteo / Programación</h4>
+                <div class="form-group">
+                    <label>Origen del Conteo</label>
+                    <select name="modo_empalme" id="ed_modo_empalme" onchange="toggleModoModalEditar()">
+                        <option value="META_DIRECTA">Programación directa (Próximo Km y/o Próxima Fecha)</option>
+                        <option value="ULTIMA_VEZ">Calcular desde la última vez que se realizó</option>
+                    </select>
+                </div>
+
+                <div class="grid-2" id="ed_panel_prox">
+                    <div class="form-group">
+                        <label>Próxima Fecha Programada</label>
+                        <input type="date" name="fecha_ejecucion" id="ed_prox_fecha">
+                    </div>
+                    <div class="form-group">
+                        <label>Próximo Kilometraje Objetivo</label>
+                        <input type="number" step="0.1" min="0" name="km_ejecucion" id="ed_prox_km">
+                    </div>
+                </div>
+
+                <div class="grid-2" id="ed_panel_ult" style="display: none;">
+                    <div class="form-group">
+                        <label>Última Fecha Realizada</label>
+                        <input type="date" name="ultima_fecha_realizada" id="ed_ult_fecha">
+                    </div>
+                    <div class="form-group">
+                        <label>Último Kilometraje Realizado</label>
+                        <input type="number" step="0.1" min="0" name="ultimo_km_realizado" id="ed_ult_km">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalEditarEmpalme')">Cancelar</button>
+                    <button type="submit" class="btn-primary">💾 Actualizar Rutina</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if active_view == 'calendario' %}
+    <!-- ========================================================================= -->
+    <!-- MODAL 3: GESTIONAR / REPROGRAMAR / CERRAR ORDEN DESDE EL CALENDARIO       -->
+    <!-- ========================================================================= -->
+    <div id="modalGestionCalendario" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Gestionar Programación de Vehículo</h3>
+                <button class="close-btn" type="button" onclick="closeModal('modalGestionCalendario')">&times;</button>
+            </div>
+
+            <form action="{{ url_for('mantenimiento_flota.actualizar_orden_calendario') }}" method="POST"
+                  onsubmit="return window.confirm('¿Está seguro de actualizar la programación/estado de esta orden de mantenimiento?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="id_orden" id="cal_id_orden">
+                <input type="hidden" name="mes_retorno" value="{{ nav_calendario.mes }}">
+                <input type="hidden" name="anio_retorno" value="{{ nav_calendario.anio }}">
+
+                <div class="grid-3">
+                    <div class="form-group"><label>Vehículo (Placa)</label><input type="text" id="cal_placa" readonly></div>
+                    <div class="form-group"><label>Tipo</label><input type="text" id="cal_tipo" readonly></div>
+                    <div class="form-group"><label>Sistema</label><input type="text" id="cal_sistema" readonly></div>
+                </div>
+
+                <h4 class="section-title">Ventana de Taller y Estado Operativo</h4>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Fecha Inicio Programada <span style="color:#ef4444;">*</span></label>
+                        <input type="date" name="fecha_programada" id="cal_fecha_prog" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Fin Estimada</label>
+                        <input type="date" name="fecha_fin_programada" id="cal_fecha_fin">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado del Vehículo / Orden <span style="color:#ef4444;">*</span></label>
+                        <select name="estado_orden" id="cal_estado_orden" onchange="toggleCampoCierreKm()">
+                            <option value="programado">📅 Programado (Disponible hasta esa fecha)</option>
+                            <option value="en_mantenimiento">🔧 En Mantenimiento (Actualmente en Taller)</option>
+                            <option value="ejecutado">✅ Ejecutado / Cerrado (Reinicia conteo preventivo)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" id="bloqueKmCierre" style="display: none; background: #ecfdf5; padding: 12px; border-radius: 8px; border: 1px solid #a7f3d0;">
+                    <label style="color: #065f46;">Kilometraje al Cerrar Mantenimiento (Base del siguiente ciclo preventivo)</label>
+                    <input type="number" step="0.1" min="0" name="kilometraje_cierre" placeholder="Si lo deja en blanco, se tomará el odómetro actual del vehículo">
+                </div>
+
+                <h4 class="section-title">Datos de Ejecución y Costos</h4>
+                <div class="grid-3">
+                    <div class="form-group"><label>N° Orden Servicio</label><input type="text" name="orden_servicio_nro" id="cal_orden_nro"></div>
+                    <div class="form-group"><label>Proveedor / Taller</label><input type="text" name="proveedor_ejecuta" id="cal_proveedor"></div>
+                    <div class="form-group"><label>NIT Proveedor</label><input type="text" name="id_proveedor" id="cal_id_prov"></div>
+                </div>
+                <div class="form-group">
+                    <label>Detalle de Actividades / Repuestos</label>
+                    <textarea name="detalle_insumo" id="cal_detalle" rows="2"></textarea>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>Valor Repuesto Unit. $</label><input type="number" step="0.01" min="0" name="valor_insumo" id="cal_val_unit"></div>
+                    <div class="form-group"><label>Cantidad</label><input type="number" step="0.01" min="0.01" name="cantidad" id="cal_cantidad"></div>
+                    <div class="form-group"><label>Mano de Obra $</label><input type="number" step="0.01" min="0" name="valor_mano_obra" id="cal_mano_obra"></div>
+                </div>
+
+                <div class="modal-footer" style="justify-content: space-between;">
+                    <button type="button" class="btn-danger-sm" id="btnEliminarOrdenCal" onclick="enviarEliminacionOrdenActual()">
+                        🗑️ Cancelar Orden
+                    </button>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn-cancel" onclick="closeModal('modalGestionCalendario')">Cerrar</button>
+                        <button type="submit" class="btn-primary">💾 Guardar Cambios</button>
+                    </div>
+                </div>
+            </form>
+
+            <form id="formEliminarOrdenCal" action="{{ url_for('mantenimiento_flota.eliminar_orden_mantenimiento') }}" method="POST" style="display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="id_orden" id="del_cal_id_orden">
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: AGENDAR INTERVENCIÓN NUEVA DIRECTAMENTE EN UN DÍA DEL CALENDARIO -->
+    <div id="modalAgendarDirectoCalendario" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>📅 Programar Vehículo Directamente en Calendario</h3>
+                <button class="close-btn" type="button" onclick="closeModal('modalAgendarDirectoCalendario')">&times;</button>
+            </div>
+            <form action="{{ url_for('mantenimiento_flota.crear_orden_mantenimiento') }}" method="POST"
+                  onsubmit="return window.confirm('¿Está seguro de agendar este vehículo en el calendario de mantenimiento?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="origen_solicitud" value="PREVENTIVO">
+                <input type="hidden" name="redirect_to" value="calendario">
+                <input type="hidden" name="tipo_vehiculo" id="dir_tipo_vehiculo" value="">
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Vehículo de la Flota <span style="color:#ef4444;">*</span></label>
+                        <select name="placa" id="dir_select_placa" required onchange="sincronizarTipoDirecto()">
+                            <option value="">Seleccione vehículo...</option>
+                            {% for vh in vehiculos_flota %}
+                            <option value="{{ vh.placa }}" data-tipo="{{ vh.tipo }}">{{ vh.placa }} — {{ vh.tipo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sistema a Intervenir <span style="color:#ef4444;">*</span></label>
+                        <select name="sistema" required>
+                            <option value="Mantenimiento Preventivo">Mantenimiento Preventivo General</option>
+                            <option value="Condiciones Mecánicas Básicas">Condiciones Mecánicas Básicas</option>
+                            <option value="Sistema de Frenos y Mandos">Sistema de Frenos y Mandos</option>
+                            <option value="Suspensión y Llantas">Suspensión y Llantas</option>
+                            <option value="Transmisión y Tren Motriz">Transmisión y Tren Motriz</option>
+                            <option value="Unidad de Refrigeración (Termo)">Unidad de Refrigeración (Termo)</option>
+                            <option value="Sistema Hidráulico y Volco">Sistema Hidráulico y Volco</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Fecha Inicio Taller <span style="color:#ef4444;">*</span></label>
+                        <input type="date" name="fecha_programada" id="dir_fecha_prog" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Salida Estimada</label>
+                        <input type="date" name="fecha_fin_programada" id="dir_fecha_fin">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado</label>
+                        <select name="estado_inicial">
+                            <option value="programado" selected>📅 Programado</option>
+                            <option value="en_mantenimiento">🔧 En Mantenimiento</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo de Mantenimiento</label>
+                        <select name="tipo_mantenimiento">
+                            <option value="Preventivo" selected>Preventivo</option>
+                            <option value="Correctivo">Correctivo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Taller / Proveedor (Opcional)</label>
+                        <input type="text" name="proveedor_ejecuta" placeholder="Ej. Taller Central">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción de la Operación Programada <span style="color:#ef4444;">*</span></label>
+                    <input type="text" name="titulo_novedad" required placeholder="Ej. Cambio de aceite y revisión preventiva programada">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modalAgendarDirectoCalendario')">Cancelar</button>
+                    <button type="submit" class="btn-primary">📅 Agendar en Calendario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('sidebarOverlay');
+            if (sb) sb.classList.toggle('open');
+            if (ov) ov.classList.toggle('active');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        }
+
+        function toggleResumenKpi() {
+            const strip = document.getElementById('kpiResumenStrip');
+            const btn = document.getElementById('btnToggleResumen');
+            if (!strip || !btn) return;
+            const oculto = strip.classList.toggle('collapsed');
+            btn.innerHTML = oculto ? '📊 Mostrar Resumen Flota' : '📊 Ocultar Resumen Flota';
+            try {
+                localStorage.setItem('bqa_mant_kpi_oculto', oculto ? '1' : '0');
+            } catch (e) {}
+        }
+
+        function escaparAttr(valor) {
+            return String(valor || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function abrirModalOrdenDesdeElemento(el, redirectOverride) {
+            const d = el.dataset;
+            document.getElementById('m_placa').value = d.placa || '';
+            document.getElementById('m_tipo').value = d.tipo || '';
+            document.getElementById('m_fecha').value = d.fecha || '';
+            document.getElementById('m_origen').value = d.origen || 'PREVENTIVO';
+            document.getElementById('m_sistema').value = d.sistema || 'Mantenimiento Preventivo';
+            document.getElementById('m_kilometraje').value = d.km || 0;
+            document.getElementById('m_titulo').value = d.titulo || '';
+            document.getElementById('m_id_empalme').value = d.empalme || '';
+            document.getElementById('m_detalle_insumo').value = d.desc || d.titulo || '';
+
+            if (redirectOverride) {
+                document.getElementById('m_redirect_to').value = redirectOverride;
+            }
+
+            const selTipoMant = document.getElementById('m_tipo_mantenimiento');
+            if (selTipoMant) {
+                selTipoMant.value = (d.tipomant === 'Preventivo' || d.origen === 'PREVENTIVO') ? 'Preventivo' : 'Correctivo';
+            }
+
+            if (d.fecha && d.fecha.length === 10) {
+                document.getElementById('m_fecha_programada').value = d.fecha;
+                document.getElementById('m_fecha_fin_programada').value = d.fecha;
+            }
+
+            openModal('modalOrdenServicio');
+        }
+
+        // ================= FUNCIONES LÍNEA BASE UNIFICADA =================
+        function marcarTodasRutinas(estado) {
+            document.querySelectorAll('.chk-rutina-unificada').forEach(chk => {
+                chk.checked = estado;
+            });
+            recalcularPrevisualizaciones();
+        }
+
+        function setModoAlcance(modo) {
+            const inp = document.getElementById('modo_alcance');
+            const btnP = document.getElementById('btnAlcancePlaca');
+            const btnG = document.getElementById('btnAlcanceGrupo');
+            const contP = document.getElementById('contenedorAlcancePlaca');
+            const contG = document.getElementById('contenedorAlcanceGrupo');
+
+            if (!inp) return;
+            inp.value = modo;
+
+            if (modo === 'GRUPO_TIPO') {
+                if (btnG) btnG.classList.add('active');
+                if (btnP) btnP.classList.remove('active');
+                if (contG) contG.style.display = 'block';
+                if (contP) contP.style.display = 'none';
+            } else {
+                if (btnP) btnP.classList.add('active');
+                if (btnG) btnG.classList.remove('active');
+                if (contP) contP.style.display = 'flex';
+                if (contG) contG.style.display = 'none';
+            }
+        }
+
+        function toggleTarjetaVehiculo(placa, activo) {
+            const card = document.getElementById('card_vh_' + placa);
+            const body = document.getElementById('body_vh_' + placa);
+            if (!card || !body) return;
+
+            if (activo) {
+                card.classList.add('active-card');
+                body.style.display = 'block';
+            } else {
+                card.classList.remove('active-card');
+                body.style.display = 'none';
+            }
+        }
+
+        function cambiarModoPlaca(placa, modo) {
+            const boxUlt = document.getElementById('box_ult_' + placa);
+            const boxProx = document.getElementById('box_prox_' + placa);
+            const inpUlt = document.getElementById('inputs_ult_' + placa);
+            const inpProx = document.getElementById('inputs_prox_' + placa);
+
+            if (modo === 'ULTIMA_VEZ') {
+                boxUlt.classList.add('selected');
+                boxProx.classList.remove('selected');
+                boxUlt.querySelector('input[type="radio"]').checked = true;
+                inpUlt.style.display = 'grid';
+                inpProx.style.display = 'none';
+                recalcularPrevisualizaciones();
+            } else {
+                boxProx.classList.add('selected');
+                boxUlt.classList.remove('selected');
+                boxProx.querySelector('input[type="radio"]').checked = true;
+                inpProx.style.display = 'grid';
+                inpUlt.style.display = 'none';
+            }
+        }
+
+        function cambiarModoGrupo(modo) {
+            const boxUlt = document.getElementById('box_grupo_ult');
+            const boxProx = document.getElementById('box_grupo_prox');
+            const inpUlt = document.getElementById('inputs_grupo_ult');
+            const inpProx = document.getElementById('inputs_grupo_prox');
+
+            if (modo === 'ULTIMA_VEZ') {
+                boxUlt.classList.add('selected');
+                boxProx.classList.remove('selected');
+                boxUlt.querySelector('input[type="radio"]').checked = true;
+                inpUlt.style.display = 'grid';
+                inpProx.style.display = 'none';
+            } else {
+                boxProx.classList.add('selected');
+                boxUlt.classList.remove('selected');
+                boxProx.querySelector('input[type="radio"]').checked = true;
+                inpProx.style.display = 'grid';
+                inpUlt.style.display = 'none';
+            }
+        }
+
+        function obtenerPrimeraRutinaSeleccionada() {
+            const chk = document.querySelector('.chk-rutina-unificada:checked');
+            if (!chk) return null;
+            const cod = chk.value;
+            const fKmVal = document.querySelector(`input[name="freq_km_${cod}"]`)?.value || '';
+            const fDiasVal = document.querySelector(`input[name="freq_dias_${cod}"]`)?.value || '';
+            const nombreVal = document.querySelector(`input[name="nombre_${cod}"]`)?.value || '';
+            return {
+                nombre: nombreVal,
+                km: fKmVal !== '' ? parseInt(fKmVal, 10) : 0,
+                dias: fDiasVal !== '' ? parseInt(fDiasVal, 10) : 0
+            };
+        }
+
+        function recalcularPrevisualizaciones() {
+            const refRut = obtenerPrimeraRutinaSeleccionada();
+            document.querySelectorAll('.chk-placa-pendiente').forEach(chkPl => {
+                const pl = chkPl.value;
+                const prevDiv = document.getElementById('preview_ult_' + pl);
+                if (!prevDiv) return;
+
+                if (!refRut) {
+                    prevDiv.innerText = '';
+                    return;
+                }
+
+                const fUlt = document.getElementById('ult_fecha_' + pl)?.value || '';
+                const kmUltRaw = document.getElementById('ult_km_' + pl)?.value || '';
+                let partes = [];
+
+                if (fUlt && refRut.dias > 0) {
+                    const dt = new Date(fUlt + 'T00:00:00');
+                    dt.setDate(dt.getDate() + refRut.dias);
+                    partes.push(`Próxima Fecha: ${dt.toISOString().slice(0, 10)}`);
+                }
+                if (kmUltRaw !== '' && refRut.km > 0) {
+                    const pKm = parseFloat(kmUltRaw) + refRut.km;
+                    partes.push(`Próximo Km: ${pKm.toLocaleString()} km`);
+                }
+
+                prevDiv.innerText = partes.length > 0
+                    ? `🔎 Ejemplo proyección (${refRut.nombre}): ${partes.join(' ó ')} (lo que ocurra primero).`
+                    : '';
+            });
+        }
+
+        function validarYConfirmarLineaBase() {
+            const rutinasMarcadas = Array.from(document.querySelectorAll('.chk-rutina-unificada:checked'));
+            if (rutinasMarcadas.length === 0) {
+                alert('⚠️ Seleccione al menos una rutina preventiva en la tabla superior.');
+                return false;
+            }
+
+            const modoAlcance = document.getElementById('modo_alcance').value;
+
+            if (modoAlcance === 'PLACA') {
+                const placasMarcadas = Array.from(document.querySelectorAll('.chk-placa-pendiente:checked'));
+                if (placasMarcadas.length === 0) {
+                    alert('⚠️ Seleccione al menos un vehículo para asignarle las rutinas preventivas.');
+                    return false;
+                }
+
+                for (const chkPl of placasMarcadas) {
+                    const pl = chkPl.value;
+                    const radioModo = document.querySelector(`input[name="modo_empalme_${pl}"]:checked`);
+                    const modo = radioModo ? radioModo.value : 'META_DIRECTA';
+
+                    if (modo === 'ULTIMA_VEZ') {
+                        const fUlt = document.getElementById('ult_fecha_' + pl).value;
+                        const kUlt = document.getElementById('ult_km_' + pl).value;
+                        if (!fUlt && kUlt === '') {
+                            alert(`⚠️ Para el vehículo ${pl}, ingrese la última fecha o el último kilometraje en que se realizó el mantenimiento.`);
+                            return false;
+                        }
+                    } else {
+                        const fProx = document.getElementById('prox_fecha_' + pl).value;
+                        const kProx = document.getElementById('prox_km_' + pl).value;
+                        if (!fProx && kProx === '') {
+                            alert(`⚠️ Para el vehículo ${pl}, ingrese la próxima fecha programada o el próximo kilometraje objetivo.`);
+                            return false;
+                        }
+                    }
+                }
+            } else {
+                const grpSel = document.getElementById('tipo_grupo_objetivo').value;
+                if (!grpSel) {
+                    alert('⚠️ Seleccione el grupo por Tipo de Vehículo.');
+                    return false;
+                }
+
+                const modoGrp = document.querySelector('input[name="grupo_modo_empalme"]:checked')?.value || 'META_DIRECTA';
+                if (modoGrp === 'ULTIMA_VEZ') {
+                    const fU = document.getElementById('grupo_ult_fecha').value;
+                    const kU = document.getElementById('grupo_ult_km').value;
+                    if (!fU && kU === '') {
+                        alert('⚠️ Ingrese la última fecha o el último kilometraje realizado para el grupo.');
+                        return false;
+                    }
+                } else {
+                    const fP = document.getElementById('grupo_prox_fecha').value;
+                    const kP = document.getElementById('grupo_prox_km').value;
+                    if (!fP && kP === '') {
+                        alert('⚠️ Ingrese la próxima fecha programada o el próximo kilometraje objetivo para el grupo.');
+                        return false;
+                    }
+                }
+            }
+
+            return window.confirm('¿Está seguro de guardar y activar esta línea base preventiva en los vehículos seleccionados?');
+        }
+
+        function confirmarEliminarRutinaPersonalizada(idCat, nombreRutina) {
+            if (window.confirm(`¿Está seguro de eliminar la rutina personalizada "${nombreRutina}"?`)) {
+                document.getElementById('inp_del_rutina_cat').value = idCat;
+                document.getElementById('formEliminarRutinaPersonalizada').submit();
+            }
+        }
+
+        // ================= FUNCIONES PANEL RUTINAS ASIGNADAS =================
+        function filtrarTarjetasAsignadas() {
+            const q = (document.getElementById('buscadorPlacasAsignadas')?.value || '').trim().toUpperCase();
+            document.querySelectorAll('.item-placa-asignada').forEach(card => {
+                const txt = (card.dataset.filtro || '').toUpperCase();
+                card.style.display = (!q || txt.includes(q)) ? 'block' : 'none';
+            });
+        }
+
+        function abrirModalEditarEmpalme(btn) {
+            const d = btn.dataset;
+            document.getElementById('ed_id_empalme').value = d.id || '';
+            document.getElementById('ed_placa').value = d.placa || '';
+            document.getElementById('ed_nombre_rutina').value = d.rutina || '';
+            document.getElementById('ed_fkm').value = d.fkm || '';
+            document.getElementById('ed_fdias').value = d.fdias || '';
+            document.getElementById('ed_modo_empalme').value = d.modo || 'META_DIRECTA';
+            document.getElementById('ed_ult_fecha').value = d.ultfecha || '';
+            document.getElementById('ed_ult_km').value = d.ultkm || '';
+            document.getElementById('ed_prox_fecha').value = d.proxfecha || '';
+            document.getElementById('ed_prox_km').value = d.proxkm || '';
+
+            toggleModoModalEditar();
+            openModal('modalEditarEmpalme');
+        }
+
+        function toggleModoModalEditar() {
+            const modo = document.getElementById('ed_modo_empalme')?.value;
+            const pProx = document.getElementById('ed_panel_prox');
+            const pUlt = document.getElementById('ed_panel_ult');
+            if (!pProx || !pUlt) return;
+
+            if (modo === 'ULTIMA_VEZ') {
+                pUlt.style.display = 'grid';
+                pProx.style.display = 'none';
+            } else {
+                pProx.style.display = 'grid';
+                pUlt.style.display = 'none';
+            }
+        }
+
+        function validarYConfirmarEdicionEmpalme() {
+            const modo = document.getElementById('ed_modo_empalme').value;
+            if (modo === 'ULTIMA_VEZ') {
+                if (!document.getElementById('ed_ult_fecha').value && document.getElementById('ed_ult_km').value === '') {
+                    alert('⚠️ Ingrese al menos la última fecha o el último kilometraje realizado.');
+                    return false;
+                }
+            } else {
+                if (!document.getElementById('ed_prox_fecha').value && document.getElementById('ed_prox_km').value === '') {
+                    alert('⚠️ Ingrese al menos la próxima fecha o el próximo kilometraje objetivo.');
+                    return false;
+                }
+            }
+            return window.confirm('¿Está seguro de actualizar la programación de esta rutina preventiva?');
+        }
+
+        // ================= FUNCIONES PANEL CALENDARIO =================
+        function abrirModalGestionCalendario(el) {
+            const d = el.dataset;
+            document.getElementById('cal_id_orden').value = d.id || '';
+            document.getElementById('del_cal_id_orden').value = d.id || '';
+            document.getElementById('cal_placa').value = d.placa || '';
+            document.getElementById('cal_tipo').value = d.tipo || '';
+            document.getElementById('cal_sistema').value = d.sistema || '';
+            document.getElementById('cal_fecha_prog').value = d.fechaprog || '';
+            document.getElementById('cal_fecha_fin').value = d.fechafin || d.fechaprog || '';
+
+            const selEst = document.getElementById('cal_estado_orden');
+            selEst.value = (d.estado === 'solicitado') ? 'programado' : (d.estado || 'programado');
+
+            document.getElementById('cal_orden_nro').value = d.ordennro || '';
+            document.getElementById('cal_proveedor').value = d.proveedor || '';
+            document.getElementById('cal_id_prov').value = d.idprov || '';
+            document.getElementById('cal_detalle').value = d.detalle || '';
+            document.getElementById('cal_val_unit').value = d.valunit || 0;
+            document.getElementById('cal_cantidad').value = d.cantidad || 1;
+            document.getElementById('cal_mano_obra').value = d.manoobra || 0;
+
+            const btnElim = document.getElementById('btnEliminarOrdenCal');
+            if (btnElim) {
+                btnElim.style.display = (d.estado === 'ejecutado') ? 'none' : 'inline-block';
+            }
+
+            toggleCampoCierreKm();
+            openModal('modalGestionCalendario');
+        }
+
+        function toggleCampoCierreKm() {
+            const est = document.getElementById('cal_estado_orden')?.value;
+            const blk = document.getElementById('bloqueKmCierre');
+            if (blk) {
+                blk.style.display = (est === 'ejecutado') ? 'block' : 'none';
+            }
+        }
+
+        function enviarEliminacionOrdenActual() {
+            if (window.confirm('¿Está seguro de cancelar y retirar esta orden del calendario de mantenimiento?')) {
+                document.getElementById('formEliminarOrdenCal').submit();
+            }
+        }
+
+        function abrirModalProgramacionDirecta(fechaIso) {
+            const fIni = document.getElementById('dir_fecha_prog');
+            const fFin = document.getElementById('dir_fecha_fin');
+            if (fIni) fIni.value = fechaIso;
+            if (fFin) fFin.value = fechaIso;
+            openModal('modalAgendarDirectoCalendario');
+        }
+
+        function sincronizarTipoDirecto() {
+            const sel = document.getElementById('dir_select_placa');
+            const inp = document.getElementById('dir_tipo_vehiculo');
+            if (!sel || !inp) return;
+            const opt = sel.options[sel.selectedIndex];
+            inp.value = opt ? (opt.dataset.tipo || '') : '';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            recalcularPrevisualizaciones();
+            try {
+                if (localStorage.getItem('bqa_mant_kpi_oculto') === '1') {
+                    const strip = document.getElementById('kpiResumenStrip');
+                    const btn = document.getElementById('btnToggleResumen');
+                    if (strip && btn) {
+                        strip.classList.add('collapsed');
+                        btn.innerHTML = '📊 Mostrar Resumen Flota';
+                    }
+                }
+            } catch (e) {}
+        });
+
+        // ================= POLLING EN VIVO (EN TABLERO DE PROGRAMACIÓN) =================
+        {% if active_view == 'tablero' %}
+        function fetchTableroData() {
+            const syncStatus = document.getElementById('syncStatus');
+            if (!syncStatus) return;
+
+            syncStatus.innerHTML = '<span style="display:inline-block; width:8px; height:8px; background:#f59e0b; border-radius:50%;"></span> Sincronizando...';
+            syncStatus.style.color = '#b45309';
+            syncStatus.style.background = '#fef3c7';
+            syncStatus.style.borderColor = '#fde68a';
+
+            fetch("{{ url_for('mantenimiento_flota.api_tablero_vivo') }}", {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    renderTablero(data.tablero);
+                    if (data.resumen_operativo) {
+                        const r = data.resumen_operativo;
+                        if (document.getElementById('kpi_total_flota')) document.getElementById('kpi_total_flota').innerText = r.total_flota;
+                        if (document.getElementById('kpi_disponibles_hoy')) document.getElementById('kpi_disponibles_hoy').innerText = r.disponibles_hoy;
+                        if (document.getElementById('kpi_programados_hoy')) document.getElementById('kpi_programados_hoy').innerText = r.programados_hoy;
+                        if (document.getElementById('kpi_en_taller_hoy')) document.getElementById('kpi_en_taller_hoy').innerText = r.en_mantenimiento_hoy;
+                        if (document.getElementById('kpi_sin_fecha')) document.getElementById('kpi_sin_fecha').innerText = r.ordenes_sin_fecha;
+                    }
+                    syncStatus.innerHTML = '<span style="display:inline-block; width:8px; height:8px; background:#059669; border-radius:50%;"></span> En Vivo';
+                    syncStatus.style.color = '#059669';
+                    syncStatus.style.background = '#d1fae5';
+                    syncStatus.style.borderColor = '#a7f3d0';
+                }
+            })
+            .catch(() => {
+                syncStatus.innerHTML = '<span style="display:inline-block; width:8px; height:8px; background:#ef4444; border-radius:50%;"></span> Sin conexión';
+                syncStatus.style.color = '#b91c1c';
+                syncStatus.style.background = '#fee2e2';
+                syncStatus.style.borderColor = '#fecaca';
+            });
+        }
+
+        function renderTablero(tableroObj) {
+            const container = document.getElementById('boardContainer');
+            if (!container) return;
+
+            if (!tableroObj || Object.keys(tableroObj).length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" id="emptyStateDiv">
+                        <div style="font-size: 40px; margin-bottom: 12px;">🎉</div>
+                        <h3 style="color: #1e293b; font-size: 16px; font-weight: 800; margin-bottom: 6px;">Operación Estable</h3>
+                        <p style="color: #64748b; font-size: 13px; max-width: 560px; margin: 0 auto; line-height: 1.5;">
+                            Ningún vehículo presenta novedades de ruta, hallazgos preoperacionales ni rutinas preventivas dentro del umbral de alerta (8 días o 800 km).
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            for (const [placa, data] of Object.entries(tableroObj)) {
+                let alertasHtml = '';
+                const tipoVh = data.info_vehiculo?.tipo || '';
+                const refVh = data.info_vehiculo?.referencia || '';
+
+                data.alertas.forEach(alerta => {
+                    let claseColor = 'telemetria';
+                    let claseEstado = 'estado-telemetria';
+                    let claseOrigen = 'ori-ruta';
+
+                    if (alerta.origen === 'PREOPERACIONAL') claseOrigen = 'ori-preop';
+                    else if (alerta.origen === 'PREVENTIVO') claseOrigen = 'ori-prev';
+
+                    if (alerta.estado === 'CRÍTICA') {
+                        claseColor = 'critica';
+                        claseEstado = 'estado-critica';
+                    } else if (alerta.estado === 'AJUSTE') {
+                        claseColor = 'ajuste';
+                        claseEstado = 'estado-ajuste';
+                    } else if (alerta.origen === 'PREVENTIVO') {
+                        claseColor = 'preventivo';
+                        claseEstado = 'estado-preventivo';
+                    }
+
+                    const tipoMant = alerta.tipo_mant_sugerido || (alerta.origen === 'PREVENTIVO' ? 'Preventivo' : 'Correctivo');
+
+                    alertasHtml += `
+                        <div class="alert-item ${claseColor}"
+                             data-placa="${escaparAttr(placa)}"
+                             data-tipo="${escaparAttr(tipoVh)}"
+                             data-fecha="${escaparAttr(alerta.fecha)}"
+                             data-origen="${escaparAttr(alerta.origen)}"
+                             data-sistema="${escaparAttr(alerta.sistema)}"
+                             data-km="${escaparAttr(alerta.kilometraje)}"
+                             data-titulo="${escaparAttr(alerta.titulo)}"
+                             data-desc="${escaparAttr(alerta.descripcion)}"
+                             data-empalme="${escaparAttr(alerta.id_empalme || '')}"
+                             data-tipomant="${escaparAttr(tipoMant)}"
+                             onclick="abrirModalOrdenDesdeElemento(this)"
+                             title="Clic para Programar y Generar Orden de Mantenimiento">
+                            <div class="al-origen ${claseOrigen}">${escaparAttr(alerta.origen)}</div>
+                            <div class="al-fecha">${escaparAttr(alerta.fecha)}</div>
+                            <div class="al-titulo">${escaparAttr(alerta.titulo)}</div>
+                            <div class="al-desc">${escaparAttr(alerta.descripcion)}</div>
+                            <div class="al-estado ${claseEstado}">${escaparAttr(alerta.estado)}</div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="vehiculo-row">
+                        <div class="vh-info-pane">
+                            <div class="vh-placa">${escaparAttr(placa)}</div>
+                            <div class="vh-tipo">${escaparAttr(tipoVh)}<br>${escaparAttr(refVh)}</div>
+                        </div>
+                        <div class="vh-alerts-pane">
+                            ${alertasHtml}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        setInterval(fetchTableroData, 30000);
+        {% endif %}
+    </script>
+</body>
+</html>

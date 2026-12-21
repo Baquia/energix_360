@@ -1,3 +1,5 @@
+// MÓDULO: GAS | SUBMÓDULO: MOTOR_OPERADOR_GLP | CONDICIÓN: OBLIGATORIO | TIPO: 1
+// app/static/glp_script.js
 // ==========================================================
 // MOTOR OPERATIVO HÍBRIDO BQA-ONE GLP (ONLINE + OFFLINE PWA)
 // ==========================================================
@@ -24,13 +26,13 @@ let tanquesDisponibles = [];
 let tanqueActualIndex = 0;
 let tanqueActualDatos = null;
 
-// Normalización de sesión multi-tenant (insensible a mayúsculas y espacios finales)
+// Normalización de sesión multi-tenant (habilitado para todas las empresas del paquete URE-GLP)
 const EMPRESA_SESION = String(window.EMPRESA_SESION || "").replace(/\u00A0/g, " ").replace(/\s+/g, " ").trim();
-const ES_EMPRESA_AVICOLA = EMPRESA_SESION.toUpperCase() === "POLLOS GAR SAS";
+const ES_EMPRESA_AVICOLA = window.ES_EMPRESA_AVICOLA !== undefined ? Boolean(window.ES_EMPRESA_AVICOLA) : true;
 
 // Funcionalidad CSRF BQA-ONE (Ley 4)
 const getCsrfToken = () => {
-  const el = document.getElementById("csrf_token");
+  const el = document.getElementById("csrf_token") || document.getElementById("csrf_token_global");
   return el ? el.value : "";
 };
 

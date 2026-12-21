@@ -47,6 +47,8 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .header-left {
@@ -82,19 +84,40 @@
             opacity: 0.9;
         }
 
-        .logout-btn {
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hub-btn {
             color: white;
             text-decoration: none;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.18);
             padding: 8px 12px;
             border-radius: 8px;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .hub-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .logout-btn {
+            color: white;
+            text-decoration: none;
+            background: #dc2626;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
             transition: background 0.2s;
         }
 
         .logout-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: #b91c1c;
         }
 
         /* MAIN CONTENT */
@@ -196,21 +219,26 @@
 </head>
 
 <body>
+    {% set nit_activo = nit if nit else session.get('nit', session.get('empresa_id', '')) %}
     <header class="app-header">
         <div class="header-left">
             <div class="logo-container">
-                <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="App Logo" class="logo-img">
-                {% if nit %}
-                <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.PNG') }}" alt="Logo Cliente" class="logo-img"
+                <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="App Logo" class="logo-img"
+                    onerror="this.style.display='none'">
+                {% if nit_activo %}
+                <img src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}" alt="Logo Cliente" class="logo-img"
                     onerror="this.style.display='none'">
                 {% endif %}
             </div>
             <div class="user-info">
-                <h1>{{ nombre }}</h1>
+                <h1>{{ usuario | default(nombre) }}</h1>
                 <p>{{ empresa }}</p>
             </div>
         </div>
-        <a href="/logout" class="logout-btn">Salir</a>
+        <div class="header-actions">
+            <a href="/hub_administracion/dashboard" class="hub-btn">⬅ Volver al Hub</a>
+            <a href="/logout" class="logout-btn">Salir</a>
+        </div>
     </header>
 
     <div class="main-container">
@@ -223,7 +251,7 @@
         {% endif %}
         {% endwith %}
 
-        <div class="welcome-text">Hola, {{ nombre }}</div>
+        <div class="welcome-text">Hola, {{ usuario | default(nombre) }}</div>
         <div class="welcome-sub">Selecciona un módulo operativo para comenzar</div>
 
         <div class="menu-grid">
@@ -232,13 +260,6 @@
             <a href="{{ url_for('router_universal', modulo='gas') }}" class="card">
                 <div class="card-icon">🔥</div>
                 <div class="card-title">Gestión de GLP</div>
-            </a>
-            {% endif %}
-
-            {% if 'mermas' in session.get('modulos_activos', []) %}
-            <a href="{{ url_for('router_universal', modulo='mermas') }}" class="card">
-                <div class="card-icon">📉</div>
-                <div class="card-title">Control de Mermas</div>
             </a>
             {% endif %}
 
@@ -260,7 +281,7 @@
     </div>
 
     <div class="footer">
-        BQA ONE - Energix360 © 2026
+        BQA-ONE © 2026 |
     </div>
 </body>
 

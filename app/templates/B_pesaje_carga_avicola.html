@@ -1,40 +1,70 @@
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: CARGA (BASCULA) | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!-- app/templates/B_pesaje_carga_avicola.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gestión de Carga | {{ empresa }}</title>
     <meta name="theme-color" content="#015249">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* PALETA CORPORATIVA BQA-ONE HEREDADA */
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES)     */
+        /* ========================================================================= */
         :root {
             --verde: #015249;
             --verde-osc: #003b35;
-            --bg-grad-start: #d7f2ec;
+            --verde-med: #026c60;
+            --acento-suave: #eefcf9;
+            --acento-borde: #bcebe1;
+            --bg-canvas: #f4f7f6;
             --surface: #ffffff;
-            --text: #111827;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --radius: 10px;
-            --sidebar-width: 260px;
-            --topbar-height: 70px;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --sidebar-width: 268px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            background-color: #f3f4f6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
             color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            height: 100vh;
-            overflow: hidden;
+            flex-direction: column;
+            overflow-x: hidden;
         }
 
         a {
@@ -42,115 +72,56 @@
             color: inherit;
         }
 
-        /* ================= SIDEBAR ================= */
-        .sidebar {
-            width: var(--sidebar-width);
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            z-index: 1000;
-        }
-
-        .sidebar-header {
-            height: var(--topbar-height);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .logo-app {
-            max-height: 35px;
-            width: auto;
-        }
-
-        .nav-menu {
-            flex-grow: 1;
-            padding: 20px 15px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 15px;
-            border-radius: var(--radius);
-            color: var(--text-muted);
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .nav-item:hover {
-            background-color: #f9fafb;
-            color: var(--verde);
-        }
-
-        .nav-item.active {
-            background-color: #eefcf9;
-            color: var(--verde);
-            border-left: 4px solid var(--verde);
-        }
-
-        .nav-icon {
-            font-size: 18px;
-        }
-
-        .sidebar-footer {
-            padding: 20px 15px;
-            border-top: 1px solid var(--border);
-        }
-
-        .logout-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 10px;
-            border-radius: var(--radius);
-            color: #ef4444;
-            font-size: 13px;
-            font-weight: bold;
-            border: 1px solid #fee2e2;
-            background: #fef2f2;
-        }
-
-        /* ================= MAIN CONTENT ================= */
-        .main-wrapper {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow: hidden;
-        }
-
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+        /* ========================================================================= */
         .topbar {
-            height: var(--topbar-height);
-            background: var(--surface);
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background-color: #ffffff;
             border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 25px;
+            padding: 0 36px;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1040;
             flex-shrink: 0;
         }
 
         .topbar-left {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .logo-app,
+        .logo-cliente {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
         }
 
         .logo-cliente {
-            max-height: 40px;
-            width: auto;
-            object-fit: contain;
+            flex-shrink: 1;
+        }
+
+        .brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
         }
 
         .user-info {
@@ -158,54 +129,173 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 310px;
         }
 
         .user-name {
-            font-weight: 700;
-            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
             color: var(--verde);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .company-name {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
         }
 
         .user-role {
             font-size: 10px;
+            color: var(--verde-osc);
+            background: var(--acento-suave);
+            border: 1px solid var(--acento-borde);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        /* ========================================================================= */
+        /* LAYOUT PRINCIPAL Y SIDEBAR CORPORATIVO                                    */
+        /* ========================================================================= */
+        .workspace-layout {
+            display: flex;
+            flex: 1 0 auto;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px 28px 0 28px;
+            gap: 24px;
+        }
+
+        .sidebar {
+            flex: 0 0 var(--sidebar-width);
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+            position: sticky;
+            top: 112px;
+            overflow: hidden;
+            z-index: 900;
+        }
+
+        .sidebar-section-label {
+            padding: 18px 20px 10px 20px;
+            font-size: 11px;
+            font-weight: 800;
             color: var(--text-muted);
-            background: #f3f4f6;
-            padding: 2px 8px;
-            border-radius: 10px;
-            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-menu {
+            flex-grow: 1;
+            padding: 14px 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background-color: var(--surface-soft);
+            color: var(--verde);
+        }
+
+        .nav-item.active {
+            background-color: var(--acento-suave);
+            color: var(--verde);
+            border-left-color: var(--verde);
+            font-weight: 800;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* ========================================================================= */
+        /* ÁREA DE CONTENIDO PRINCIPAL                                               */
+        /* ========================================================================= */
+        .main-wrapper {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
         }
 
         .content-area {
             flex-grow: 1;
-            padding: 25px;
-            overflow-y: auto;
-            background: radial-gradient(circle at top left, var(--bg-grad-start) 0, #f3f4f6 60%, #f3f4f6 100%);
+            padding-bottom: 96px;
         }
 
-        /* ================= COMPONENTES INTERNOS ================= */
         .action-header {
             margin-bottom: 20px;
         }
 
         .action-header h2 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             color: var(--verde);
-            font-size: 20px;
-            margin: 0 0 5px 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0 0 4px 0;
         }
 
         .page-sub {
             color: var(--text-muted);
-            font-size: 13px;
-            margin-bottom: 20px;
+            font-size: 13.5px;
+            font-weight: 500;
         }
 
+        /* ========================================================================= */
+        /* FORMULARIOS, TARJETAS Y CONTROLES                                         */
+        /* ========================================================================= */
         .form-card {
             background: var(--surface);
-            border-radius: 12px;
-            padding: 24px;
+            border-radius: var(--radius-card);
+            padding: 28px;
             border: 1px solid var(--border);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-            max-width: 800px;
+            box-shadow: var(--shadow-sm);
+            max-width: 860px;
         }
 
         .form-group {
@@ -214,78 +304,130 @@
 
         .form-row {
             display: flex;
-            gap: 12px;
+            gap: 14px;
         }
 
         .form-row .form-group {
             flex: 1;
+            min-width: 0;
         }
 
         label {
             display: block;
             font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
+            font-weight: 700;
+            color: var(--text-secondary);
             margin-bottom: 6px;
+            letter-spacing: 0.01em;
         }
 
-        input,
-        select {
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
             width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
+            padding: 11px 13px;
+            border-radius: var(--radius-input);
+            border: 1.5px solid var(--border-strong);
+            font-family: inherit;
             font-size: 14px;
+            color: var(--text);
+            background-color: var(--surface);
             outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        input:focus,
-        select:focus {
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus,
+        textarea:focus {
             border-color: var(--verde);
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .input-display-bascula {
+            font-size: 24px !important;
+            font-weight: 800 !important;
+            color: var(--verde) !important;
+            padding: 15px !important;
+            background-color: var(--acento-suave) !important;
+            border-color: var(--verde) !important;
         }
 
         .btn-submit {
             width: 100%;
-            padding: 14px;
-            margin-top: 15px;
-            border-radius: 8px;
+            padding: 15px 18px;
+            margin-top: 14px;
+            border-radius: 12px;
             border: none;
             background-color: var(--verde);
             color: #ffffff;
-            font-weight: bold;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
             cursor: pointer;
-            transition: 0.2s;
+            box-shadow: 0 8px 18px -6px rgba(1, 82, 73, 0.35);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--verde-osc);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .btn-add {
-            background: #e5e7eb;
-            color: #374151;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 6px;
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+            border: 1.5px dashed var(--border-strong);
+            padding: 10px 14px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
             width: 100%;
-            margin-top: 5px;
+            margin-top: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add:hover {
+            border-color: var(--verde);
+            color: var(--verde);
+            background: var(--acento-suave);
         }
 
         .btn-remove {
             background: #fee2e2;
             color: #b91c1c;
-            border: none;
-            padding: 10px;
-            border-radius: 8px;
+            border: 1px solid #fecaca;
+            padding: 10px 13px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .btn-remove:hover {
+            background: #fecaca;
         }
 
         .bloque-condicional {
             display: none;
-            padding: 15px;
-            background: #fdfdfd;
-            border: 1px dashed var(--border);
-            border-radius: 8px;
+            padding: 18px;
+            background: var(--surface-soft);
+            border: 1.5px dashed var(--border-strong);
+            border-radius: 14px;
             margin-bottom: 16px;
+        }
+
+        .remisiones-box {
+            background: var(--surface-soft);
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
         }
 
         .remision-row {
@@ -293,36 +435,49 @@
             gap: 10px;
             align-items: flex-end;
             margin-bottom: 10px;
-            padding: 10px;
-            background: #f9fafb;
-            border-radius: 8px;
-            border: 1px solid #eee;
+            padding: 12px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .remision-row .form-group {
+            flex: 1;
+            margin: 0;
         }
 
         .checkbox-scrollbox {
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px;
-            max-height: 150px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 165px;
             overflow-y: auto;
+            background: var(--surface-soft);
         }
 
         .checkbox-label {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-weight: normal;
-            margin-bottom: 8px;
-            font-size: 13px;
+            gap: 10px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            font-size: 13.5px;
             cursor: pointer;
             color: var(--text);
         }
 
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--verde);
+            flex-shrink: 0;
+        }
+
         /* Tarjetas HSEQ */
         .hseq-card {
-            padding: 16px;
+            padding: 15px 16px;
             border-radius: 12px;
-            margin-top: 15px;
+            margin-top: 14px;
             border-left: 5px solid transparent;
             display: none;
             font-size: 13px;
@@ -330,9 +485,9 @@
         }
 
         .hseq-card.loading {
-            background-color: #f3f4f6;
-            border-left-color: #9ca3af;
-            color: #4b5563;
+            background-color: #f1f5f9;
+            border-left-color: #94a3b8;
+            color: #475569;
         }
 
         .hseq-card.success {
@@ -347,144 +502,205 @@
             color: #7f1d1d;
         }
 
-        /* Reportes y KPIs */
+        /* ========================================================================= */
+        /* REPORTES, KPIS, FILTROS Y TABLAS                                          */
+        /* ========================================================================= */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
             margin-bottom: 20px;
         }
 
         .kpi-card {
             background: var(--surface);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border-left: 4px solid var(--verde);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            border-left: 5px solid var(--verde);
         }
 
         .kpi-title {
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-muted);
-            font-weight: bold;
+            font-weight: 800;
             text-transform: uppercase;
-            margin-bottom: 5px;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
         }
 
         .kpi-value {
-            font-size: 24px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 25px;
             font-weight: 800;
             color: var(--verde);
         }
 
         .filter-bar {
             background: var(--surface);
-            padding: 15px;
-            border-radius: 12px;
+            padding: 18px 20px;
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border);
             margin-bottom: 20px;
             display: flex;
-            gap: 10px;
+            gap: 12px;
             align-items: flex-end;
             flex-wrap: wrap;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow-sm);
         }
 
         .filter-bar .form-group {
             margin-bottom: 0;
-            min-width: 150px;
+            min-width: 145px;
             flex: 1;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+            margin-top: 4px;
         }
 
         .filter-btn {
             background: var(--verde);
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: bold;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
-            height: 38px;
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--verde-osc);
+        }
+
+        .filter-btn-pdf {
+            background-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        .filter-btn-pdf:hover {
+            background-color: #d97706;
+        }
+
+        .table-card {
+            background: var(--surface);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 20px;
         }
 
         .data-table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 12px;
-            background: var(--surface);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            font-size: 13px;
+            min-width: 720px;
         }
 
         .data-table th {
-            background: #f9fafb;
-            padding: 12px 15px;
-            color: var(--text-muted);
-            font-weight: 600;
-            border-bottom: 1px solid var(--border);
+            background: var(--verde);
+            padding: 13px 16px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
         }
 
         .data-table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #f3f4f6;
+            padding: 13px 16px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
         }
 
         .badge {
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 10px;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
         }
 
         .alert-success {
             background-color: #d1fae5;
             color: #065f46;
-            padding: 15px;
-            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+            padding: 14px 18px;
+            border-radius: 12px;
             margin-bottom: 20px;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 13.5px;
         }
 
         .alert-warning {
-            background-color: #fff3e0;
-            color: #e65100;
-            padding: 15px;
-            border-radius: 8px;
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            padding: 14px 18px;
+            border-radius: 12px;
             margin-bottom: 20px;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 13.5px;
         }
 
         .alert-danger {
             background-color: #fee2e2;
             color: #991b1b;
-            padding: 15px;
-            border-radius: 8px;
+            border: 1px solid #fecaca;
+            padding: 14px 18px;
+            border-radius: 12px;
             margin-bottom: 20px;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 13.5px;
         }
 
-
-        /* Estilos para Panel de Eficiencia Logística */
+        /* Panel de Eficiencia Logística */
         .efficiency-panel {
             background: var(--surface);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: var(--radius-card);
+            padding: 22px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow-sm);
             border: 1px solid var(--border);
         }
 
         .efficiency-header {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
+            padding-bottom: 12px;
         }
 
         .efficiency-header h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             color: var(--verde);
             font-size: 16px;
+            font-weight: 800;
             margin: 0;
         }
 
@@ -499,23 +715,26 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: #eefcf9;
-            border-radius: 10px;
-            padding: 15px;
-            border: 1px dashed var(--verde);
+            background: var(--acento-suave);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1.5px dashed var(--verde);
         }
 
         .eff-global-title {
             font-size: 11px;
-            font-weight: bold;
+            font-weight: 800;
             color: var(--verde-osc);
             text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
         .eff-global-value {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             font-size: 32px;
-            font-weight: 900;
+            font-weight: 800;
             color: var(--verde);
+            margin: 4px 0;
         }
 
         .eff-list {
@@ -533,23 +752,23 @@
         .eff-item-header {
             display: flex;
             justify-content: space-between;
-            font-size: 12px;
-            font-weight: bold;
+            font-size: 12.5px;
+            font-weight: 700;
             color: var(--text);
         }
 
         .eff-bar-bg {
             width: 100%;
             height: 8px;
-            background: #e5e7eb;
-            border-radius: 4px;
+            background: #e2e8f0;
+            border-radius: 999px;
             overflow: hidden;
         }
 
         .eff-bar-fill {
             height: 100%;
             background: var(--verde);
-            border-radius: 4px;
+            border-radius: 999px;
             transition: width 0.5s ease-in-out;
         }
 
@@ -561,198 +780,493 @@
             background: #ef4444;
         }
 
-        @media (max-width: 768px) {
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO                         */
+        /* ========================================================================= */
+        .bqa-footer {
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 16px 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+        /* ========================================================================= */
+
+        /* Nivel 1: PC / Escritorio (>= 1024px) */
+        @media (min-width: 1024px) {
+            .topbar {
+                min-height: 92px;
+                padding: 0 36px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 64px;
+                max-height: 64px;
+                max-width: 220px;
+            }
+
+            .brand-divider {
+                height: 46px;
+            }
+        }
+
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .topbar {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .workspace-layout {
+                padding: 20px 20px 0 20px;
+                gap: 20px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .efficiency-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .eff-global {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Adaptación de Sidebar a barra superior horizontal deslizable bajo 900px (sin toggle JS) */
+        @media (max-width: 900px) {
+            .workspace-layout {
+                flex-direction: column;
+                padding: 16px 16px 0 16px;
+                gap: 16px;
+            }
+
+            .sidebar {
+                flex: none;
+                width: 100%;
+                height: auto;
+                position: static;
+                border-radius: 14px;
+            }
+
+            .sidebar-section-label {
+                display: none;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .nav-item {
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                border-radius: 10px;
+                padding: 10px 16px;
+                flex: 0 0 auto;
+            }
+
+            .nav-item.active {
+                border-left-color: transparent;
+                border-bottom-color: var(--verde);
+            }
+        }
+
+        /* Nivel 3: Móviles / Smartphones (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            .topbar {
+                min-height: 66px;
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .topbar-left {
+                gap: 10px;
+            }
+
+            .logo-app,
+            .logo-cliente {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .brand-divider {
+                height: 26px;
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 158px;
+            }
+
+            .user-name {
+                font-size: 12.5px;
+                text-overflow: ellipsis;
+            }
+
+            .company-name {
+                font-size: 10px;
+                text-overflow: ellipsis;
+            }
+
+            .user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .workspace-layout {
+                padding: 12px 12px 0 12px;
+            }
+
+            .content-area {
+                padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .form-card,
+            .efficiency-panel,
+            .filter-bar {
+                padding: 18px 14px;
+            }
+
+            .kpi-grid,
             .efficiency-grid {
                 grid-template-columns: 1fr;
+            }
+
+            /* Apilado de filas de formularios y filtros a 1 columna (100%) */
+            .form-row,
+            .filter-bar,
+            .filter-actions,
+            .remision-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 12px !important;
+            }
+
+            .filter-bar .form-group,
+            .filter-actions .filter-btn,
+            .btn-remove {
+                width: 100% !important;
+            }
+
+            /* Prevención de auto-zoom en iOS/Android */
+            input:not([type="checkbox"]):not([type="radio"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+
+            .input-display-bascula {
+                font-size: 22px !important;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
             }
         }
     </style>
 </head>
 
 <body>
+    {% set usuario_mostrar = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_mostrar = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set nit_mostrar = nit if (nit is defined and nit) else session.get('nit', session.get('empresa_id', '')) %}
 
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <img class="logo-app" src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Energix 360">
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6) -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <img class="logo-app" src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" onerror="this.style.display='none'">
+            <span class="brand-divider" id="bqaBrandDividerBascula"></span>
+            <img class="logo-cliente" src="{{ url_for('static', filename='logo_' ~ nit_mostrar ~ '.png') }}" alt="Logo Cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerBascula'); if(d) d.style.display='none';">
         </div>
-        <nav class="nav-menu">
-            <a href="{{ url_for('bp_gestion_carga.panel_bascula') }}"
-                class="nav-item {% if active_module == 'bascula' %}active{% endif %}">
-                <span class="nav-icon">⚖️</span> Registro de Pesaje
-            </a>
-            <a href="{{ url_for('bp_gestion_carga.reportes_bascula') }}"
-                class="nav-item {% if active_module == 'reportes' %}active{% endif %}">
-                <span class="nav-icon">📊</span> Reportes de Carga
-            </a>
-        </nav>
-        <div class="sidebar-footer">
-            <a href="{{ url_for('panel_principal') }}" class="logout-btn"
-                style="background:#f3f4f6; color:#374151; border-color:#e5e7eb;">
-                <span>⬅️</span> Volver al Menú
-            </a>
+        <div class="user-info">
+            <span class="user-name">{{ usuario_mostrar }}</span>
+            <span class="company-name">{{ empresa_mostrar }}</span>
+            <span class="user-role">Gestión de Carga | Báscula</span>
         </div>
-    </aside>
+    </header>
 
-    <main class="main-wrapper">
-        <header class="topbar">
-            <div class="topbar-left">
-                <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.PNG') }}" class="logo-cliente"
-                    onerror="this.style.display='none'">
-            </div>
-            <div class="user-info">
-                <span class="user-name">{{ nombre }}</span>
-                <span class="user-role">Módulo Avícola | Báscula</span>
-            </div>
-        </header>
+    <div class="workspace-layout">
+        <!-- MENÚ DE NAVEGACIÓN DEL SUBMÓDULO -->
+        <aside class="sidebar">
+            <div class="sidebar-section-label">Operación Báscula</div>
+            <nav class="nav-menu">
+                <a href="{{ url_for('bp_gestion_carga.panel_bascula') }}"
+                    class="nav-item {% if active_module == 'bascula' %}active{% endif %}">
+                    <span class="nav-icon">⚖️</span> Registro de Pesaje
+                </a>
+                <a href="{{ url_for('bp_gestion_carga.reportes_bascula') }}"
+                    class="nav-item {% if active_module == 'reportes' %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Reportes de Carga
+                </a>
+            </nav>
+        </aside>
 
-        <div class="content-area">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            {% for category, message in messages %}
-            <div class="alert-{{ category }}">{{ message }}</div>
-            {% endfor %}
-            {% endif %}
-            {% endwith %}
+        <!-- CONTENIDO OPERATIVO -->
+        <main class="main-wrapper">
+            <div class="content-area">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
 
-            {% if active_module == 'bascula' %}
-            <div class="action-header">
-                <h2>Terminal de Báscula</h2>
-                <div class="page-sub">Ingreso secuencial y validación HSEQ para despacho</div>
-            </div>
+                {% if active_module == 'bascula' %}
+                <div class="action-header">
+                    <h2>Terminal de Báscula</h2>
+                    <div class="page-sub">Ingreso secuencial y validación HSEQ para despacho</div>
+                </div>
 
-            <div class="form-card">
-                <form action="{{ url_for('bp_gestion_carga.procesar_pesaje_avicola') }}" method="POST">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-card">
+                    <form action="{{ url_for('bp_gestion_carga.procesar_pesaje_avicola') }}" method="POST" onsubmit="return confirmarRegistroPesaje();">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Tipo de Vehículo</label>
-                            <select id="tipo_vehiculo" name="tipo_vehiculo" required onchange="toggleTipoFlota()">
-                                <option value="" disabled selected>Seleccione flota...</option>
-                                <option value="propio">Flota Propia</option>
-                                <option value="tercero">Tercero / Contratista</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Tipo de Carga</label>
-                            <select id="tipo_carga" name="tipo_carga" required onchange="toggleTipoCarga()">
-                                <option value="pollo_canal" selected>Pollo en Canal (Canastas)</option>
-                                <option value="pollo_pie">Pollo en Pie (Guacales)</option>
-                                <option value="alimento">Alimento (Granel/Bultos)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="grupo_placa_propio" class="bloque-condicional" style="border-color: var(--verde);">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Placa (Propia)</label>
-                                <select id="placa_propio" name="placa_propio" onchange="validarHSEQ()">
-                                    <option value="" disabled selected>Seleccione...</option>
-                                    {% for v in vehiculos %}<option value="{{ v.placa }}">{{ v.placa }}</option>{%
-                                    endfor %}
+                                <label>Tipo de Vehículo</label>
+                                <select id="tipo_vehiculo" name="tipo_vehiculo" required onchange="toggleTipoFlota()">
+                                    <option value="" disabled selected>Seleccione flota...</option>
+                                    <option value="propio">Flota Propia</option>
+                                    <option value="tercero">Tercero / Contratista</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Conductor</label>
-                                <select id="conductor_propio" name="conductor_propio" onchange="validarHSEQ()">
-                                    <option value="" disabled selected>Seleccione...</option>
-                                    {% for c in conductores %}<option value="{{ c.nombre }}">{{ c.nombre }}</option>{%
-                                    endfor %}
+                                <label>Tipo de Carga</label>
+                                <select id="tipo_carga" name="tipo_carga" required onchange="toggleTipoCarga()">
+                                    <option value="pollo_canal" selected>Pollo en Canal (Canastas)</option>
+                                    <option value="pollo_pie">Pollo en Pie (Guacales)</option>
+                                    <option value="alimento">Alimento (Granel/Bultos)</option>
                                 </select>
                             </div>
                         </div>
-                        <div id="mensaje_hseq" class="hseq-card"></div>
-                    </div>
 
-                    <div id="grupo_placa_tercero" style="display: none;">
-                        <div class="bloque-condicional" style="display: block;">
+                        <div id="grupo_placa_propio" class="bloque-condicional" style="border-color: var(--verde);">
                             <div class="form-row">
-                                <div class="form-group"><label>Placa</label><input type="text" id="placa_tercero"
-                                        name="placa_tercero" style="text-transform: uppercase;"></div>
-                                <div class="form-group"><label>Conductor</label><input type="text"
-                                        id="conductor_tercero" name="conductor_tercero"></div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group"><label>Tara Vacío (Kg)</label><input type="number"
-                                        id="tara_tercero" name="tara_tercero" step="0.1"></div>
-                                <div class="form-group"><label>Capacidad (Kg)</label><input type="number"
-                                        id="capacidad_tercero" name="capacidad_tercero" step="0.1"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="seccion_operacion_bascula"
-                        style="display: none; border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px;">
-
-                        <div class="form-group">
-                            <label>Auxiliar Asignado</label>
-                            <select name="auxiliar">
-                                <option value="N/A">Sin Auxiliar</option>{% for a in auxiliares %}<option
-                                    value="{{ a.nombre }}">{{ a.nombre }}</option>{% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="form-group" style="background:#f9fafb; padding:15px; border-radius:8px;">
-                            <label style="color: var(--verde);">📋 Remisiones Asociadas</label>
-                            <div id="contenedor-remisiones">
-                                <div class="remision-row">
-                                    <div class="form-group" style="margin:0;"><label>N° Remisión</label><input
-                                            type="text" name="remision_numero[]" required></div>
-                                    <div class="form-group" style="margin:0;"><label>Peso Teórico (Kg)</label><input
-                                            type="number" name="remision_peso[]" step="0.1" required></div>
+                                <div class="form-group">
+                                    <label>Placa (Propia)</label>
+                                    <select id="placa_propio" name="placa_propio" onchange="validarHSEQ()">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        {% for v in vehiculos %}<option value="{{ v.placa }}">{{ v.placa }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Conductor</label>
+                                    <select id="conductor_propio" name="conductor_propio" onchange="validarHSEQ()">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        {% for c in conductores %}<option value="{{ c.nombre }}">{{ c.nombre }}</option>{% endfor %}
+                                    </select>
                                 </div>
                             </div>
-                            <button type="button" class="btn-add" onclick="agregarRemision()">+ Agregar otra
-                                Remisión</button>
+                            <div id="mensaje_hseq" class="hseq-card"></div>
                         </div>
 
-                        <div class="form-row" id="bloque_canastas">
+                        <div id="grupo_placa_tercero" style="display: none;">
+                            <div class="bloque-condicional" style="display: block;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Placa</label>
+                                        <input type="text" id="placa_tercero" name="placa_tercero" style="text-transform: uppercase;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Conductor</label>
+                                        <input type="text" id="conductor_tercero" name="conductor_tercero">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Tara Vacío (Kg)</label>
+                                        <input type="number" id="tara_tercero" name="tara_tercero" step="0.1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Capacidad (Kg)</label>
+                                        <input type="number" id="capacidad_tercero" name="capacidad_tercero" step="0.1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="seccion_operacion_bascula" style="display: none; border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px;">
+
                             <div class="form-group">
-                                <label id="label_canastas">Total Canastas</label>
-                                <input type="number" name="total_canastas" id="total_canastas" min="0">
+                                <label>Auxiliar Asignado</label>
+                                <select name="auxiliar">
+                                    <option value="N/A">Sin Auxiliar</option>
+                                    {% for a in auxiliares %}<option value="{{ a.nombre }}">{{ a.nombre }}</option>{% endfor %}
+                                </select>
                             </div>
+
+                            <div class="form-group remisiones-box">
+                                <label style="color: var(--verde); font-size: 13px; margin-bottom: 10px;">📋 Remisiones Asociadas</label>
+                                <div id="contenedor-remisiones">
+                                    <div class="remision-row">
+                                        <div class="form-group">
+                                            <label>N° Remisión</label>
+                                            <input type="text" name="remision_numero[]" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Peso Teórico (Kg)</label>
+                                            <input type="number" name="remision_peso[]" step="0.1" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-add" onclick="agregarRemision()">+ Agregar otra Remisión</button>
+                            </div>
+
+                            <div class="form-row" id="bloque_canastas">
+                                <div class="form-group">
+                                    <label id="label_canastas">Total Canastas</label>
+                                    <input type="number" name="total_canastas" id="total_canastas" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>Peso Promedio Vacío (Kg)</label>
+                                    <input type="number" name="peso_unitario_canasta" id="peso_unitario_canasta" step="0.1" value="2.0">
+                                </div>
+                            </div>
+
                             <div class="form-group">
-                                <label>Peso Promedio Vacío (Kg)</label>
-                                <input type="number" name="peso_unitario_canasta" id="peso_unitario_canasta" step="0.1"
-                                    value="2.0">
+                                <label>Rutas Asignadas</label>
+                                <div class="checkbox-scrollbox">
+                                    {% for r in rutas %}
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="rutas_array[]" value="{{ r.nombre_ruta }}"> {{ r.nombre_ruta }}
+                                    </label>
+                                    {% endfor %}
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="form-group">
-                            <label>Rutas Asignadas</label>
-                            <div class="checkbox-scrollbox">
-                                {% for r in rutas %}
-                                <label class="checkbox-label"><input type="checkbox" name="rutas_array[]"
-                                        value="{{ r.nombre_ruta }}"> {{ r.nombre_ruta }}</label>
-                                {% endfor %}
+                            <div class="form-group">
+                                <label style="color: #b91c1c; font-size: 13.5px;">⚖️ Peso BRUTO en Báscula (Kg)</label>
+                                <input type="number" name="peso_bascula" step="0.1" required placeholder="Lectura del display" class="input-display-bascula">
                             </div>
+
+                            <button type="submit" class="btn-submit" id="btn_guardar_pesaje">Registrar y Generar Manifiesto</button>
                         </div>
+                    </form>
+                </div>
 
-                        <div class="form-group">
-                            <label style="color: #b00020; font-size: 14px;">⚖️ Peso BRUTO en Báscula (Kg)</label>
-                            <input type="number" name="peso_bascula" step="0.1" required
-                                placeholder="Lectura del display"
-                                style="font-size: 24px; font-weight: bold; color: var(--verde); padding: 15px;">
-                        </div>
-
-                        <button type="submit" class="btn-submit" id="btn_guardar_pesaje">Registrar y Generar
-                            Manifiesto</button>
-                    </div>
-                </form>
-            </div>
-
-            {% elif active_module == 'reportes' %}
+                {% elif active_module == 'reportes' %}
                 <div class="action-header">
                     <h2>Auditoría Logística y Reportes</h2>
                     <div class="page-sub">Consolidado de despachos y control de desviaciones</div>
                 </div>
 
                 <div class="kpi-grid">
-                    <div class="kpi-card"><div class="kpi-title">Total Viajes</div><div class="kpi-value">{{ kpis.total_viajes }}</div></div>
-                    <div class="kpi-card"><div class="kpi-title">Pollo Canal (Kg)</div><div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_pollo_canal) }}</div></div>
-                    <div class="kpi-card"><div class="kpi-title">Pollo en Pie (Kg)</div><div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_pollo_pie) }}</div></div>
-                    <div class="kpi-card"><div class="kpi-title">Alimento (Kg)</div><div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_alimento) }}</div></div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Total Viajes</div>
+                        <div class="kpi-value">{{ kpis.total_viajes }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Pollo Canal (Kg)</div>
+                        <div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_pollo_canal) }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Pollo en Pie (Kg)</div>
+                        <div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_pollo_pie) }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Alimento (Kg)</div>
+                        <div class="kpi-value">{{ "{:,.0f}".format(kpis.kg_alimento) }}</div>
+                    </div>
                 </div>
 
                 <form class="filter-bar" method="GET" action="{{ url_for('bp_gestion_carga.reportes_bascula') }}">
@@ -786,19 +1300,18 @@
                         <select name="placa">
                             <option value="todas">Todas</option>
                             {% for p in placas_historicas %}
-                                <option value="{{ p.placa }}" {% if filtros.placa == p.placa %}selected{% endif %}>{{ p.placa }}</option>
+                            <option value="{{ p.placa }}" {% if filtros.placa == p.placa %}selected{% endif %}>{{ p.placa }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    
-                    <div style="display: flex; gap: 10px; align-items: flex-end; width: 100%;">
+
+                    <div class="filter-actions">
                         <button type="submit" class="filter-btn" style="flex: 1;">🔍 Filtrar</button>
-                        
-                        <a href="{{ url_for('bp_gestion_carga.descargar_reporte_pdf', fecha_inicio=filtros.fecha_inicio, fecha_fin=filtros.fecha_fin, tipo_flota=filtros.tipo_flota, tipo_carga=filtros.tipo_carga, placa=filtros.placa) }}" 
-                           class="filter-btn" 
-                           style="background-color: #f59e0b; text-decoration:none; text-align: center; flex: 1;" 
-                           target="_blank">
-                           📄 Descargar PDF
+                        <a href="{{ url_for('bp_gestion_carga.descargar_reporte_pdf', fecha_inicio=filtros.fecha_inicio, fecha_fin=filtros.fecha_fin, tipo_flota=filtros.tipo_flota, tipo_carga=filtros.tipo_carga, placa=filtros.placa) }}"
+                            class="filter-btn filter-btn-pdf"
+                            style="flex: 1;"
+                            target="_blank">
+                            📄 Descargar PDF
                         </a>
                     </div>
                 </form>
@@ -809,15 +1322,15 @@
                         <h3>🚀 Eficiencia de Ocupación de Flota Propia</h3>
                     </div>
                     <div class="efficiency-grid">
-                        
+
                         <div class="eff-global">
                             <span class="eff-global-title">Promedio Global</span>
                             <span class="eff-global-value">{{ eficiencia.global }}%</span>
-                            <span style="font-size: 10px; color: var(--text-muted); text-align: center;">Capacidad usada vs total disponible</span>
+                            <span style="font-size: 11px; color: var(--text-muted); text-align: center;">Capacidad usada vs total disponible</span>
                         </div>
 
                         <div class="eff-list">
-                            <span style="font-size: 12px; color: var(--text-muted); font-weight: bold; margin-bottom: 5px;">PROMEDIO POR TIPO DE VEHÍCULO</span>
+                            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 800; margin-bottom: 4px;">PROMEDIO POR TIPO DE VEHÍCULO</span>
                             {% for tipo, valor in eficiencia.por_tipo.items() %}
                             <div class="eff-item">
                                 <div class="eff-item-header"><span>{{ tipo }}</span> <span>{{ valor }}%</span></div>
@@ -828,15 +1341,15 @@
                             {% endfor %}
                         </div>
 
-                        <div class="eff-list" style="max-height: 120px; overflow-y: auto; padding-right: 10px;">
-                            <span style="font-size: 12px; color: var(--text-muted); font-weight: bold; margin-bottom: 5px;">RANKING POR PLACA</span>
+                        <div class="eff-list" style="max-height: 140px; overflow-y: auto; padding-right: 8px;">
+                            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 800; margin-bottom: 4px;">RANKING POR PLACA</span>
                             {% for v in eficiencia.por_placa %}
-                            <div class="eff-item" style="margin-bottom: 5px;">
+                            <div class="eff-item" style="margin-bottom: 4px;">
                                 <div class="eff-item-header">
-                                    <span>{{ v.placa }} <span style="font-weight:normal; font-size:10px; color:#9ca3af;">({{ v.tipo }})</span></span> 
+                                    <span>{{ v.placa }} <span style="font-weight: 500; font-size: 11px; color: #94a3b8;">({{ v.tipo }})</span></span>
                                     <span>{{ v.promedio|round(1) }}%</span>
                                 </div>
-                                <div class="eff-bar-bg" style="height: 4px;">
+                                <div class="eff-bar-bg" style="height: 5px;">
                                     <div class="eff-bar-fill {% if v.promedio < 60 %}danger{% elif v.promedio < 80 %}warning{% endif %}" style="width: {{ v.promedio }}%;"></div>
                                 </div>
                             </div>
@@ -847,8 +1360,8 @@
                 </div>
                 {% endif %}
 
-                <div style="overflow-x: auto; background: var(--surface); border-radius: 12px; padding: 1px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px;">
-                    <table class="data-table" style="box-shadow: none; margin: 0;">
+                <div class="table-card">
+                    <table class="data-table">
                         <thead>
                             <tr>
                                 <th>Fecha / Hora</th>
@@ -865,35 +1378,54 @@
                             {% for v in viajes %}
                             <tr>
                                 <td>{{ v.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</td>
-                                <td style="font-weight:bold; color:var(--verde);">{{ v.consecutivo_viaje }}</td>
-                                <td>{{ v.placa }} <span style="color:#9ca3af; font-size:10px;">({{v.tipo_vehiculo}})</span></td>
+                                <td style="font-weight: 800; color: var(--verde);">{{ v.consecutivo_viaje }}</td>
+                                <td><strong>{{ v.placa }}</strong> <span style="color: #94a3b8; font-size: 11px;">({{ v.tipo_vehiculo }})</span></td>
                                 <td>{{ v.tipo_carga.replace('_', ' ').capitalize() }}</td>
                                 <td>{{ "{:,.1f}".format(v.total_teorico or 0) }} kg</td>
-                                <td><b>{{ "{:,.1f}".format(v.kg_pesados or 0) }} kg</b></td>
+                                <td><strong>{{ "{:,.1f}".format(v.kg_pesados or 0) }} kg</strong></td>
                                 <td>
                                     {% if v.aprobado == 'si' %}
-                                        <span class="badge" style="background:#d1fae5; color:#065f46;">{{ v.porcentaje_diferencia }}%</span>
+                                    <span class="badge" style="background: #d1fae5; color: #065f46;">{{ v.porcentaje_diferencia }}%</span>
                                     {% else %}
-                                        <span class="badge" style="background:#fee2e2; color:#991b1b;">{{ v.porcentaje_diferencia }}%</span>
+                                    <span class="badge" style="background: #fee2e2; color: #991b1b;">{{ v.porcentaje_diferencia }}%</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <a href="{{ url_for('bp_gestion_carga.generar_manifiesto_pdf', consecutivo=v.consecutivo_viaje) }}" class="badge" style="background:var(--verde); color:white; text-decoration:none;">📄 Ver</a>
+                                    <a href="{{ url_for('bp_gestion_carga.generar_manifiesto_pdf', consecutivo=v.consecutivo_viaje) }}" class="badge" style="background: var(--verde); color: #ffffff;">📄 Ver</a>
                                 </td>
                             </tr>
                             {% else %}
-                            <tr><td colspan="8" style="text-align:center; padding:20px;">No hay registros para los filtros seleccionados.</td></tr>
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted); font-weight: 600;">No hay registros para los filtros seleccionados.</td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
 
-            {% endif %}
+                {% endif %}
 
-        </div>
-    </main>
+            </div>
+        </main>
+    </div>
+
+    <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+    <footer class="bqa-footer">
+        BQA-ONE © 2026 |
+    </footer>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+    </nav>
 
     <script>
+        // Confirmación nativa obligatoria para mutación de pesaje (Ley 7)
+        function confirmarRegistroPesaje() {
+            return window.confirm("¿Está seguro de registrar este pesaje en báscula y generar el manifiesto de carga?");
+        }
+
         // Funciones Vista Báscula
         function toggleTipoFlota() {
             const tipo = document.getElementById('tipo_vehiculo')?.value;
@@ -934,6 +1466,8 @@
             const iCanastas = document.getElementById('total_canastas');
             const lCanastas = document.getElementById('label_canastas');
 
+            if (!bCanastas || !iCanastas || !lCanastas) return;
+
             if (tipo === 'alimento') {
                 bCanastas.style.display = 'none';
                 iCanastas.required = false;
@@ -952,36 +1486,47 @@
             const secBascula = document.getElementById('seccion_operacion_bascula');
 
             if (placa && conductor) {
-                divMensaje.style.display = 'block'; divMensaje.className = 'hseq-card loading';
+                divMensaje.style.display = 'block';
+                divMensaje.className = 'hseq-card loading';
                 divMensaje.innerHTML = "<b>Auditoría Vial HSEQ</b><br>Validando parámetros... ⏳";
-                btnSubmit.disabled = true; secBascula.style.display = 'none';
+                btnSubmit.disabled = true;
+                secBascula.style.display = 'none';
 
                 try {
                     const response = await fetch('/bqa_bascula/api/validar_preoperacional', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+                        },
                         body: JSON.stringify({ placa: placa, conductor: conductor })
                     });
                     const data = await response.json();
                     if (data.valido) {
-                        divMensaje.className = 'hseq-card success'; divMensaje.innerHTML = `<b>✅ HSEQ AUTORIZADO</b><br>${data.mensaje}`;
-                        btnSubmit.disabled = false; secBascula.style.display = 'block';
+                        divMensaje.className = 'hseq-card success';
+                        divMensaje.innerHTML = `<b>✅ HSEQ AUTORIZADO</b><br>${data.mensaje}`;
+                        btnSubmit.disabled = false;
+                        secBascula.style.display = 'block';
                     } else {
-                        divMensaje.className = 'hseq-card danger'; divMensaje.innerHTML = `<b>⚠️ BLOQUEO</b><br>${data.mensaje}`;
-                        btnSubmit.disabled = true; secBascula.style.display = 'none';
+                        divMensaje.className = 'hseq-card danger';
+                        divMensaje.innerHTML = `<b>⚠️ BLOQUEO</b><br>${data.mensaje}`;
+                        btnSubmit.disabled = true;
+                        secBascula.style.display = 'none';
                     }
                 } catch (e) {
-                    divMensaje.className = 'hseq-card danger'; divMensaje.innerHTML = "<b>❌ ERROR</b><br>No se pudo establecer comunicación.";
+                    divMensaje.className = 'hseq-card danger';
+                    divMensaje.innerHTML = "<b>❌ ERROR</b><br>No se pudo establecer comunicación.";
                 }
             }
         }
 
         function agregarRemision() {
             const container = document.getElementById('contenedor-remisiones');
-            const div = document.createElement('div'); div.className = 'remision-row';
+            const div = document.createElement('div');
+            div.className = 'remision-row';
             div.innerHTML = `
-                <div class="form-group" style="margin:0;"><label>N° Remisión</label><input type="text" name="remision_numero[]" required></div>
-                <div class="form-group" style="margin:0;"><label>Peso (Kg)</label><input type="number" name="remision_peso[]" step="0.1" required></div>
+                <div class="form-group"><label>N° Remisión</label><input type="text" name="remision_numero[]" required></div>
+                <div class="form-group"><label>Peso (Kg)</label><input type="number" name="remision_peso[]" step="0.1" required></div>
                 <button type="button" class="btn-remove" onclick="this.parentElement.remove()">✖</button>
             `;
             container.appendChild(div);
@@ -992,7 +1537,7 @@
             {% if request.args.get('descargar_id') %}
             window.location.href = "/bqa_bascula/descargar_manifiesto/{{ request.args.get('descargar_id') }}";
             {% endif %}
-        }
+        };
     </script>
 </body>
 

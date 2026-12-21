@@ -1,260 +1,778 @@
+<!-- MÓDULO: GAS | SUBMÓDULO: FACTURAS_GLP | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- app/templates/C_facturas_glp.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8" />
-    <title>BQA ONE: Módulo Validación Facturas GLP</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#015249" />
+    <link rel="apple-touch-icon" href="/static/icon-192.png" />
+    <title>Validación de Facturas GLP | BQA-ONE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
 
     <style>
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE 3 NIVELES (LEY 6)      */
+        /* ========================================================================= */
         :root {
-            --verde: #015249;
-            --verde-osc: #003b35;
-            --bg: #f6f7f8;
-            --rojo: #cc0000;
-            --rojo-osc: #990000;
-            --color-text: #111827;
-            --shadow-soft: 0 4px 14px rgba(15, 23, 42, 0.08);
-            --radius-card: 16px;
+            --color-primary: #015249;
+            --color-primary-hover: #003b35;
+            --color-primary-med: #026c60;
+            --color-accent-soft: #eefcf9;
+            --color-accent-border: #bcebe1;
+            --color-canvas: #f4f7f6;
+            --color-surface: #ffffff;
+            --color-surface-soft: #f8fafc;
+            --color-border: #e2e8f0;
+            --color-border-strong: #cbd5e1;
+            --color-text: #0f172a;
+            --color-text-secondary: #334155;
+            --color-text-muted: #64748b;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
-            margin: 0;
-            font-family: Verdana, Geneva, Tahoma, sans-serif;
-            background: radial-gradient(circle at top, #d7f2ec 0, #f6f7f8 45%, #f6f7f8 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
             color: var(--color-text);
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 25px 20px;
-            background-color: #ffffff;
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-soft);
-        }
-
-        /* HEADER DE LOGOS */
-        .header-logos {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--verde);
-            padding-bottom: 10px;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding-bottom: 96px;
         }
 
-        .logo {
-            max-height: 55px;
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6)                         */
+        /* ========================================================================= */
+        .bqa-header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            max-width: 100% !important;
+            min-height: 92px;
+            padding: 0 36px;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--color-border);
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            z-index: 1040;
+        }
+
+        .bqa-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .bqa-logo {
+            height: 64px;
+            max-width: 220px;
             width: auto;
             object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
         }
 
-        .user-info-bar {
+        .bqa-logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .bqa-brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .bqa-user-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--color-surface-soft);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            max-width: 320px;
+        }
+
+        .bqa-user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--color-primary);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .bqa-company-name {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .bqa-user-role {
+            font-size: 10px;
+            color: var(--color-primary-hover);
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent-border);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ========================================================================= */
+        /* CONTENEDOR PRINCIPAL, TARJETA OPERATIVA, TABLA Y MODAL                    */
+        /* ========================================================================= */
+        .facturas-main {
+            width: 100%;
+            max-width: 1240px;
+            margin: 28px auto 24px auto;
+            padding: 0 28px;
+            flex: 1 0 auto;
+        }
+
+        .facturas-card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+            padding: 28px;
+        }
+
+        .section-header-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--color-border);
         }
 
-        .user-info-bar h2 {
-            color: var(--verde) !important;
-            font-weight: 700;
-            font-size: 1.8rem;
+        .section-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--color-primary);
+            font-weight: 800;
+            font-size: 1.45rem;
             margin: 0;
+            letter-spacing: -0.01em;
         }
 
-        .user-info-bar p {
-            font-size: 0.9rem;
-            margin: 0;
+        .section-subtitle {
+            font-size: 0.86rem;
+            color: var(--color-text-muted);
+            margin: 3px 0 0 0;
+            font-weight: 500;
         }
 
-        .btn-custom {
-            background-color: var(--verde);
-            border-color: var(--verde);
-            color: #fff;
+        .badge-counter {
+            background-color: var(--color-accent-soft);
+            color: var(--color-primary);
+            border: 1px solid var(--color-accent-border);
             border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .alert-bqa-info {
+            background: linear-gradient(135deg, var(--color-accent-soft) 0%, #f8fafc 100%);
+            border: 1px solid var(--color-accent-border);
+            color: var(--color-text-secondary);
+            border-radius: 14px;
+            padding: 14px 18px;
             font-size: 0.9rem;
-            padding: 8px 14px;
+            margin-bottom: 18px;
         }
 
-        .btn-custom:hover {
-            background-color: var(--verde-osc);
-            border-color: var(--verde-osc);
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--color-surface-soft);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
         }
 
-        .btn-validar {
-            background-color: #198754;
-            border-color: #198754;
-            color: white;
-            padding: 7px 15px;
-            font-size: 0.88rem;
-            border-radius: 8px;
-            transition: background 0.2s;
+        .form-control,
+        .form-select,
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+            border-radius: var(--radius-input) !important;
+            border: 1.5px solid var(--color-border-strong);
+            color: var(--color-text);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .btn-validar:hover {
-            background-color: #157347;
-            border-color: #157347;
+        .form-control:focus,
+        .form-select:focus,
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--color-primary) !important;
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+            outline: none;
         }
 
-        table {
+        .table-viewport {
+            max-height: 560px;
+            overflow-y: auto;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
             font-size: 0.9rem;
         }
 
         .table thead th {
             position: sticky;
             top: 0;
-            background-color: #f3f4f6;
             z-index: 10;
+            background-color: var(--color-primary) !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 12px 12px;
+            border-color: rgba(255, 255, 255, 0.14);
         }
 
-        @media (max-width: 768px) {
-            .container {
-                margin: 15px auto;
-                padding: 15px;
+        .table tbody td {
+            padding: 12px;
+            border-color: #edf2f7;
+        }
+
+        .codigo-chip {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 800;
+            color: var(--color-primary);
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent-border);
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn-validar {
+            background-color: #059669;
+            border-color: #059669;
+            color: #ffffff;
+            padding: 7px 16px;
+            font-size: 0.84rem;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .btn-validar:hover,
+        .btn-validar:focus {
+            background-color: #047857;
+            border-color: #047857;
+            color: #ffffff;
+        }
+
+        .text-primary {
+            color: var(--color-primary) !important;
+        }
+
+        .modal {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            border-radius: var(--radius-card);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header-bqa {
+            background-color: var(--color-primary);
+            color: #ffffff;
+            padding: 16px 22px;
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)                 */
+        /* ========================================================================= */
+        .bqa-footer {
+            background-color: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            text-align: center;
+            padding: 16px 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS - LEY 6)                */
+        /* ========================================================================= */
+
+        /* Nivel 1 — PC / Escritorio (>= 1024px) */
+        @media (min-width: 1024px) {
+            .bqa-header {
+                min-height: 92px;
+                padding: 0 36px;
             }
 
-            .header-logos {
-                flex-direction: column;
+            .bqa-logo {
+                height: 64px;
+                max-width: 220px;
+            }
+
+            .bqa-brand-divider {
+                height: 46px;
+            }
+        }
+
+        /* Nivel 2 — Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .bqa-header {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .bqa-logo {
+                height: 50px;
+                max-width: 170px;
+            }
+
+            .bqa-brand-divider {
+                height: 36px;
+            }
+
+            .facturas-main {
+                padding: 0 20px;
+            }
+
+            .facturas-card {
+                padding: 22px;
+            }
+        }
+
+        /* Nivel 3 — Móviles / Smartphones (<= 767px) */
+        @media (max-width: 767px) {
+            body {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .bqa-header {
+                min-height: 66px;
+                padding: 8px 14px;
                 gap: 10px;
             }
 
-            .user-info-bar {
-                flex-direction: column;
-                align-items: flex-start !important;
+            .bqa-brand-group {
                 gap: 10px;
             }
 
-            .user-info-bar h2 {
-                font-size: 1.5rem;
+            .bqa-logo {
+                height: 40px;
+                max-width: 112px;
             }
 
-            .user-info-bar a.btn-custom {
-                width: 100%;
-                text-align: center;
+            .bqa-brand-divider {
+                height: 26px;
             }
 
-            table {
-                font-size: 0.8rem;
-            }
-
-            .btn-validar {
+            .bqa-user-card {
                 padding: 5px 10px;
-                font-size: 0.75rem;
+                border-radius: 10px;
+                max-width: 160px;
+            }
+
+            .bqa-user-name {
+                font-size: 12.5px;
+                text-overflow: ellipsis;
+            }
+
+            .bqa-company-name {
+                font-size: 10px;
+                text-overflow: ellipsis;
+            }
+
+            .bqa-user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .facturas-main {
+                margin-top: 16px;
+                padding: 0 12px;
+            }
+
+            .facturas-card {
+                padding: 18px 14px;
+            }
+
+            .section-header-bar,
+            .filter-bar,
+            .form-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar > * {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            input,
+            select,
+            textarea,
+            .form-control,
+            .form-select {
+                font-size: 16px !important;
+            }
+
+            .modal-dialog {
+                margin: 10px;
+            }
+
+            .modal-content,
+            .modal-dialog-scrollable .modal-content {
+                max-height: 88dvh;
+            }
+
+            .modal-body {
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
+    {% set nit_activo = nit if (nit is defined and nit) else (empresa_id if (empresa_id is defined and empresa_id) else session.get('empresa_id', session.get('nit', ''))) %}
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Validador GLP')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set cedula_activa = cedula if (cedula is defined and cedula) else session.get('cedula', 'N/A') %}
+    {% set perfil_sesion = session.get('nombre_perfil', session.get('perfil', '')) | lower %}
+    {% set url_retorno = '/controlador_glp/dashboard' if perfil_sesion in ['controlador_glp', 'supervisor_gas', 'controlador_gas'] else '/hub_administracion/dashboard' %}
 
-        <div class="header-logos">
-            <img src="{{ url_for('static', filename='logo_' + empresa + '.png') }}" class="logo" alt="Logo Cliente">
-            <img src="{{ url_for('static', filename='logo_energix360.png') }}" class="logo" alt="Energix 360">
+    <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+    <header class="bqa-header">
+        <div class="bqa-brand-group">
+            <img
+                src="{{ url_for('static', filename='logo_energix360.png') }}"
+                alt="Logo Energix360"
+                class="bqa-logo"
+                onerror="this.style.display='none'"
+            />
+            <span class="bqa-brand-divider" id="bqaBrandDividerFacturas"></span>
+            <img
+                src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+                alt="Logo Cliente"
+                class="bqa-logo bqa-logo-cliente"
+                onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerFacturas'); if(d) d.style.display='none';"
+            />
         </div>
 
-        <div class="user-info-bar">
-            <div>
-                <h2 class="text-primary" style="color: var(--verde) !important;">Validación de Facturas GLP</h2>
-                <p class="text-muted m-0">
-                    Validador: <strong>{{ nombre }}</strong> | Cédula: <strong>{{ cedula or 'N/A' }}</strong>
-                </p>
-            </div>
-            <a href="/logout" class="btn btn-custom">Cerrar Sesión</a>
+        <div class="bqa-user-card">
+            <span class="bqa-user-name">{{ usuario_activo }}</span>
+            <span class="bqa-company-name">{{ empresa_activa }}</span>
+            <span class="bqa-user-role">Facturas GLP · CC {{ cedula_activa }}</span>
         </div>
+    </header>
 
-        <div class="alert alert-info" role="alert" id="info-message">
-            Coteje el <strong>Código de Pedido</strong> en la factura física con el código listado. Al validar, deberá
-            ingresar el <strong>Número de Factura</strong> correspondiente.
-        </div>
-
-        <h4>Pedidos Pendientes de Validación</h4>
-
-        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
-            <table class="table table-striped table-hover mt-3">
-                <thead>
-                    <tr>
-                        <th>Código de Pedido</th>
-                        <th>Fecha Generación</th>
-                        <th>Proveedor</th>
-                        <th>Ubicación (Sede)</th>
-                        <th>Acción</th>
-                    </tr>
-                </thead>
-                <tbody id="pedidosTableBody">
-
-                    {% if pedidos %}
-                    {% for pedido in pedidos %}
-                    <tr id="pedido-{{ pedido.id }}">
-                        <td class="fw-bold text-primary">{{ pedido.codigo_pedido }}</td>
-                        <td>{{ pedido.fecha_generacion }}</td>
-                        <td>{{ pedido.proveedor }}</td>
-                        <td>{{ pedido.ubicacion }}</td>
-                        <td>
-                            <button class="btn btn-validar" data-id="{{ pedido.id }}"
-                                data-codigo="{{ pedido.codigo_pedido }}" onclick="abrirModalValidacion(this)">
-                                GENERADO
-                            </button>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center text-success fw-bold">
-                            No hay pedidos pendientes de validación.
-                        </td>
-                    </tr>
-                    {% endif %}
-
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-
-    <div class="modal fade" id="modalFactura" tabindex="-1" aria-labelledby="modalFacturaLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalFacturaLabel" style="color: var(--verde);">Validar Pedido</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="facturas-main">
+        <section class="facturas-card">
+            <div class="section-header-bar">
+                <div>
+                    <h1 class="section-title">Validación de Facturas GLP</h1>
+                    <p class="section-subtitle">Conciliación contable de órdenes de suministro GLP generadas en granja frente a facturación física del proveedor.</p>
                 </div>
-                <div class="modal-body">
-                    <p>Coteje el código <strong><span id="modalCodigoPedido"
-                                class="fw-bold text-primary"></span></strong> con la factura física.</p>
-                    <div class="mb-3">
-                        <label for="inputNumeroFactura" class="form-label">Número de Factura <span
-                                class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="inputNumeroFactura" required>
+                <span class="badge-counter" id="contadorPedidosFacturas">
+                    {{ pedidos | length if pedidos else 0 }} pendiente(s)
+                </span>
+            </div>
+
+            <div class="alert-bqa-info" role="alert" id="info-message">
+                🧾 Coteje el <strong>Código de Pedido</strong> impreso en la factura o remisión física con el listado activo. Al validar, ingrese el <strong>Número de Factura</strong> correspondiente para liberar la trazabilidad financiera.
+            </div>
+
+            <div class="filter-bar">
+                <input
+                    type="text"
+                    id="filtroTablaFacturasGlp"
+                    class="form-control form-control-sm"
+                    style="max-width: 380px;"
+                    placeholder="🔍 Buscar por código de pedido, proveedor o granja..."
+                    oninput="filtrarPedidosFacturas(this.value)"
+                    autocomplete="off"
+                />
+                <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="window.location.reload()">
+                    🔄 Actualizar Listado
+                </button>
+            </div>
+
+            <div class="table-viewport table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead>
+                        <tr>
+                            <th>Código de Pedido</th>
+                            <th>Fecha Generación</th>
+                            <th>Proveedor</th>
+                            <th>Ubicación (Sede)</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pedidosTableBody">
+                        {% if pedidos %}
+                            {% for pedido in pedidos %}
+                            <tr
+                                id="pedido-{{ pedido.id }}"
+                                class="fila-pedido-glp"
+                                data-search="{{ (pedido.codigo_pedido ~ ' ' ~ (pedido.proveedor or '') ~ ' ' ~ (pedido.ubicacion or '')) | lower }}"
+                            >
+                                <td><span class="codigo-chip">{{ pedido.codigo_pedido }}</span></td>
+                                <td class="text-secondary small fw-semibold">{{ pedido.fecha_generacion }}</td>
+                                <td class="fw-bold">{{ pedido.proveedor or 'N/A' }}</td>
+                                <td class="fw-semibold text-primary">{{ pedido.ubicacion }}</td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="btn btn-validar"
+                                        data-id="{{ pedido.id }}"
+                                        data-codigo="{{ pedido.codigo_pedido }}"
+                                        onclick="abrirModalValidacion(this)"
+                                    >
+                                        ✅ VALIDAR FACTURA
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr id="no-pedidos-row">
+                                <td colspan="5" class="text-center text-success fw-bold py-4">
+                                    ✅ No hay pedidos pendientes de validación en este momento.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE CAPTURA Y VALIDACIÓN DE FACTURA -->
+    <div class="modal fade" id="modalFactura" tabindex="-1" aria-labelledby="modalFacturaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header modal-header-bqa">
+                    <h5 class="modal-title fw-bold" id="modalFacturaLabel">🧾 Validar Pedido GLP</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <p class="mb-3 text-secondary">
+                        Coteje el código <span id="modalCodigoPedido" class="codigo-chip ms-1"></span> con el soporte físico entregado por el proveedor.
+                    </p>
+                    <div class="mb-2">
+                        <label for="inputNumeroFactura" class="form-label fw-bold small text-uppercase text-secondary">
+                            Número de Factura <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control form-control-lg fw-bold"
+                            id="inputNumeroFactura"
+                            placeholder="Ej: FE-984512"
+                            autocomplete="off"
+                            required
+                        />
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-validar" id="btnConfirmarValidacion">Confirmar
-                        Validación</button>
+                <div class="modal-footer bg-white">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-validar px-4" id="btnConfirmarValidacion">
+                        Confirmar Validación
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+    <footer class="bqa-footer">BQA-ONE © 2026 |</footer>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="{{ url_retorno }}" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let pedidoEnProceso = null;
-        let modalInstance = null; // VARIABLE GLOBAL PARA CONTROLAR EL MODAL
+        let codigoEnProceso = '';
+        let modalInstance = null;
+
+        function obtenerCsrfTokenFacturas() {
+            const el = document.getElementById('csrf_token');
+            return el ? el.value : '';
+        }
+
+        function actualizarContadorPendientes() {
+            const filas = document.querySelectorAll('#pedidosTableBody tr.fila-pedido-glp');
+            const badge = document.getElementById('contadorPedidosFacturas');
+            if (badge) {
+                badge.textContent = `${filas.length} pendiente(s)`;
+            }
+        }
+
+        function filtrarPedidosFacturas(termino) {
+            const q = String(termino || '').trim().toLowerCase();
+            const filas = document.querySelectorAll('#pedidosTableBody tr.fila-pedido-glp');
+            filas.forEach(tr => {
+                const texto = String(tr.getAttribute('data-search') || '');
+                tr.style.display = (!q || texto.includes(q)) ? '' : 'none';
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // 1. INICIALIZAMOS EL MODAL UNA SOLA VEZ AQUÍ
             const modalElement = document.getElementById('modalFactura');
             modalInstance = new bootstrap.Modal(modalElement);
 
-            // Configurar el botón de confirmar
             document.getElementById('btnConfirmarValidacion').addEventListener('click', () => {
                 const numeroFactura = document.getElementById('inputNumeroFactura').value.trim();
 
@@ -263,76 +781,84 @@
                     return;
                 }
 
-                // 2. CERRAMOS LA INSTANCIA GLOBAL INMEDIATAMENTE
-                modalInstance.hide();
+                // Confirmación binaria nativa obligatoria antes de mutar BD (Ley 7)
+                if (!window.confirm(`¿Está seguro de validar el pedido ${codigoEnProceso} con la Factura N° ${numeroFactura}?`)) {
+                    return;
+                }
 
-                // Iniciamos la validación
-                validarPedido(pedidoEnProceso, numeroFactura);
+                const idSeleccionado = pedidoEnProceso;
+                modalInstance.hide();
+                validarPedido(idSeleccionado, numeroFactura);
             });
 
-            // Limpiar datos cuando el modal se oculte
             modalElement.addEventListener('hidden.bs.modal', function () {
                 document.getElementById('inputNumeroFactura').value = '';
                 pedidoEnProceso = null;
+                codigoEnProceso = '';
             });
         });
 
         function abrirModalValidacion(btn) {
             const pedidoId = btn.getAttribute('data-id');
-            const codigoPedido = btn.getAttribute('data-codigo');
+            const codigoPedido = btn.getAttribute('data-codigo') || '';
 
             pedidoEnProceso = pedidoId;
+            codigoEnProceso = codigoPedido;
             document.getElementById('modalCodigoPedido').textContent = codigoPedido;
 
-            // 3. MOSTRAMOS LA INSTANCIA GLOBAL (NO CREAMOS UNA NUEVA)
             if (modalInstance) {
                 modalInstance.show();
+                setTimeout(() => {
+                    const input = document.getElementById('inputNumeroFactura');
+                    if (input) input.focus();
+                }, 200);
             }
         }
 
         function validarPedido(pedidoId, numeroFactura) {
-            // Opcional: Cambiar cursor a espera
+            if (!pedidoId) return;
             document.body.style.cursor = 'wait';
 
             fetch('/glp/validar_pedido', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': obtenerCsrfTokenFacturas()
+                },
                 body: JSON.stringify({
                     pedido_id: pedidoId,
                     numero_factura: numeroFactura
                 })
             })
-                .then(response => response.json())
-                .then(data => {
-                    document.body.style.cursor = 'default';
+            .then(response => response.json())
+            .then(data => {
+                document.body.style.cursor = 'default';
 
-                    if (data.success) {
-                        // El alert saldrá cuando el modal ya se haya ido
-                        alert(data.message);
+                if (data.success) {
+                    alert(data.message);
 
-                        const row = document.getElementById(`pedido-${pedidoId}`);
-                        if (row) {
-                            row.remove();
-                        }
-
-                        const tbody = document.getElementById('pedidosTableBody');
-                        if (tbody.children.length === 0) {
-                            tbody.innerHTML = '<tr id="no-pedidos-row"><td colspan="5" class="text-center text-success fw-bold">No hay pedidos pendientes de validación.</td></tr>';
-                        }
-                    } else {
-                        alert('Error al validar: ' + data.message);
-                        // Si falló, volvemos a mostrar el modal para que corrija
-                        if (modalInstance) modalInstance.show();
+                    const row = document.getElementById(`pedido-${pedidoId}`);
+                    if (row) {
+                        row.remove();
                     }
-                })
-                .catch(error => {
-                    document.body.style.cursor = 'default';
-                    console.error('Error al validar pedido:', error);
-                    alert('Ocurrió un error de conexión al validar el pedido.');
-                });
+
+                    actualizarContadorPendientes();
+
+                    const tbody = document.getElementById('pedidosTableBody');
+                    if (tbody && tbody.querySelectorAll('tr.fila-pedido-glp').length === 0) {
+                        tbody.innerHTML = '<tr id="no-pedidos-row"><td colspan="5" class="text-center text-success fw-bold py-4">✅ No hay pedidos pendientes de validación en este momento.</td></tr>';
+                    }
+                } else {
+                    alert('Error al validar: ' + (data.message || 'Operación rechazada.'));
+                }
+            })
+            .catch(error => {
+                document.body.style.cursor = 'default';
+                console.error('Error al validar pedido:', error);
+                alert('Ocurrió un error de conexión al validar el pedido.');
+            });
         }
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

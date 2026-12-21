@@ -1,98 +1,1110 @@
-<!-- MÓDULO: TRANSPORTE CARGA Y ESPECIAL | SUBMÓDULO: PESV AUDITORIAS | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: PESV AUDITORIAS | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
 <!-- app/templates/C_auditorias_PESV.html -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Auditorías PESV | {{ empresa }}</title>
     <meta name="theme-color" content="#015249">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --verde: #015249;        
-            --verde-osc: #003b35;    
+            --verde: #015249;
+            --verde-osc: #003b35;
+            --verde-med: #026c60;
+            --verde-suave: #eefcf9;
+            --verde-borde: #bcebe1;
+            --bg-canvas: #f4f7f6;
             --surface: #ffffff;
-            --text: #111827;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --radius: 10px;
-            --sidebar-width: 260px;
-            --topbar-height: 70px;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 18px;
+            --sidebar-width: 268px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 4px 14px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-md: 0 14px 30px -8px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { width: 100%; height: 100%; font-family: Verdana, sans-serif; background-color: #f8fafc; color: var(--text); display: flex; overflow: hidden; }
-        a { text-decoration: none; color: inherit; }
-        
-        .sidebar { width: var(--sidebar-width); min-width: var(--sidebar-width); background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; z-index: 1000; }
-        .sidebar-header { height: var(--topbar-height); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); }
-        .logo-app { max-height: 35px; width: auto; }
-        .nav-menu { flex-grow: 1; padding: 20px 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: var(--radius); color: var(--text-muted); font-size: 14px; font-weight: 600; transition: all 0.2s; }
-        .nav-item:hover { background-color: #f9fafb; color: var(--verde); }
-        .nav-item.active { background-color: #eefcf9; color: var(--verde); border-left: 4px solid var(--verde); }
-        .sidebar-footer { padding: 20px 15px; border-top: 1px solid var(--border); }
-        .logout-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border-radius: var(--radius); color: #ef4444; font-size: 13px; font-weight: bold; border: 1px solid #fee2e2; background: #fef2f2; }
-        
-        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        .topbar { height: var(--topbar-height); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .user-info { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
-        .user-name { font-weight: 700; font-size: 14px; color: var(--verde); }
-        .user-role { font-size: 10px; color: var(--text-muted); background: #f3f4f6; padding: 3px 10px; border-radius: 12px; margin-top: 3px; font-weight: 600; }
-        
-        .content-area { flex-grow: 1; padding: 30px; overflow-y: auto; }
-        .action-header { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto 25px auto; }
-        .action-header h2 { color: var(--verde); font-size: 22px; font-weight: 800; }
-        
-        .btn-close-view { background: #e2e8f0; color: #475569; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-        .btn-primary { background: var(--verde); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(1, 82, 73, 0.2);}
-        
-        .flash-messages { max-width: 1100px; margin: 0 auto 20px auto; }
-        .alert { padding: 12px 15px; border-radius: 8px; font-size: 14px; font-weight: bold; margin-bottom: 10px; }
-        .alert-success { background-color: #d1fae5; color: #065f46; border: 1px solid #059669; }
-        .alert-danger { background-color: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
-        .alert-warning { background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
 
-        .table-card { background: var(--surface); border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); border: 1px solid var(--border); max-width: 1100px; margin: 0 auto; overflow: hidden; }
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-        .data-table th { background: #f8fafc; padding: 16px 20px; color: #475569; font-weight: 700; border-bottom: 2px solid var(--border); text-transform: uppercase; font-size: 11px; }
-        .data-table td { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
-        
-        .badge { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-        .badge-success { background: #d1fae5; color: #059669; }
-        .badge-danger { background: #fee2e2; color: #dc2626; }
-        .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-gray { background: #f3f4f6; color: #475569; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-        .btn-icon { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-weight: bold; padding: 6px 12px; border-radius: 6px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .btn-icon:hover { background: var(--verde); color: white; border-color: var(--verde); }
+        html, body {
+            width: 100%;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 2000; justify-content: center; align-items: center; }
-        .modal-overlay.active { display: flex; }
-        .modal-box { background: var(--surface); width: 90%; max-width: 600px; border-radius: 16px; padding: 30px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-        .modal-header h3 { font-size: 18px; font-weight: 800; color: var(--text); }
-        .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; text-transform: uppercase; }
-        .form-group select, .form-group textarea, .form-group input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
-        .form-group select:focus, .form-group textarea:focus, .form-group input:focus { border-color: var(--verde); outline: none; }
-        
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-        .btn-cancel { padding: 10px 20px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; color: #475569; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(circle at 100% 0%, rgba(1, 82, 73, 0.05) 0%, transparent 45%);
+            color: var(--text);
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ================= SIDEBAR LATERAL ================= */
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            flex-shrink: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 22px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdfe 100%);
+        }
+
+        .sidebar-badge-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+            border: 1px solid var(--verde-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85);
+        }
+
+        .sidebar-header-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            color: var(--verde);
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-header-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        .nav-menu {
+            flex-grow: 1;
+            padding: 20px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-section-label {
+            margin: 16px 0 6px 12px;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: var(--radius);
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: var(--surface-soft);
+            color: var(--verde);
+            border-color: var(--border);
+            transform: translateX(2px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, var(--verde-suave) 0%, #f5fffe 100%);
+            color: var(--verde);
+            font-weight: 700;
+            border-color: var(--verde-borde);
+            box-shadow: inset 3.5px 0 0 var(--verde), var(--shadow-xs);
+        }
+
+        .nav-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            transition: background 0.2s ease;
+        }
+
+        .nav-item:hover .nav-icon,
+        .nav-item.active .nav-icon {
+            background: #d7f2ec;
+        }
+
+        .sidebar-footer {
+            padding: 16px 18px;
+            border-top: 1px solid var(--border);
+            background: #fcfdfe;
+        }
+
+        .sidebar-status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .sidebar-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+            flex-shrink: 0;
+        }
+
+        /* ================= CONTENEDOR PRINCIPAL Y TOPBAR CORPORATIVO ================= */
+        .main-wrapper {
+            flex-grow: 1;
+            width: calc(100vw - var(--sidebar-width));
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .topbar {
+            width: 100%;
+            max-width: 100% !important;
+            height: var(--topbar-height);
+            min-height: var(--topbar-height);
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 36px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            z-index: 20;
+            gap: 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .logo-bqa,
+        .logo-cliente {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+            transition: transform 0.2s ease;
+        }
+
+        .logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+            padding: 8px 15px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 300px;
+        }
+
+        .user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--verde);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .company-name {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--verde-osc);
+            background: var(--verde-suave);
+            border: 1px solid var(--verde-borde);
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-top: 4px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        /* ================= ÁREA DE CONTENIDO ================= */
+        .content-area {
+            flex-grow: 1;
+            padding: 32px 36px 96px 36px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-inner {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            flex-grow: 1;
+        }
+
+        .flash-messages {
+            max-width: 1180px;
+            margin: 0 auto 20px auto;
+        }
+
+        .alert {
+            padding: 13px 18px;
+            border-radius: var(--radius);
+            font-size: 13.5px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .alert-success {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-danger {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background-color: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-info {
+            background-color: #f0f9ff;
+            color: #075985;
+            border: 1px solid #bae6fd;
+        }
+
+        /* ================= CABECERAS DE SECCIÓN Y BOTONES ================= */
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1180px;
+            margin: 0 auto 24px auto;
+            gap: 16px;
+        }
+
+        .action-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .action-header h2 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--text);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .btn-close-view {
+            background: var(--surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-xs);
+            flex-shrink: 0;
+        }
+
+        .btn-close-view:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px -4px rgba(1, 82, 73, 0.32);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -5px rgba(1, 82, 73, 0.4);
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 7px 14px;
+            font-size: 12px;
+            border-radius: 9px;
+            box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-approve:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            padding: 7px 14px;
+            font-size: 12px;
+            border-radius: 9px;
+            box-shadow: 0 4px 10px -2px rgba(239, 68, 68, 0.28);
+        }
+
+        .btn-reject:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .info-banner {
+            background: linear-gradient(90deg, var(--verde-suave) 0%, #ffffff 100%);
+            border: 1px solid var(--verde-borde);
+            border-left: 4px solid var(--verde);
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 0 auto 20px auto;
+            max-width: 1180px;
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            line-height: 1.55;
+            box-shadow: var(--shadow-xs);
+        }
+
+        /* ================= BARRA DE FILTROS ================= */
+        .filter-bar {
+            background: var(--surface);
+            padding: 22px 24px;
+            border-radius: var(--radius-lg);
+            margin: 0 auto 24px auto;
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            max-width: 1180px;
+        }
+
+        .filter-bar .form-group {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-bar .btn-primary {
+            height: 44px;
+        }
+
+        /* ================= TABLAS Y TARJETAS ================= */
+        .table-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            max-width: 1180px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 15px 20px;
+            color: #475569;
+            font-weight: 700;
+            border-bottom: 1.5px solid var(--border);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f4fbf9;
+        }
+
+        .audit-actions-wrap {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .audit-dictamen-form {
+            margin: 0;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid transparent;
+            letter-spacing: 0.01em;
+        }
+
+        .badge-success {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .badge-danger {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .badge-warning {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .badge-gray {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #e2e8f0;
+        }
+
+        .btn-icon {
+            background: #f8fafc;
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            font-weight: 700;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-icon:hover {
+            background: var(--verde);
+            color: #ffffff;
+            border-color: var(--verde);
+            transform: translateY(-1px);
+        }
+
+        /* ================= MODALES Y FORMULARIOS ================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            width: 100%;
+            max-width: 640px;
+            border-radius: 18px;
+            padding: 28px 32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            max-height: 88vh;
+            max-height: 88dvh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            gap: 12px;
+        }
+
+        .modal-header h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text);
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-strong);
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: #ffffff;
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+
+        .form-group textarea {
+            min-height: 96px;
+        }
+
+        .form-group select:hover,
+        .form-group textarea:hover,
+        .form-group input:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .form-group input:focus {
+            border-color: var(--verde);
+            outline: none;
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-cancel {
+            padding: 11px 20px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-strong);
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        /* ================= FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR ================= */
+        .app-footer {
+            text-align: center;
+            padding: 28px 16px 8px;
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn-back {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .dock-btn-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .dock-btn-exit {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .dock-btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= RESPONSIVE DESIGN (3 NIVELES — 100% CSS PURO) ================= */
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+                --sidebar-width: 248px;
+            }
+
+            .topbar {
+                padding: 0 24px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .content-area {
+                padding: 24px 22px 96px 22px;
+            }
+        }
+
+        /* Adaptación de Sidebar a Barra Superior Horizontal Deslizable bajo 900px (Cero JS) */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+                min-height: 100dvh;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            .main-wrapper {
+                display: contents;
+            }
+
+            .topbar {
+                order: 1;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            .sidebar {
+                order: 2;
+                width: 100%;
+                min-width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                background: #ffffff;
+                z-index: 90;
+                box-shadow: var(--shadow-xs);
+            }
+
+            .sidebar-header,
+            .sidebar-footer,
+            .nav-section-label {
+                display: none;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                padding: 10px 16px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .nav-item {
+                flex: 0 0 auto;
+                padding: 8px 14px;
+                border-radius: 999px;
+                font-size: 13px;
+                border: 1px solid var(--border);
+                background: var(--surface-soft);
+            }
+
+            .nav-item:hover {
+                transform: none;
+            }
+
+            .nav-item.active {
+                box-shadow: var(--shadow-xs);
+                border-color: var(--verde);
+            }
+
+            .nav-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 13px;
+            }
+
+            .content-area {
+                order: 3;
+                overflow-y: visible;
+                width: 100%;
+            }
+        }
+
+        /* Nivel 3: Smartphones / Móviles (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            .topbar {
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .topbar-left {
+                gap: 10px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .brand-divider {
+                height: 26px;
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 155px;
+            }
+
+            .user-name {
+                font-size: 12.5px;
+            }
+
+            .company-name {
+                font-size: 10px;
+            }
+
+            .user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .content-area {
+                padding: 18px 14px calc(96px + env(safe-area-inset-bottom, 0px)) 14px;
+            }
+
+            .action-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 14px;
+            }
+
+            .action-header h2 {
+                font-size: 19px;
+            }
+
+            .action-header > .btn-primary {
+                width: 100%;
+            }
+
+            .filter-bar {
+                padding: 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar .form-group {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .filter-bar .btn-primary {
+                width: 100%;
+            }
+
+            .form-group select,
+            .form-group textarea,
+            .form-group input {
+                font-size: 16px !important;
+            }
+
+            .modal-overlay {
+                padding: 12px;
+            }
+
+            .modal-box {
+                padding: 20px 18px;
+                border-radius: 16px;
+                max-height: 88dvh;
+            }
+
+            .modal-footer {
+                flex-direction: column-reverse;
+            }
+
+            .modal-footer button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
+        }
     </style>
 </head>
 <body>
 
+    {% set nit_activo = nit if (nit is defined and nit) else session.get('nit', session.get('empresa_id', '')) %}
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+
     <aside class="sidebar">
         <div class="sidebar-header">
-            <img class="logo-app" src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Energix 360">
+            <div class="sidebar-badge-icon">🛡️</div>
+            <div class="sidebar-header-text">
+                <span class="sidebar-header-title">Menú PESV</span>
+                <span class="sidebar-header-sub">Auditoría y Cumplimiento</span>
+            </div>
         </div>
         <nav class="nav-menu">
             <a href="/gestor_flota/pesv_bp/" class="nav-item">
                 <span class="nav-icon">⬅️</span> Volver a PESV
             </a>
-            <div style="margin: 15px 0 5px 15px; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Gestión PESV</div>
+            <div class="nav-section-label">Gestión PESV</div>
             
             <a href="{{ url_for('auditorias_pesv.index_auditorias') }}" class="nav-item {% if active_module == 'auditorias' or not active_module %}active{% endif %}">
                 <span class="nav-icon">📋</span> Auditorías Flota
@@ -107,219 +1119,244 @@
             </a>
         </nav>
         <div class="sidebar-footer">
-            <a href="{{ url_for('logout') }}" class="logout-btn"><span>🚪</span> Cerrar Sesión</a>
+            <div class="sidebar-status-pill">
+                <span class="sidebar-status-dot"></span>
+                <span>Auditoría PESV Activa</span>
+            </div>
         </div>
     </aside>
 
     <main class="main-wrapper">
         <header class="topbar">
             <div class="topbar-left">
-                <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.PNG') }}" class="logo-cliente" alt="Cliente" onerror="this.style.display='none'">
+                <img src="{{ url_for('static', filename='logo_energix360.png') }}" class="logo-bqa" alt="Energix 360" onerror="this.style.display='none'">
+                <span class="brand-divider" id="bqaBrandDividerAudPesv"></span>
+                <img src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}" class="logo-cliente" alt="Cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerAudPesv'); if(d) d.style.display='none';">
             </div>
             <div class="user-info">
-                <span class="user-name">{{ nombre }}</span>
+                <span class="user-name">Hola {{ usuario_activo }}</span>
+                <span class="company-name">{{ empresa_activa }}</span>
                 <span class="user-role">Controlador PESV</span>
             </div>
         </header>
 
         <div class="content-area">
-            <div class="flash-messages">
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ category }}">{{ message }}</div>
-                        {% endfor %}
-                    {% endif %}
-                {% endwith %}
-            </div>
-
-            <!-- ========================================== -->
-            <!-- MÓDULO: AUDITORÍAS DE FLOTA                -->
-            <!-- ========================================== -->
-            {% if active_module == 'auditorias' or not active_module %}
-            <div class="action-header">
-                <div class="action-title-group" style="display: flex; align-items: center; gap: 15px;">
-                    <a href="/gestor_flota/pesv_bp/" class="btn-close-view">&times;</a>
-                    <h2>Historial de Auditorías de Flota</h2>
+            <div class="content-inner">
+                <div class="flash-messages">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
                 </div>
-                <button class="btn-primary" onclick="abrirModal()"><span>➕</span> Nueva Inspección</button>
-            </div>
 
-            <div class="table-card">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Placa Vehículo</th>
-                            <th>Conductor</th>
-                            <th>Resultado General</th>
-                            <th>Auditor</th>
-                            <th style="text-align: right;">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for aud in auditorias %}
-                        <tr>
-                            <td>{{ aud.fecha_auditoria.strftime('%Y-%m-%d %H:%M') }}</td>
-                            <td style="font-weight: 800; color: var(--verde);">{{ aud.placa_vehiculo }}</td>
-                            <td>{{ aud.nombre_conductor }}</td>
-                            <td>
-                                {% if aud.resultado_general == 'APROBADO' %}
-                                    <span class="badge badge-success">APROBADO</span>
+                <!-- ========================================== -->
+                <!-- MÓDULO: AUDITORÍAS DE FLOTA                -->
+                <!-- ========================================== -->
+                {% if active_module == 'auditorias' or not active_module %}
+                <div class="action-header">
+                    <div class="action-title-group">
+                        <a href="/gestor_flota/pesv_bp/" class="btn-close-view" title="Cerrar vista">&times;</a>
+                        <h2>Historial de Auditorías de Flota</h2>
+                    </div>
+                    <button class="btn-primary" onclick="abrirModal()"><span>➕</span> Nueva Inspección</button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Placa Vehículo</th>
+                                    <th>Conductor</th>
+                                    <th>Resultado General</th>
+                                    <th>Auditor</th>
+                                    <th style="text-align: right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for aud in auditorias %}
+                                <tr>
+                                    <td>{{ aud.fecha_auditoria.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td style="font-weight: 800; color: var(--verde);">{{ aud.placa_vehiculo }}</td>
+                                    <td>{{ aud.nombre_conductor }}</td>
+                                    <td>
+                                        {% if aud.resultado_general == 'APROBADO' %}
+                                            <span class="badge badge-success">APROBADO</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">RECHAZADO</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ aud.auditor }}</td>
+                                    <td style="text-align: right;">
+                                        <a href="{{ url_for('auditorias_pesv.descargar_pdf', id_auditoria=aud.id) }}" target="_blank" class="btn-icon">📄 Descargar PDF</a>
+                                    </td>
+                                </tr>
                                 {% else %}
-                                    <span class="badge badge-danger">RECHAZADO</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ aud.auditor }}</td>
-                            <td style="text-align: right;">
-                                <a href="{{ url_for('auditorias_pesv.descargar_pdf', id_auditoria=aud.id) }}" target="_blank" class="btn-icon">📄 Descargar PDF</a>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">No se han registrado auditorías de flota.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- MÓDULO: VERIFICACIÓN DE DOCUMENTOS         -->
-            <!-- ========================================== -->
-            {% elif active_module == 'verificacion' %}
-            <div class="action-header">
-                <div class="action-title-group" style="display: flex; align-items: center; gap: 15px;">
-                    <a href="/gestor_flota/pesv_bp/" class="btn-close-view">&times;</a>
-                    <h2>Verificación de Documentos Legales (Multi-Flota)</h2>
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 42px; color: var(--text-muted); font-weight: 500;">No se han registrado auditorías de flota.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-            
-            <div style="margin-bottom: 15px; color: var(--text-muted); font-size: 13px;">
-                Panel consolidado de auditoría PESV. Los documentos con estado <b>'Actualizado'</b> deben ser revisados. Dictaminar como <b>'No Conforme'</b> bloqueará la operatividad de la entidad hasta su corrección.
-            </div>
 
-            <div class="table-card">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Entidad / Identificador</th>
-                            <th>Documento Subido</th>
-                            <th>Estado Actual</th>
-                            <th style="text-align: right;">Acciones de Auditoría</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for doc in documentos_pendientes %}
-                        <tr>
-                            <td>
-                                <span class="badge badge-gray" style="text-transform: uppercase;">{{ doc.tipo | replace('_', ' ') }}</span><br>
-                                <strong style="color: var(--verde); font-size: 14px;">{{ doc.identificador }}</strong>
-                            </td>
-                            <td style="font-weight: bold; color: #334155;">{{ doc.doc_nombre }}</td>
-                            <td>
-                                <span class="badge badge-warning">Pendiente de Revisión</span>
-                            </td>
-                            <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px; align-items: center;">
-                                <a href="/static/{{ doc.ruta }}" target="_blank" class="btn-icon">👁️ Ver Soporte</a>
-                                <form action="{{ url_for('auditorias_pesv.dictaminar_documento') }}" method="POST" style="margin: 0; display: inline-flex; gap: 5px;">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="hidden" name="tipo_entidad" value="{{ doc.tipo }}">
-                                    <input type="hidden" name="entidad_id" value="{{ doc.id }}">
-                                    <input type="hidden" name="clave_estado" value="{{ doc.clave }}">
-                                    
-                                    <button type="submit" name="dictamen" value="Verificado" class="btn-primary" style="padding: 6px 12px; font-size: 12px; background: #10b981;" onclick="return confirm('¿Confirma que el documento es auténtico y cumple con la normativa?')">Aprobar</button>
-                                    <button type="submit" name="dictamen" value="No Conforme" class="btn-primary" style="padding: 6px 12px; font-size: 12px; background: #ef4444;" onclick="return confirm('¿Confirma que el documento es INCONFORME? Esto inhabilitará a la entidad de la operación.')">Rechazar</button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-muted);">Toda la documentación operativa se encuentra auditada. No hay pendientes.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                <!-- ========================================== -->
+                <!-- MÓDULO: VERIFICACIÓN DE DOCUMENTOS         -->
+                <!-- ========================================== -->
+                {% elif active_module == 'verificacion' %}
+                <div class="action-header">
+                    <div class="action-title-group">
+                        <a href="/gestor_flota/pesv_bp/" class="btn-close-view" title="Cerrar vista">&times;</a>
+                        <h2>Verificación de Documentos Legales (Multi-Flota)</h2>
+                    </div>
+                </div>
+                
+                <div class="info-banner">
+                    Panel consolidado de auditoría PESV. Los documentos con estado <b>'Actualizado'</b> deben ser revisados. Dictaminar como <b>'No Conforme'</b> bloqueará la operatividad de la entidad hasta su corrección.
+                </div>
 
-            <!-- ========================================== -->
-            <!-- MÓDULO: CONSULTA PREOPERACIONALES          -->
-            <!-- ========================================== -->
-            {% elif active_module == 'preoperacionales' %}
-            <div class="action-header">
-                <div class="action-title-group" style="display: flex; align-items: center; gap: 15px;">
-                    <a href="/gestor_flota/pesv_bp/" class="btn-close-view">&times;</a>
-                    <h2>Consulta de Preoperacionales (Multi-Flota)</h2>
-                </div>
-            </div>
-
-            <form class="table-card" style="padding: 20px; margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;" method="GET" action="{{ url_for('auditorias_pesv.consulta_preoperacionales') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
-                    <label>Fecha Inicio</label>
-                    <input type="date" name="fecha_inicio" value="{{ filtros.fecha_inicio }}" required>
-                </div>
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
-                    <label>Fecha Fin</label>
-                    <input type="date" name="fecha_fin" value="{{ filtros.fecha_fin }}" required>
-                </div>
-                <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
-                    <label>Vehículo (Flota Carga/Especial)</label>
-                    <select name="placa">
-                        <option value="todas" {% if filtros.placa == 'todas' %}selected{% endif %}>Todos los vehículos</option>
-                        {% for v in vehiculos_historicos %}
-                            <option value="{{ v.placa }}" {% if filtros.placa == v.placa %}selected{% endif %}>{{ v.placa }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary" style="height: 42px;">🔍 Consultar Reportes</button>
-            </form>
-
-            <div class="table-card">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Consecutivo Oficial</th>
-                            <th>Fecha y Hora</th>
-                            <th>Placa Inspeccionada</th>
-                            <th>Conductor Responsable</th>
-                            <th>Dictamen de Sistema</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for i in inspecciones %}
-                        <tr>
-                            <td><span style="font-family: monospace; font-weight: bold; color: var(--verde); font-size: 14px;">{{ i.consecutivo_anual }}</span></td>
-                            <td>{{ i.fecha_inspeccion }}<br><small style="color: var(--text-muted);">{{ i.hora_inspeccion }}</small></td>
-                            <td><b style="color: #334155;">{{ i.placa_vehiculo }}</b></td>
-                            <td>{{ i.nombre_conductor }}</td>
-                            <td>
-                                {% if i.vehiculo_aprobado == 1 %}
-                                    <span class="badge badge-success">✅ APROBADO (Operativo)</span>
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Entidad / Identificador</th>
+                                    <th>Documento Subido</th>
+                                    <th>Estado Actual</th>
+                                    <th style="text-align: right;">Acciones de Auditoría</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documentos_pendientes %}
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-gray" style="text-transform: uppercase; margin-bottom: 4px;">{{ doc.tipo | replace('_', ' ') }}</span><br>
+                                        <strong style="color: var(--verde); font-size: 14px;">{{ doc.identificador }}</strong>
+                                    </td>
+                                    <td style="font-weight: 700; color: #334155;">{{ doc.doc_nombre }}</td>
+                                    <td>
+                                        <span class="badge badge-warning">Pendiente de Revisión</span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <div class="audit-actions-wrap">
+                                            <a href="/static/{{ doc.ruta }}" target="_blank" class="btn-icon">👁️ Ver Soporte</a>
+                                            <form action="{{ url_for('auditorias_pesv.dictaminar_documento') }}" method="POST" class="audit-dictamen-form">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="tipo_entidad" value="{{ doc.tipo }}">
+                                                <input type="hidden" name="entidad_id" value="{{ doc.id }}">
+                                                <input type="hidden" name="clave_estado" value="{{ doc.clave }}">
+                                                
+                                                <button type="submit" name="dictamen" value="Verificado" class="btn-primary btn-approve" onclick="return window.confirm('¿Está seguro de aprobar este documento como auténtico y conforme a la normativa?')">Aprobar</button>
+                                                <button type="submit" name="dictamen" value="No Conforme" class="btn-primary btn-reject" onclick="return window.confirm('¿Está seguro de rechazar este documento como NO CONFORME? Esto inhabilitará a la entidad de la operación.')">Rechazar</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
                                 {% else %}
-                                    <span class="badge badge-danger">🚨 ALERTA CRÍTICA</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">No se hallaron inspecciones preoperacionales para los criterios seleccionados.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% endif %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 42px; color: var(--text-muted); font-weight: 500;">Toda la documentación operativa se encuentra auditada. No hay pendientes.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
+                <!-- ========================================== -->
+                <!-- MÓDULO: CONSULTA PREOPERACIONALES          -->
+                <!-- ========================================== -->
+                {% elif active_module == 'preoperacionales' %}
+                <div class="action-header">
+                    <div class="action-title-group">
+                        <a href="/gestor_flota/pesv_bp/" class="btn-close-view" title="Cerrar vista">&times;</a>
+                        <h2>Consulta de Preoperacionales (Multi-Flota)</h2>
+                    </div>
+                </div>
+
+                <form class="filter-bar" method="GET" action="{{ url_for('auditorias_pesv.consulta_preoperacionales') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <input type="date" name="fecha_inicio" value="{{ filtros.fecha_inicio }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Fin</label>
+                        <input type="date" name="fecha_fin" value="{{ filtros.fecha_fin }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Vehículo (Flota Carga/Especial)</label>
+                        <select name="placa">
+                            <option value="todas" {% if filtros.placa == 'todas' %}selected{% endif %}>Todos los vehículos</option>
+                            {% for v in vehiculos_historicos %}
+                                <option value="{{ v.placa }}" {% if filtros.placa == v.placa %}selected{% endif %}>{{ v.placa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">🔍 Consultar Reportes</button>
+                </form>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Consecutivo Oficial</th>
+                                    <th>Fecha y Hora</th>
+                                    <th>Placa Inspeccionada</th>
+                                    <th>Conductor Responsable</th>
+                                    <th>Dictamen de Sistema</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in inspecciones %}
+                                <tr>
+                                    <td><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; color: var(--verde); font-size: 14px;">{{ i.consecutivo_anual }}</span></td>
+                                    <td>{{ i.fecha_inspeccion }}<br><small style="color: var(--text-muted); font-size: 11.5px;">{{ i.hora_inspeccion }}</small></td>
+                                    <td><b style="color: #334155;">{{ i.placa_vehiculo }}</b></td>
+                                    <td>{{ i.nombre_conductor }}</td>
+                                    <td>
+                                        {% if i.vehiculo_aprobado == 1 %}
+                                            <span class="badge badge-success">✅ APROBADO (Operativo)</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">🚨 ALERTA CRÍTICA</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" style="text-align: center; padding: 42px; color: var(--text-muted); font-weight: 500;">No se hallaron inspecciones preoperacionales para los criterios seleccionados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <footer class="app-footer">
+                BQA-ONE © 2026 |
+            </footer>
         </div>
     </main>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="dock-btn dock-btn-back">⬅ Volver al Hub</a>
+        <a href="{{ url_for('logout') }}" class="dock-btn dock-btn-exit">Salir</a>
+    </nav>
 
     <!-- Modal Nueva Auditoría -->
     <div id="modalAuditoria" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-header">
                 <h3>Nueva Auditoría PESV (En Campo)</h3>
-                <button class="close-btn" onclick="cerrarModal()">&times;</button>
+                <button class="close-btn" type="button" onclick="cerrarModal()">&times;</button>
             </div>
-            <form action="{{ url_for('auditorias_pesv.guardar_auditoria') }}" method="POST">
+            <form action="{{ url_for('auditorias_pesv.guardar_auditoria') }}" method="POST" onsubmit="return window.confirm('¿Está seguro de registrar esta auditoría PESV y generar el reporte?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 
                 <div class="form-group">

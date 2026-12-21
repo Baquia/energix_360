@@ -1,12 +1,16 @@
-<!-- MÓDULO: COMERCIALIZADORAS Y DISTRIBUIDORAS | SUBMÓDULO: GESTIÓN BODEGAS CONTROLADOR | CONDICIÓN: OBLIGATORIO (TOGGLEABLE) -->
+<!-- MÓDULO: WMS | SUBMÓDULO: CONTROLADOR_BODEGAS | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!-- app/templates/B_modulo_controlador_bodegas.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#015249">
     <title>BQA ONE-CONTROL LOGISTICA | {{ empresa }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Librerías de Gráficos y PDF -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -15,13 +19,15 @@
     <style>
         :root {
             --color-primary: #015249;
-            --color-primary-dark: #013d36;
+            --color-primary-dark: #003b35;
+            --color-accent-soft: #eefcf9;
+            --color-accent-border: #bcebe1;
             --color-secondary: #ff6b00;
-            --color-bg: #f3f4f6;
+            --color-bg: #f4f7f6;
             --color-surface: #ffffff;
-            --color-border: #e5e7eb;
+            --color-border: #e2e8f0;
             --color-text: #1f2937;
-            --color-muted: #6b7280;
+            --color-muted: #64748b;
         }
 
         * {
@@ -30,11 +36,14 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: var(--color-bg);
             margin: 0;
-            display: flex;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            grid-template-rows: auto 1fr;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
         }
 
@@ -91,6 +100,8 @@
 
         /* SIDEBAR */
         .sidebar {
+            grid-column: 1;
+            grid-row: 2;
             width: 280px;
             background: var(--color-surface);
             border-right: 1px solid var(--color-border);
@@ -100,6 +111,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             flex-shrink: 0;
+            height: 100%;
             transition: left 0.3s ease;
         }
 
@@ -227,12 +239,16 @@
 
         /* MAIN CONTENT */
         .main-content {
+            grid-column: 2;
+            grid-row: 2;
             flex: 1;
             padding: 2rem;
+            padding-bottom: 96px;
             overflow-y: auto;
             position: relative;
             display: flex;
             flex-direction: column;
+            height: 100%;
         }
 
         .header-content h1 {
@@ -258,7 +274,7 @@
         .kpi-card {
             background: white;
             padding: 1.5rem;
-            border-radius: 12px;
+            border-radius: 18px;
             border: 1px solid var(--color-border);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
             display: flex;
@@ -278,7 +294,6 @@
             position: absolute;
             z-index: 1000;
             top: 110%;
-            /* Posicionado debajo */
             left: 50%;
             transform: translateX(-50%);
             opacity: 0;
@@ -294,7 +309,6 @@
             content: "";
             position: absolute;
             bottom: 100%;
-            /* Flecha apuntando arriba */
             left: 50%;
             margin-left: -5px;
             border-width: 5px;
@@ -334,7 +348,8 @@
             display: none;
             justify-content: center;
             align-items: center;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             z-index: 3000;
         }
 
@@ -343,7 +358,7 @@
             max-width: 1200px;
             height: 90vh;
             background: #f9fafb;
-            border-radius: 16px;
+            border-radius: 18px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -352,7 +367,7 @@
 
         .modal-card {
             background: white;
-            border-radius: 16px;
+            border-radius: 18px;
             width: 90%;
             max-width: 500px;
             padding: 0;
@@ -401,7 +416,7 @@
 
         .section-box {
             background: white;
-            border-radius: 12px;
+            border-radius: 18px;
             border: 1px solid var(--color-border);
             margin-bottom: 2rem;
             overflow: hidden;
@@ -585,24 +600,249 @@
             background: #e2e8f0;
         }
 
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+            border-radius: 10px;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--color-primary) !important;
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+        }
+
+        /* =========================================
+           CABECERA CORPORATIVA FULL-WIDTH BQA-ONE
+           ========================================= */
+        .app-header-bqa {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            background-color: #ffffff;
+            min-height: 92px;
+            padding: 0 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            border-bottom: 1px solid var(--color-border);
+            width: 100%;
+            max-width: 100% !important;
+            z-index: 1050;
+            flex-shrink: 0;
+        }
+
+        .brand-area-bqa {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .hamburger-btn-wms {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            color: var(--color-primary);
+            cursor: pointer;
+            padding: 8px 10px;
+            flex-shrink: 0;
+        }
+
+        .logo-bqa,
+        .logo-cliente-bqa {
+            height: 64px;
+            max-width: 220px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .logo-cliente-bqa {
+            flex-shrink: 1;
+        }
+
+        .logo-divider-bqa {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            flex-shrink: 0;
+        }
+
+        .user-info-bqa {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            max-width: 320px;
+        }
+
+        .user-greeting-bqa {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--color-primary);
+            font-weight: 800;
+            font-size: 14.5px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-company-bqa {
+            color: #334155;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role-bqa {
+            font-size: 10px;
+            color: var(--color-primary-dark);
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent-border);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) */
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
         /* =======================================================
-           MEDIA QUERIES - DISEÑO INDUSTRIAL MÓVIL (THUMB-ZONE)
+           RESPONSIVE DESIGN EN 3 NIVELES (PC / TABLET / MÓVIL)
            ======================================================= */
-        @media (max-width: 850px) {
-            body {
-                flex-direction: column;
+        @media (min-width: 1024px) {
+            .app-header-bqa {
+                min-height: 92px;
+                padding: 0 36px;
             }
 
-            /* Header Móvil y Sidebar Off-Canvas */
+            .logo-bqa,
+            .logo-cliente-bqa {
+                height: 64px;
+                max-width: 220px;
+            }
+
+            .logo-divider-bqa {
+                height: 46px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .app-header-bqa {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .logo-bqa,
+            .logo-cliente-bqa {
+                height: 50px;
+                max-width: 170px;
+            }
+
+            .logo-divider-bqa {
+                height: 36px;
+            }
+        }
+
+        @media (max-width: 850px) {
+            body {
+                grid-template-columns: 1fr;
+            }
+
             .mobile-header {
                 display: flex;
+            }
+
+            .hamburger-btn-wms {
+                display: inline-flex;
+            }
+
+            .app-header-bqa .hamburger-btn {
+                display: block !important;
             }
 
             .sidebar {
                 position: fixed;
                 left: -100%;
                 top: 0;
-                height: 100%;
+                height: 100dvh;
                 z-index: 2000;
                 transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
@@ -614,24 +854,23 @@
                 left: 0;
             }
 
-            /* Main Content Ajustes */
             .main-content {
+                grid-column: 1 / -1;
                 padding: 1rem;
-                padding-bottom: 5rem;
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
             }
 
             .header-content h1 {
                 font-size: 1.4rem;
             }
 
-            /* Modales Full Screen */
             .modal-large,
             .modal-card {
-                width: 100%;
-                height: 100%;
+                width: 96%;
+                height: auto;
                 max-width: none;
-                max-height: 100vh;
-                border-radius: 0;
+                max-height: 88dvh !important;
+                border-radius: 18px;
             }
 
             .modal-header {
@@ -655,7 +894,6 @@
                 margin: 0;
             }
 
-            /* Ajustes Split Views */
             .split-view {
                 flex-direction: column;
                 overflow-y: auto;
@@ -674,7 +912,6 @@
                 gap: 1rem;
             }
 
-            /* DATA-CARDS: Transformación de Tablas densas */
             .data-table thead {
                 display: none;
             }
@@ -710,7 +947,6 @@
                 border-bottom: none;
             }
 
-            /* Etiqueta inyectada vía data-label */
             .data-table td::before {
                 content: attr(data-label);
                 font-weight: 700;
@@ -727,13 +963,12 @@
                 justify-content: flex-end;
             }
 
-            /* Inputs dentro de tablas móviles */
             .data-table td input[type="text"],
             .data-table td input[type="number"] {
                 width: 100% !important;
                 max-width: 150px;
                 text-align: right;
-                font-size: 1rem !important;
+                font-size: 16px !important;
                 padding: 8px !important;
             }
 
@@ -743,177 +978,63 @@
                 padding: 12px !important;
                 font-size: 1rem;
             }
-        }
 
-        /* CORRECCIÓN DE LAYOUT (GRID) PARA EVITAR EL COLAPSO DE MODALES */
-        body {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            grid-template-rows: auto 1fr;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .app-header-bqa {
-            grid-column: 1 / -1;
-            grid-row: 1;
-        }
-
-        .sidebar {
-            grid-column: 1;
-            grid-row: 2;
-            height: 100%;
-        }
-
-        .main-content {
-            grid-column: 2;
-            grid-row: 2;
-            height: 100%;
-            overflow-y: auto;
-        }
-
-        @media (max-width: 850px) {
-            .app-header-bqa .hamburger-btn {
-                display: block !important;
-            }
-
-            .main-content {
-                grid-column: 1 / -1;
-            }
-        }
-
-        /* =========================================
-   ESTILOS CABECERA UNIVERSAL BQA-ONE
-   ========================================= */
-        .app-header-bqa {
-            background-color: #ffffff;
-            padding: 12px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-bottom: 2px solid #e2e8f0;
-            width: 100%;
-            z-index: 1050;
-            flex-shrink: 0;
-        }
-
-        .brand-area-bqa {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .logo-bqa {
-            height: 48px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .logo-divider-bqa {
-            width: 2px;
-            height: 40px;
-            background-color: #cbd5e1;
-        }
-
-        .logo-cliente-bqa {
-            height: 48px;
-            max-width: 160px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .user-info-bqa {
-            display: flex;
-            flex-direction: column;
-            text-align: right;
-            margin-left: auto;
-            margin-right: 25px;
-        }
-
-        .user-greeting-bqa {
-            color: #015249;
-            font-weight: 800;
-            font-size: 17px;
-        }
-
-        .user-company-bqa {
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .actions-bqa {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .btn-bqa-volver {
-            background-color: #475569;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.2s;
-            white-space: nowrap;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-bqa-volver:hover {
-            background-color: #334155;
-        }
-
-        .btn-bqa-salir {
-            background-color: #ef4444;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.2s;
-            white-space: nowrap;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-bqa-salir:hover {
-            background-color: #dc2626;
-        }
-
-        /* Adaptación responsiva estricta para celular (Operador/Verificador) */
-        @media (max-width: 850px) {
             .app-header-bqa {
-                flex-direction: column;
-                gap: 12px;
-                padding: 15px;
-                position: sticky;
-                top: 0;
-            }
-
-            .user-info-bqa {
-                text-align: center;
-                margin: 0;
+                min-height: 66px;
+                padding: 8px 14px;
+                gap: 10px;
             }
 
             .brand-area-bqa {
-                justify-content: center;
-                width: 100%;
+                gap: 10px;
             }
 
-            .actions-bqa {
-                width: 100%;
-                justify-content: center;
+            .user-info-bqa {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 158px;
+            }
+
+            .user-greeting-bqa {
+                font-size: 12.5px;
+            }
+
+            .user-company-bqa {
+                font-size: 10px;
+            }
+
+            .user-role-bqa {
+                font-size: 9px;
+                padding: 1px 7px;
             }
 
             .logo-bqa,
             .logo-cliente-bqa {
                 height: 40px;
+                max-width: 112px;
+            }
+
+            .logo-divider-bqa {
+                height: 26px;
+            }
+
+            input:not([type="checkbox"]):not([type="radio"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
             }
         }
 
@@ -961,7 +1082,6 @@
             color: var(--color-primary);
         }
 
-
         /* Ajuste de Overflow para Autocomplete en Modales */
         #modal-editar-producto .modal-card,
         #modal-eliminar-producto .modal-card,
@@ -976,14 +1096,16 @@
     <!-- OVERLAY SIDEBAR -->
     <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-    <!-- HEADER MÓVIL -->
-    <!-- BARRA SUPERIOR UNIVERSAL -->
+    {% set render_nit = nit if nit else session.get('empresa_id', '') %}
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set perfil_sesion = session.get('nombre_perfil', session.get('perfil', 'controlador_bodegas')) | lower %}
+
+    <!-- BARRA SUPERIOR UNIVERSAL BQA-ONE -->
     <header class="app-header-bqa">
         <div class="brand-area-bqa">
-            <!-- Botón de hamburguesa exclusivo para el layout del Controlador -->
-            <button class="hamburger-btn" onclick="toggleSidebar()"
-                style="display: none; background: none; border: none; font-size: 1.8rem; color: #015249; cursor: pointer; margin-right: 10px;">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            <button type="button" class="hamburger-btn-wms" onclick="toggleSidebar()" aria-label="Abrir menú lateral">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -993,25 +1115,22 @@
             <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="BQA-ONE" class="logo-bqa"
                 onerror="this.style.display='none'">
 
-            <!-- Condicional ampliado para atrapar el ID del cliente -->
-            {% set render_nit = nit if nit else session.get('empresa_id', '') %}
             {% if render_nit %}
-            <div class="logo-divider-bqa"></div>
-            <img src="{{ url_for('static', filename='logo_' ~ render_nit ~ '.PNG') }}" alt="Cliente"
-                class="logo-cliente-bqa" onerror="this.style.display='none'">
+            <div class="logo-divider-bqa" id="bqaBrandDividerWms"></div>
+            <img src="{{ url_for('static', filename='logo_' ~ render_nit ~ '.png') }}" alt="Cliente"
+                class="logo-cliente-bqa" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerWms'); if(d) d.style.display='none';">
             {% endif %}
         </div>
 
         <div class="user-info-bqa">
-            <span class="user-greeting-bqa">Hola {{ nombre if nombre else session.get('nombre', 'Usuario') }}</span>
-            <span class="user-company-bqa">{{ empresa if empresa else session.get('empresa', 'Empresa') }}</span>
-        </div>
-
-        <div class="actions-bqa">
-            <a href="/hub_administracion/dashboard" class="btn-bqa-volver">⬅ Volver al Hub</a>
-            <a href="/logout" onclick="cerrarSesionInstantanea(event)" class="btn-bqa-salir">Salir</a>
+            <span class="user-greeting-bqa">{{ usuario_activo }}</span>
+            <span class="user-company-bqa">{{ empresa_activa }}</span>
+            <span class="user-role-bqa">
+                {% if perfil_sesion == 'administrador_operaciones' %}Administrador de Operaciones{% else %}Controlador WMS{% endif %}
+            </span>
         </div>
     </header>
+
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
         <!-- SECCIÓN: GESTIÓN LOGÍSTICA -->
@@ -1125,7 +1244,7 @@
             </div>
             <div id="menu-inventarios" class="menu-items-container collapsed">
                 <button
-                    onclick="alert('Módulo de Ajustes en construcción 🛠️'); if(window.innerWidth<=768) toggleSidebar();"
+                    onclick="alert('Módulo de Ajustes en construcción'); if(window.innerWidth<=768) toggleSidebar();"
                     class="menu-item" style="background: #ecfdf5; color: #059669;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
@@ -1230,7 +1349,7 @@
 
         <a href="#" onclick="cerrarSesionInstantanea(event)" class="menu-item btn-logout">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
-                <path d="M9 21H5a2 2 0 0 1-2 2V5a2 2 0 0 1 2-2h4"></path>
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
@@ -1244,7 +1363,7 @@
             <p>Bienvenido, {{ nombre }} | {{ empresa }}</p>
         </div>
 
-        <!-- KPI GRID START (Con tooltips actualizados) -->
+        <!-- KPI GRID START -->
         <div class="kpi-grid">
             <div class="kpi-card tooltip" style="border-left: 6px solid #0284c7;">
                 <span class="kpi-lbl" style="color: #0284c7;">Total Pedidos Activos</span>
@@ -1271,7 +1390,7 @@
 
             <div class="kpi-card tooltip" style="border-left: 6px solid #e11d48;"
                 onclick="abrirModalConsolaAprendizaje()">
-                <span class="kpi-lbl" style="color: #be123c;">⚠️ Alertas de Mapeo (Alias)</span>
+                <span class="kpi-lbl" style="color: #be123c;">Alertas de Mapeo (Alias)</span>
                 <span class="kpi-val" id="kpi-alertas-dash" style="color: #e11d48;">{{ kpis.requiere_alias }}</span>
                 <span class="tooltiptext">Textos del Excel cargado que no cruzaron con la base de datos y requieren ser
                     enlazados manualmente.</span>
@@ -1280,17 +1399,17 @@
         <!-- KPI GRID END -->
 
         <div
-            style="margin-top: 3rem; text-align: center; color: var(--color-muted); padding: 2rem; background: white; border-radius: 12px; border: 1px dashed var(--color-border);">
+            style="margin-top: 3rem; text-align: center; color: var(--color-muted); padding: 2rem; background: white; border-radius: 18px; border: 1px dashed var(--color-border);">
             <div style="font-size: 3rem; margin-bottom: 10px;">📦</div>
             <p style="font-size: 1.1rem; margin: 0;">Para gestionar pedidos y ver la actividad en vivo,<br>despliega
                 <b>Gestión Logística</b> en el menú y haz clic en <b>"Alistamiento en Vivo"</b>.
             </p>
         </div>
-        <footer style="margin-top: auto; padding: 20px 0 10px 0; text-align: center; color: #64748b; font-size: 0.85rem; border-top: 1px solid var(--color-border);">
+        <footer
+            style="margin-top: auto; padding: 20px 0 10px 0; text-align: center; color: #64748b; font-size: 0.85rem; border-top: 1px solid var(--color-border);">
             BQA-ONE © 2026 |
         </footer>
     </main>
-
 
     <!-- ============================================== -->
     <!-- MODAL DE USUARIOS (CRUD LÍMITE DE 8 WMS) -->
@@ -1348,24 +1467,24 @@
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Cédula (Usada para
                     Login)</label>
                 <input type="number" id="u-cedula"
-                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Nombre Completo</label>
                 <input type="text" id="u-nombre"
-                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Perfil Operativo</label>
                 <select id="u-perfil"
-                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
-                    <option value="operador_logistica">Operador de Bodega (Picking)</option>
+                    style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                    <option value="operador_bodegas">Operador de Bodega (Picking)</option>
                     <option value="verificador_bodegas">Verificador de Bodega (Auditor)</option>
-                    <option value="controlador_logistica">Controlador de Logística</option>
+                    <option value="controlador_bodegas">Controlador de Bodegas (WMS)</option>
                 </select>
 
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Contraseña <span
                         id="req-pass" style="color:#ef4444;">*</span></label>
                 <input type="password" id="u-password" placeholder="Escriba la clave..."
-                    style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                    style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
             </div>
             <div class="modal-footer">
@@ -1374,7 +1493,6 @@
             </div>
         </div>
     </div>
-
 
     <!-- ============================================== -->
     <!-- MODAL KPIs -->
@@ -1389,7 +1507,7 @@
             <div class="modal-body" style="background: #f9fafb;">
                 <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
                     <select id="filtro-tiempo-kpi" onchange="cargarDatosKPIs()"
-                        style="padding: 10px; border-radius: 8px; border: 1px solid var(--color-border); font-size: 1rem; background: white;">
+                        style="padding: 10px; border-radius: 10px; border: 1px solid var(--color-border); font-size: 1rem; background: white;">
                         <option value="hoy">Hoy</option>
                         <option value="ayer">Ayer</option>
                         <option value="mes_anterior">Mes Anterior</option>
@@ -1402,7 +1520,7 @@
                 </div>
 
                 <div id="reporte-kpi-contenido"
-                    style="background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--color-border);">
+                    style="background: white; padding: 20px; border-radius: 18px; border: 1px solid var(--color-border);">
                     <h2 style="margin-top: 0; color: var(--color-primary);">Reporte de Productividad</h2>
                     <p id="rango-fechas-lbl" style="color: var(--color-muted); font-size: 0.9rem; margin-bottom: 20px;">
                     </p>
@@ -1438,7 +1556,6 @@
                         </tbody>
                     </table>
 
-                    <!-- NUEVAS TABLAS DE EMPLEADOS PARA EL PDF -->
                     <h4 style="margin-top: 30px; margin-bottom: 10px; color: var(--color-primary);">Rendimiento de
                         Operarios</h4>
                     <table class="data-table">
@@ -1478,7 +1595,6 @@
         </div>
     </div>
 
-
     <!-- ============================================== -->
     <!-- MODAL CARGAR PICKING -->
     <!-- ============================================== -->
@@ -1507,13 +1623,14 @@
             </div>
         </div>
     </div>
+
     <!-- ============================================== -->
     <!-- MODAL MAPEO DE PRODUCTOS FALTANTES (NUEVOS) -->
     <!-- ============================================== -->
     <div id="modalMapeoFaltantes" class="modal-overlay" style="z-index: 3500;">
         <div class="modal-large">
             <div class="modal-header">
-                <h3>⚠️ Productos Nuevos Detectados</h3>
+                <h3>Productos Nuevos Detectados</h3>
                 <button class="btn-cancel" onclick="cerrarModalMapeoFaltantes()"
                     style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
             </div>
@@ -1539,7 +1656,6 @@
                             </tr>
                         </thead>
                         <tbody id="tbl-mapeo-faltantes-body">
-                            <!-- Inyectado vía JS -->
                         </tbody>
                     </table>
                 </div>
@@ -1577,7 +1693,6 @@
                             </tr>
                         </thead>
                         <tbody id="tbl-rutas-picking-body">
-                            <!-- Inyectado vía JS con soporte Drag & Drop y botones UP/DOWN -->
                         </tbody>
                     </table>
                 </div>
@@ -1606,7 +1721,7 @@
                 <div style="margin-bottom: 15px;">
                     <label style="font-size:0.8rem; font-weight:700; color:#6b7280;">OPERARIO</label>
                     <select id="crud-select-operario" onchange="onChangeOperarioCRUD()"
-                        style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; margin-top:5px; background:#f8fafc;">
+                        style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; margin-top:5px; background:#f8fafc;">
                         <option value="">Cargando...</option>
                     </select>
                 </div>
@@ -1615,7 +1730,6 @@
                         style="font-size:0.8rem; font-weight:700; color:#6b7280; display:block; margin-bottom:10px;">MARCAS
                         A ASIGNAR</label>
                     <div id="crud-marcas-container" style="max-height: 350px; overflow-y: auto; padding-right: 5px;">
-                        <!-- Checkboxes dinamicos -->
                     </div>
                 </div>
             </div>
@@ -1626,7 +1740,6 @@
             </div>
         </div>
     </div>
-
 
     <!-- ============================================== -->
     <!-- MODAL DE CONSOLA DE APRENDIZAJE (ALIAS) -->
@@ -1665,7 +1778,6 @@
         </div>
     </div>
 
-
     <!-- ============================================== -->
     <!-- MODAL AGREGAR PRODUCTOS -->
     <!-- ============================================== -->
@@ -1677,26 +1789,25 @@
                     style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
             </div>
             <div class="modal-body split-view">
-                <!-- Manual -->
                 <div style="flex:1; border-right:1px solid var(--color-border); padding-right:20px;">
                     <h4 style="margin-top: 0; color:var(--color-text);">Creación Manual</h4>
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">EAN / Código</label>
                     <input type="text" id="prodEan"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Descripción</label>
                     <input type="text" id="prodDesc"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label
                         style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Marca/Fabricante</label>
                     <input type="text" id="prodMarca"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Unidad
                         Embalaje</label>
                     <select id="prodEmbalaje"
-                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
                         <option value="UND">UND</option>
                         <option value="CAJA">CAJA</option>
                         <option value="DISPLAY">DISPLAY</option>
@@ -1705,7 +1816,6 @@
                     <button class="btn-confirm" onclick="guardarProductoManual(this)"
                         style="width:100%; background: #c026d3;">➕ Guardar Manual</button>
                 </div>
-                <!-- Masivo -->
                 <div style="flex:1;">
                     <h4 style="margin-top: 0; color:var(--color-text);">Carga Masiva (Excel/CSV)</h4>
                     <button class="btn-cancel" onclick="window.location.href='/bodegas/descargar_plantilla'"
@@ -1727,7 +1837,6 @@
         </div>
     </div>
 
-
     <!-- ============================================== -->
     <!-- MODAL EDITAR PRODUCTOS -->
     <!-- ============================================== -->
@@ -1742,7 +1851,7 @@
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">1. Buscar Marca</label>
                 <div class="autocomplete-container" style="margin-bottom: 20px;">
                     <input type="text" id="edit-search-marca" autocomplete="off" placeholder="Ej. AMERICANDY..."
-                        style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                        style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
                     <input type="hidden" id="edit-select-marca">
                     <ul id="edit-list-marca" class="autocomplete-list" style="display:none;"></ul>
                 </div>
@@ -1752,33 +1861,33 @@
                         Producto</label>
                     <div class="autocomplete-container" style="margin-bottom: 20px;">
                         <input type="text" id="edit-search-producto" autocomplete="off" placeholder="Buscar producto..."
-                            style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                            style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
                         <input type="hidden" id="edit-select-producto">
                         <ul id="edit-list-producto" class="autocomplete-list" style="display:none;"></ul>
                     </div>
                 </div>
 
                 <div id="edit-form-container"
-                    style="display:none; background:#f8fafc; padding:20px; border-radius:12px; border: 1px solid var(--color-border);">
+                    style="display:none; background:#f8fafc; padding:20px; border-radius:18px; border: 1px solid var(--color-border);">
                     <input type="hidden" id="edit-input-ean-original">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">EAN / Código</label>
                     <input type="text" id="edit-input-ean-nuevo"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; color: var(--color-primary); font-weight: 700;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; color: var(--color-primary); font-weight: 700;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Nuevo Nombre</label>
                     <input type="text" id="edit-input-nombre"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Marca /
                         Fabricante</label>
                     <input type="text" id="edit-input-marca"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Unidad
                         Embalaje</label>
                     <select id="edit-input-embalaje"
-                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:white;">
+                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:white;">
                         <option value="UND">UND</option>
                         <option value="CAJA">CAJA</option>
                         <option value="DISPLAY">DISPLAY</option>
@@ -1790,38 +1899,21 @@
         </div>
     </div>
 
-    <!-- Confirmación Edición -->
-    <div id="modal-confirm-edicion" class="modal-overlay" style="z-index: 3010;">
-        <div class="modal-card" style="text-align:center;">
-            <div class="modal-body" style="padding: 2rem;">
-                <div style="font-size:4rem; margin-bottom:10px;">🤔</div>
-                <h3 style="color:var(--color-primary); margin-top:0; font-size:1.5rem;">¿Confirmar Edición?</h3>
-                <p id="txt-confirm-edicion" style="color:#475569; margin-bottom:20px; font-size: 1.05rem;"></p>
-            </div>
-            <div class="modal-footer" style="background:#f9fafb;">
-                <button class="btn-cancel"
-                    onclick="document.getElementById('modal-confirm-edicion').style.display='none'">No, Volver</button>
-                <button class="btn-confirm" onclick="ejecutarEdicionFinal()">Sí, Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-
     <!-- ============================================== -->
     <!-- MODAL ELIMINAR PRODUCTOS -->
     <!-- ============================================== -->
     <div id="modal-eliminar-producto" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
-                <h3 style="color: #e11d48;">🗑️ Eliminar Base de Datos</h3>
+                <h3 style="color: #e11d48;">🗑️ Depurar Catálogo por Marca</h3>
                 <button class="btn-cancel" onclick="cerrarModalEliminar()"
                     style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
             </div>
             <div class="modal-body" style="overflow: visible;">
                 <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Seleccionar Marca</label>
                 <div class="autocomplete-container" style="margin-bottom: 20px;">
-                    <input type="text" id="del-search-marca" autocomplete="off" placeholder="Buscar marca a eliminar..."
-                        style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                    <input type="text" id="del-search-marca" autocomplete="off" placeholder="Buscar marca..."
+                        style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
                     <input type="hidden" id="del-select-marca">
                     <ul id="del-list-marca" class="autocomplete-list" style="display:none;"></ul>
                 </div>
@@ -1838,52 +1930,33 @@
 
                 <div id="del-single-container" style="display:none;">
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Producto a
-                        Eliminar</label>
+                        Retirar</label>
                     <div class="autocomplete-container" style="margin-bottom: 20px;">
                         <input type="text" id="del-search-producto" autocomplete="off" placeholder="Buscar producto..."
-                            style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
+                            style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc;">
                         <input type="hidden" id="del-select-producto">
                         <ul id="del-list-producto" class="autocomplete-list" style="display:none;"></ul>
                     </div>
                     <button class="btn-confirm" onclick="ejecutarDestruccionFinal()"
-                        style="width:100%; background:#e11d48;">Eliminar 1 Producto</button>
+                        style="width:100%; background:#e11d48;">Retirar 1 Producto</button>
                 </div>
 
                 <div id="del-bulk-container" style="display:none;">
                     <div
                         style="background:#fff1f2; color:#be123c; padding:15px; border-radius:8px; margin-bottom:20px; font-size: 0.95rem; font-weight: 600; border: 1px solid #fecdd3;">
-                        ⚠️ Peligro: Se eliminarán TODOS los productos vinculados a esta marca.
+                        ⚠️ Atención: Se retirarán TODOS los productos vinculados a esta marca.
                     </div>
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Escribe "ELIMINAR"
                         para confirmar</label>
                     <input type="text" id="del-input-seguridad" onkeyup="validarPalabraSeguridad()"
                         placeholder="ELIMINAR"
-                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
                     <button id="btn-ejecutar-bulk" class="btn-confirm" onclick="ejecutarDestruccionFinal()" disabled
-                        style="width:100%; background:#e5e7eb; cursor:not-allowed;">Destruir Marca Completa</button>
+                        style="width:100%; background:#e5e7eb; cursor:not-allowed;">Retirar Marca Completa</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Confirmación Peligrosa -->
-    <div id="modal-confirm-delete" class="modal-overlay" style="z-index: 3010;">
-        <div class="modal-card" style="text-align:center;">
-            <div class="modal-body" style="padding: 2rem;">
-                <div style="font-size:4rem; margin-bottom:10px;">⚠️</div>
-                <h3 style="color:#e11d48; margin-top:0; font-size:1.5rem;">¿Estás seguro?</h3>
-                <p id="txt-confirm-delete" style="color:#475569; margin-bottom:20px; font-size: 1.05rem;"></p>
-                <input type="hidden" id="tipo-delete-hidden">
-            </div>
-            <div class="modal-footer" style="background:#f9fafb;">
-                <button class="btn-cancel"
-                    onclick="document.getElementById('modal-confirm-delete').style.display='none'">Cancelar</button>
-                <button class="btn-confirm" onclick="ejecutarDestruccionFinal()" style="background:#e11d48;">Sí,
-                    Destruir</button>
-            </div>
-        </div>
-    </div>
-
 
     <!-- ============================================== -->
     <!-- MODAL GESTIÓN PROMOCIONES -->
@@ -1891,39 +1964,38 @@
     <div id="modal-promociones" class="modal-overlay">
         <div class="modal-large">
             <div class="modal-header">
-                <h3>🎁 Gestión de Promociones (Kits)</h3>
+                <h3>🎁 Gestión de Promociones (Combos)</h3>
                 <button class="btn-cancel" onclick="cerrarModalPromociones()"
                     style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
             </div>
             <div class="modal-body split-view">
-                <!-- Lista Promos -->
                 <div style="flex:1.5; border-right:1px solid var(--color-border); padding-right:20px; overflow-y:auto;">
                     <h4 style="margin-top: 0; color:var(--color-text);">Promociones Existentes</h4>
                     <table class="data-table">
                         <tbody id="tbl-promos-body"></tbody>
                     </table>
                 </div>
-                <!-- Armador -->
                 <div
                     style="flex:1; overflow-y: auto; height: 100%; padding-right: 10px; display: block; padding-bottom: 40px;">
                     <h4 id="titulo-armador" style="margin-top: 0; color: #db2777;">✨ Armar Nueva Promoción</h4>
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">EAN del Combo/Promo
-                        (Padre)</label>
+                        (Principal)</label>
                     <input type="text" id="promo-codigo"
-                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
                     <label style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted);">Nombre de la
                         Promoción</label>
                     <input type="text" id="promo-nombre"
-                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem;">
+                        style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem;">
 
-                    <div <h5 style="margin-top:0; color: #9d174d; font-size:1.05rem;">Añadir Componente (Hijo)</h5>
+                    <div>
+                        <h5 style="margin-top:0; color: #9d174d; font-size:1.05rem;">Añadir Elemento del Combo</h5>
 
                         <div class="autocomplete-container" style="margin-bottom: 10px;">
                             <input type="text" id="promo-search-marca" autocomplete="off"
                                 placeholder="1. Filtra por Marca..."
-                                style="width:100%; padding:12px; border-radius:8px; border:1px solid #f9a8d4; font-size:1rem; background:white;">
+                                style="width:100%; padding:12px; border-radius:10px; border:1px solid #f9a8d4; font-size:1rem; background:white;">
                             <input type="hidden" id="promo-select-marca">
                             <ul id="promo-list-marca" class="autocomplete-list" style="display:none;"></ul>
                         </div>
@@ -1931,7 +2003,7 @@
                         <div class="autocomplete-container" style="margin-bottom: 15px;">
                             <input type="text" id="promo-search-prod" autocomplete="off"
                                 placeholder="2. Busca y Selecciona Producto..."
-                                style="width:100%; padding:12px; border-radius:8px; border:1px solid #f9a8d4; font-size:1rem; background:white;">
+                                style="width:100%; padding:12px; border-radius:10px; border:1px solid #f9a8d4; font-size:1rem; background:white;">
                             <input type="hidden" id="promo-select-prod" data-nombre="" data-marca="">
                             <ul id="promo-list-prod" class="autocomplete-list" style="display:none;"></ul>
                         </div>
@@ -1940,20 +2012,20 @@
                             <div style="flex:1;">
                                 <label style="font-size: 0.8rem; font-weight: 700; color: #9d174d;">Cajas</label>
                                 <input type="number" id="promo-cajas" value="0" min="0"
-                                    style="width:100%; padding:12px; border-radius:8px; border:1px solid #f9a8d4; font-size:1.1rem; text-align:center;">
+                                    style="width:100%; padding:12px; border-radius:10px; border:1px solid #f9a8d4; font-size:1.1rem; text-align:center;">
                             </div>
                             <div style="flex:1;">
                                 <label style="font-size: 0.8rem; font-weight: 700; color: #9d174d;">Unidades</label>
                                 <input type="number" id="promo-unidades" value="0" min="0"
-                                    style="width:100%; padding:12px; border-radius:8px; border:1px solid #f9a8d4; font-size:1.1rem; text-align:center;">
+                                    style="width:100%; padding:12px; border-radius:10px; border:1px solid #f9a8d4; font-size:1.1rem; text-align:center;">
                             </div>
                         </div>
                         <button class="btn-assign" onclick="agregarComponenteAKit()"
                             style="width:100%; background: #db2777; color: white; padding:12px; font-size:1rem; border:none;">Añadir
-                            al Kit ⬇️</button>
+                            al Combo ⬇️</button>
                     </div>
 
-                    <h5 style="margin-bottom: 10px; color:var(--color-text);">Contenido del Kit:</h5>
+                    <h5 style="margin-bottom: 10px; color:var(--color-text);">Contenido del Combo:</h5>
                     <div style="border: 1px solid #cbd5e1; border-radius: 12px; overflow-x: auto; margin-bottom: 20px;">
                         <table class="data-table" style="margin: 0; font-size: 0.85rem; min-width: 600px;">
                             <thead style="background: #f8fafc;">
@@ -1969,7 +2041,7 @@
                             <tbody id="caja-kit-body">
                                 <tr>
                                     <td colspan="6"
-                                        style="text-align:center; color:#9ca3af; padding:30px; font-weight:500;">Tu kit
+                                        style="text-align:center; color:#9ca3af; padding:30px; font-weight:500;">Tu combo
                                         está vacío</td>
                                 </tr>
                             </tbody>
@@ -1988,7 +2060,6 @@
         </div>
     </div>
 
-
     <!-- ============================================== -->
     <!-- MODAL ALISTAMIENTO EN VIVO -->
     <!-- ============================================== -->
@@ -1997,14 +2068,15 @@
             <div class="modal-header">
                 <h3>📋 Alistamiento en Vivo</h3>
                 <div style="display: flex; gap: 15px; align-items: center;">
-                    <button class="btn-assign" id="btn-actualizar-envivo" onclick="cargarMonitoreoRealTime(this)" style="background:#e0f2fe; color:#0284c7; padding: 6px 12px; font-size: 0.95rem; border-color: #bae6fd; display: flex; align-items: center; gap: 5px;" title="Sincronizar forzadamente con la base de datos">🔄 Actualizar</button>
+                    <button class="btn-assign" id="btn-actualizar-envivo" onclick="cargarMonitoreoRealTime(this)"
+                        style="background:#e0f2fe; color:#0284c7; padding: 6px 12px; font-size: 0.95rem; border-color: #bae6fd; display: flex; align-items: center; gap: 5px;"
+                        title="Sincronizar forzadamente con la base de datos">🔄 Actualizar</button>
                     <button class="btn-cancel" onclick="closeAlistamientoModal()"
-                    style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
+                        style="border:none; background:transparent; padding:0; font-size:1.8rem; color:#9ca3af;">&times;</button>
                 </div>
             </div>
             <div class="modal-body" style="background: #f3f4f6;">
 
-                <!-- KPI GRID MÓVIL (Compacto) -->
                 <div class="grid-2-cols" style="margin-bottom: 2rem;">
                     <div class="kpi-card" style="border-left: 5px solid #ea580c; background: #fff7ed;">
                         <span class="kpi-lbl" style="color: #c2410c; margin-bottom:10px;">Carga Pendiente</span>
@@ -2110,7 +2182,6 @@
                     </div>
 
                     <div style="padding: 1.5rem;">
-                        <!-- OPERARIOS (Toma todo el ancho superior para los KPIs) -->
                         <div style="margin-bottom: 2rem;">
                             <h5 style="color: var(--color-primary); margin-top: 0; font-size:1rem;">Operarios Activos
                             </h5>
@@ -2177,7 +2248,6 @@
                             </div>
                         </div>
 
-                        <!-- VERIFICADORES Y MARCAS HUERFANAS -->
                         <div class="grid-2-cols">
                             <div>
                                 <h5 style="color: #7e22ce; margin-top: 0; font-size:1rem;">Verificadores Activos Hoy
@@ -2201,8 +2271,8 @@
                                                     title="Fuera de línea">⚪</span>{% endif %}
                                                 <strong>{{ v.nombre_verificador }}</strong>
                                             </td>
-                                            <td data-label="Auditados"><span
-                                                    class="badge badge-purple">${v.items_verificados}</span></td>
+                                            <td data-label="Auditados"><span class="badge badge-purple">{{
+                                                    v.items_verificados }}</span></td>
                                             <td data-label="Discrepancias">
                                                 <span
                                                     style="font-weight:700; color:{% if v.indice_discrepancia > 0 %}#e11d48{% else %}#10b981{% endif %};">{{
@@ -2236,8 +2306,8 @@
                                         <tr>
                                             <td data-label="Marca"><strong style="color: #e11d48;">{{ m.marca
                                                     }}</strong></td>
-                                            <td data-label="Líneas Pendientes"><span
-                                                    class="badge badge-yellow">${m.total_items}</span></td>
+                                            <td data-label="Líneas Pendientes"><span class="badge badge-yellow">{{
+                                                    m.total_items }}</span></td>
                                         </tr>
                                         {% endfor %}
                                         {% else %}
@@ -2297,9 +2367,9 @@
                                 <td data-label="Orden" style="font-weight:700; font-size:1.1rem;">{{ op.orden }}</td>
 
                                 <td data-label="Progreso">
-                                    <button onclick="verDetalleOrden('${op.orden}')" class="btn-assign"
+                                    <button onclick="verDetalleOrden('{{ op.orden }}')" class="btn-assign"
                                         style="width:100%; justify-content:space-between; background:#f0f9ff; border-color:#bae6fd; color:#0369a1;">
-                                        <span>${op.items_listos} / ${op.total_items}</span><span>🔍</span>
+                                        <span>{{ op.items_listos }} / {{ op.total_items }}</span><span>🔍</span>
                                     </button>
                                 </td>
 
@@ -2307,9 +2377,9 @@
                                     {% if op.estado_visual in ['VERIFICADO', 'DESPACHADO', 'TERMINADO', 'ALISTADO'] %}
                                     <span
                                         style="color:#059669; font-weight:800; font-family:monospace; font-size:1.1rem;">🏁
-                                        ${op.duracion_str}</span>
+                                        {{ op.duracion_str }}</span>
                                     {% elif op.segundos_transcurridos is not none %}
-                                    <span class="cronometro" data-segundos="${op.segundos_transcurridos}"
+                                    <span class="cronometro" data-segundos="{{ op.segundos_transcurridos }}"
                                         style="font-family:monospace; font-size:1.1rem; font-weight:800; color:#ea580c; background:#fff7ed; padding:4px 8px; border-radius:6px; border:1px solid #ffedd5;">00:00:00</span>
                                     {% else %}
                                     <span style="color:#9ca3af; font-size:1.1rem; font-weight:800;">--:--</span>
@@ -2389,7 +2459,7 @@
                             Maestro</label>
                         <input type="text" id="nv-search-catalogo" onkeyup="buscarProductoNovedad(this.value)"
                             placeholder="🔍 Buscar por nombre o EAN..."
-                            style="width:100%; padding:10px; border-radius:6px; border:2px solid #38bdf8; font-size:1rem; background: #f0fdfa;">
+                            style="width:100%; padding:10px; border-radius:10px; border:2px solid #38bdf8; font-size:1rem; background: #f0fdfa;">
                         <div id="nv-search-results"
                             style="position:absolute; top:100%; left:0; width:100%; max-height:200px; overflow-y:auto; background:white; border:1px solid #ccc; border-radius:6px; z-index:4000; display:none; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
                         </div>
@@ -2398,22 +2468,22 @@
                     <label style="font-size: 0.75rem; font-weight: 700; color: #64748b;">EAN Real / Código de Barras
                         (Requerido)</label>
                     <input type="text" id="nv-input-ean"
-                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #cbd5e1; font-size:1rem;">
+                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:10px; border:1px solid #cbd5e1; font-size:1rem;">
 
                     <label style="font-size: 0.75rem; font-weight: 700; color: #64748b;">Descripción a guardar</label>
                     <input type="text" id="nv-input-desc"
-                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #cbd5e1; font-size:1rem;">
+                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:10px; border:1px solid #cbd5e1; font-size:1rem;">
 
                     <div style="display: flex; gap: 10px; margin-bottom: 20px;">
                         <div style="flex: 1;">
                             <label style="font-size: 0.75rem; font-weight: 700; color: #64748b;">Marca</label>
                             <input type="text" id="nv-input-marca"
-                                style="width:100%; padding:10px; border-radius:6px; border:1px solid #cbd5e1; font-size:1rem;">
+                                style="width:100%; padding:10px; border-radius:10px; border:1px solid #cbd5e1; font-size:1rem;">
                         </div>
                         <div style="flex: 1;">
                             <label style="font-size: 0.75rem; font-weight: 700; color: #64748b;">Unidad Embalaje</label>
                             <select id="nv-input-emb"
-                                style="width:100%; padding:10px; border-radius:6px; border:1px solid #cbd5e1; font-size:1rem; background: white;">
+                                style="width:100%; padding:10px; border-radius:10px; border:1px solid #cbd5e1; font-size:1rem; background: white;">
                                 <option value="UND">UND</option>
                                 <option value="CAJA">CAJA</option>
                                 <option value="DISPLAY">DISPLAY</option>
@@ -2455,12 +2525,11 @@
                 <div style="text-align:left;">
                     <label style="font-size:0.8rem; color:#6b7280; font-weight:700;">VEHÍCULO / PLACA</label>
                     <select id="selVehiculos"
-                        style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--color-border); margin-top:5px; font-size:1.05rem; margin-bottom:20px; background:#f8fafc;">
+                        style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--color-border); margin-top:5px; font-size:1.05rem; margin-bottom:20px; background:#f8fafc;">
                         <option value="">Cargando vehículos...</option>
                     </select>
                 </div>
 
-                <!-- FIRMA CONDUCTOR -->
                 <div style="margin-top: 10px;">
                     <label style="font-size:0.8rem; color:#6b7280; font-weight:700; display:block;">1. FIRMA CONDUCTOR
                         (QUIEN RECIBE)</label>
@@ -2488,7 +2557,6 @@
                         onclick="limpiarFirma()">Borrar Firma Conductor</button>
                 </div>
 
-                <!-- FIRMA SUPERVISOR DE DESPACHO -->
                 <div style="margin-top: 30px;">
                     <label style="font-size:0.8rem; color:#6b7280; font-weight:700; display:block;">2. FIRMA CONTROLADOR
                         / SUPERVISOR</label>
@@ -2516,7 +2584,6 @@
                         onclick="limpiarFirmaSupervisor()">Borrar Firma Supervisor</button>
                 </div>
 
-                <!-- FOTO EVIDENCIA -->
                 <div style="margin-top: 30px;">
                     <label style="font-size:0.8rem; color:#6b7280; font-weight:700;">3. FOTO DE EVIDENCIA</label>
                     <p style="font-size: 0.75rem; color:#ef4444; margin: 2px 0 8px 0; font-weight:600;">👉 Obligatorio
@@ -2554,6 +2621,7 @@
             </div>
         </div>
     </div>
+
     <!-- MODAL HISTORIAL DE ACTAS -->
     <div id="modalHistorialActas" class="modal-overlay">
         <div class="modal-large">
@@ -2597,7 +2665,6 @@
             <div class="modal-body" style="padding: 1rem; background:#f3f4f6; overflow-y: auto;">
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
-                    <!-- Faltantes -->
                     <div
                         style="display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 5px solid #ea580c; overflow: hidden; min-height:40vh; max-height:45vh;">
                         <div
@@ -2623,7 +2690,6 @@
                         </div>
                     </div>
 
-                    <!-- Listos -->
                     <div
                         style="display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 5px solid #10b981; overflow: hidden; min-height:40vh; max-height:45vh;">
                         <div
@@ -2650,14 +2716,12 @@
                     </div>
                 </div>
 
-                <!-- Promociones y Kits -->
                 <div style="display: flex; flex-direction: column; background: transparent; margin-top: 20px;">
-                    <h4 style="margin:0 0 15px 0; color: #475569; font-size:1.1rem;">🎁 Avance de Promociones (Kits)
+                    <h4 style="margin:0 0 15px 0; color: #475569; font-size:1.1rem;">🎁 Avance de Promociones (Combos)
                     </h4>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
 
-                        <!-- Huérfanas (Rojo) -->
                         <div
                             style="display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 5px solid #e11d48; overflow: hidden; min-height:30vh; max-height:40vh;">
                             <div
@@ -2683,12 +2747,11 @@
                             </div>
                         </div>
 
-                        <!-- Kits En Proceso (Morado) -->
                         <div
                             style="display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 5px solid #8b5cf6; overflow: hidden; min-height:30vh; max-height:40vh;">
                             <div
                                 style="padding: 15px; border-bottom: 1px solid #f3f4f6; background: #f5f3ff; display:flex; justify-content:space-between; align-items:center;">
-                                <h4 style="margin:0; color: #6d28d9; font-size:1.1rem;">⏳ Kits en Proceso</h4>
+                                <h4 style="margin:0; color: #6d28d9; font-size:1.1rem;">⏳ Combos en Proceso</h4>
                                 <span id="countKitsProceso"
                                     style="background: #8b5cf6; color: white; padding: 4px 10px; border-radius: 12px; font-weight:700;">0</span>
                             </div>
@@ -2698,7 +2761,7 @@
                                         <tr>
                                             <th
                                                 style="text-align:left; padding:12px; background:#f9fafb; font-weight:700; color:var(--color-muted);">
-                                                KIT / COMPONENTES</th>
+                                                COMBO / COMPONENTES</th>
                                             <th
                                                 style="text-align:center; width:80px; padding:12px; background:#f9fafb; font-weight:700; color:var(--color-muted);">
                                                 AVANCE</th>
@@ -2709,12 +2772,11 @@
                             </div>
                         </div>
 
-                        <!-- Kits Listos (Verde Azulado) -->
                         <div
                             style="display: flex; flex-direction: column; background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 5px solid #0d9488; overflow: hidden; min-height:30vh; max-height:40vh;">
                             <div
                                 style="padding: 15px; border-bottom: 1px solid #f3f4f6; background: #f0fdfa; display:flex; justify-content:space-between; align-items:center;">
-                                <h4 style="margin:0; color: #0f766e; font-size:1.1rem;">✅ Kits Listos</h4>
+                                <h4 style="margin:0; color: #0f766e; font-size:1.1rem;">✅ Combos Listos</h4>
                                 <span id="countKitsListos"
                                     style="background: #0d9488; color: white; padding: 4px 10px; border-radius: 12px; font-weight:700;">0</span>
                             </div>
@@ -2724,7 +2786,7 @@
                                         <tr>
                                             <th
                                                 style="text-align:left; padding:12px; background:#f9fafb; font-weight:700; color:var(--color-muted);">
-                                                KIT / COMPONENTES</th>
+                                                COMBO / COMPONENTES</th>
                                             <th
                                                 style="text-align:center; width:80px; padding:12px; background:#f9fafb; font-weight:700; color:var(--color-muted);">
                                                 ESTADO</th>
@@ -2743,7 +2805,6 @@
         </div>
     </div>
 
-    
     <!-- MODAL ASIGNAR PUERTA -->
     <div id="modalAsignarPuerta" class="modal-overlay">
         <div class="modal-card">
@@ -2757,7 +2818,7 @@
                     <label style="font-size:0.85rem; color:var(--color-muted); font-weight:700;">SELECCIONE PUERTA DE
                         EMBARQUE</label>
                     <select id="selPuerta"
-                        style="width:100%; padding:15px; border-radius:8px; border:2px solid var(--color-primary); margin-top:10px; font-size:1.1rem; background:#f0fdfa; color:var(--color-primary-dark); font-weight:bold;">
+                        style="width:100%; padding:15px; border-radius:10px; border:2px solid var(--color-primary); margin-top:10px; font-size:1.1rem; background:#f0fdfa; color:var(--color-primary-dark); font-weight:bold;">
                         <option value="">-- Toca para seleccionar --</option>
                         <option value="1">Muelle 1</option>
                         <option value="2">Muelle 2</option>
@@ -2772,10 +2833,13 @@
                     </select>
                 </div>
                 <div style="text-align:left; margin-top:20px;">
-                    <label style="font-size:0.85rem; color:var(--color-muted); font-weight:700;">ASIGNACIÓN INTEGRAL A UN OPERADOR (OPCIONAL)</label>
-                    <p style="font-size:0.75rem; color:#64748b; margin: 4px 0 8px 0;">Si seleccionas un operador aquí, asumirá el 100% de la orden, ignorando sus marcas preasignadas. Verá todas las marcas como ruta de navegación.</p>
+                    <label style="font-size:0.85rem; color:var(--color-muted); font-weight:700;">ASIGNACIÓN INTEGRAL A
+                        UN OPERADOR (OPCIONAL)</label>
+                    <p style="font-size:0.75rem; color:#64748b; margin: 4px 0 8px 0;">Si seleccionas un operador aquí,
+                        asumirá el 100% de la orden, ignorando sus marcas preasignadas. Verá todas las marcas como ruta
+                        de navegación.</p>
                     <select id="selOperarioIntegral"
-                        style="width:100%; padding:15px; border-radius:8px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc; color:var(--color-text);">
+                        style="width:100%; padding:15px; border-radius:10px; border:1px solid var(--color-border); font-size:1rem; background:#f8fafc; color:var(--color-text);">
                         <option value="">-- Dejar vacío para asignación por marcas --</option>
                     </select>
                 </div>
@@ -2827,7 +2891,7 @@
         </div>
     </div>
 
-    <!-- NUEVO MODAL DE IMPORTACIÓN -->
+    <!-- MODAL DE IMPORTACIÓN -->
     <div id="modalImportacion" class="modal-overlay">
         <div class="modal-large">
             <div class="modal-header">
@@ -2864,7 +2928,13 @@
             </div>
         </div>
     </div>
-    <script>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="{{ url_volver_hub | default('/hub_administracion/dashboard') }}" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" onclick="cerrarSesionInstantanea(event)" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+    </nav>
+	<script>
 
         // ==============================================
         // MOTOR NATIVO AUTOCOMPLETADO BQA-ONE
@@ -2889,7 +2959,7 @@
                     if (callback) callback();
                     return;
                 }
-                const filtrados = dataArray.filter(item => (item[textKey] || '').toLowerCase().includes(val)).slice(0, 50); // Limite de 50 para rendimiento
+                const filtrados = dataArray.filter(item => (item[textKey] || '').toLowerCase().includes(val)).slice(0, 50);
 
                 if (filtrados.length === 0) {
                     list.innerHTML = '<li class="autocomplete-item" style="color:#9ca3af;">Sin coincidencias</li>';
@@ -2901,7 +2971,6 @@
                     const li = document.createElement('li');
                     li.className = 'autocomplete-item';
 
-                    // Render condicional para productos (EAN + Nombre) o solo Marca
                     if (item.ean && item.producto) {
                         li.innerHTML = `${item.producto} <br><small style="color:#6b7280;">EAN: ${item.ean}</small>`;
                     } else {
@@ -2912,7 +2981,6 @@
                         nuevoInput.value = item[textKey];
                         hidden.value = item[valKey];
 
-                        // Si es un producto de promo, guardar data attributes para extraer luego
                         if (hidden.id === 'promo-select-prod') {
                             hidden.dataset.nombre = item.producto.replace(/'/g, "\\'").replace(/"/g, "&quot;");
                             hidden.dataset.marca = (item.fabricante || 'N/A').replace(/'/g, "\\'").replace(/"/g, "&quot;");
@@ -2933,12 +3001,14 @@
             });
         }
 
-        // VARIABLE GLOBAL PARA EL POLLING
+        // VARIABLES DE CONTROL DE POLLING Y ESTADO UI
         let intervaloDetalle = null;
         let monitoreoInterval = null;
         let kpiChartInstance = null;
         let isEditUser = false;
         let currentUserId = null;
+        let curOrden = null;
+        let curFilaDOM = null;
 
         window.tempInputs = window.tempInputs || {};
         function guardarInputTemp(el) { window.tempInputs[el.id] = el.value; }
@@ -2980,7 +3050,7 @@
         }
 
         // ==============================================
-        // LÓGICA CRUD DE USUARIOS (FRONTEND)
+        // LÓGICA CRUD DE USUARIOS WMS (PERFILES CANÓNICOS)
         // ==============================================
         function abrirModalUsuarios() {
             document.getElementById('modalUsuarios').style.display = 'flex';
@@ -3022,17 +3092,17 @@
 
                     data.forEach(u => {
                         let colorBadge = 'badge-blue';
-                        if (u.perfil === 'controlador_logistica') colorBadge = 'badge-purple';
-                        if (u.perfil === 'verificador_bodegas') colorBadge = 'badge-green';
+                        if (u.perfil === 'controlador_bodegas' || u.perfil === 'controlador_logistica') colorBadge = 'badge-purple';
+                        if (u.perfil === 'verificador_bodegas' || u.perfil === 'verificador_logistica') colorBadge = 'badge-green';
 
                         tbody.innerHTML += `
                     <tr>
-                        <td><strong>${u.cedula}</strong></td>
-                        <td>${u.nombre}</td>
-                        <td><span class="badge ${colorBadge}">${u.perfil}</span></td>
-                        <td style="text-align:right;">
+                        <td data-label="Cédula"><strong>${u.cedula}</strong></td>
+                        <td data-label="Nombre">${u.nombre}</td>
+                        <td data-label="Perfil"><span class="badge ${colorBadge}">${u.perfil}</span></td>
+                        <td data-label="Acciones" style="text-align:right;">
                             <button onclick="abrirFormUsuario(true, ${u.id}, '${u.cedula}', '${u.nombre}', '${u.perfil}')" style="background:none;border:none;cursor:pointer;font-size:1.2rem;margin-right:10px;" title="Editar">✏️</button>
-                            <button onclick="eliminarUsuario(${u.id})" style="background:none;border:none;cursor:pointer;font-size:1.2rem;" title="Eliminar">🗑️</button>
+                            <button onclick="eliminarUsuario(${u.id})" style="background:none;border:none;cursor:pointer;font-size:1.2rem;" title="Retirar">🗑️</button>
                         </td>
                     </tr>`;
                     });
@@ -3046,10 +3116,15 @@
             isEditUser = isEdit;
             currentUserId = id;
 
+            let perfilCanonico = (perfil || '').trim().toLowerCase();
+            if (perfilCanonico === 'operador_logistica') perfilCanonico = 'operador_bodegas';
+            else if (perfilCanonico === 'controlador_logistica') perfilCanonico = 'controlador_bodegas';
+            else if (perfilCanonico === 'verificador_logistica') perfilCanonico = 'verificador_bodegas';
+
             document.getElementById('u-cedula').value = cedula;
             document.getElementById('u-cedula').disabled = isEdit;
             document.getElementById('u-nombre').value = nombre;
-            document.getElementById('u-perfil').value = perfil || 'operador_logistica';
+            document.getElementById('u-perfil').value = perfilCanonico || 'operador_bodegas';
             document.getElementById('u-password').value = '';
 
             document.getElementById('title-user-form').textContent = isEdit ? '✏️ Editar Usuario' : '➕ Nuevo Usuario';
@@ -3076,7 +3151,7 @@
                 return alert("⚠️ La contraseña es obligatoria para usuarios nuevos.");
             }
 
-            if (!window.confirm(`¿Está seguro de GUARDAR USUARIO ${nombre}?`)) return;
+            if (!window.confirm(`¿Está seguro de guardar el usuario ${nombre}?`)) return;
 
             const payload = { cedula, nombre, perfil, password };
             const url = isEditUser ? '/api/bodegas/usuarios/' + currentUserId : '/api/bodegas/usuarios';
@@ -3108,7 +3183,7 @@
         }
 
         function eliminarUsuario(id) {
-            if (!window.confirm("¿Está seguro de ELIMINAR USUARIO? Esta acción no se puede deshacer.")) return;
+            if (!window.confirm("¿Está seguro de retirar este usuario operativo WMS?")) return;
 
             fetch('/api/bodegas/usuarios/' + id, {
                 method: 'DELETE',
@@ -3125,6 +3200,9 @@
                 .catch(e => alert("Error de conexión."));
         }
 
+        // ==============================================
+        // REPORTES DE KPIS Y PRODUCTIVIDAD HISTÓRICA
+        // ==============================================
         function abrirModalKPIs() {
             document.getElementById('modalKPIs').style.display = 'flex';
             cargarDatosKPIs();
@@ -3179,10 +3257,10 @@
                         totalIts += parseInt(d.items_listos || 0);
                         tbodyGlobal.innerHTML += `
                             <tr>
-                                <td>${d.etiqueta}</td>
-                                <td>${d.total_pedidos}</td>
-                                <td>${d.items_listos} / ${d.total_items}</td>
-                                <td>${d.tiempo_promedio_min ? parseFloat(d.tiempo_promedio_min).toFixed(2) : '--'}</td>
+                                <td data-label="Periodo">${d.etiqueta}</td>
+                                <td data-label="Pedidos">${d.total_pedidos}</td>
+                                <td data-label="Items Procesados">${d.items_listos} / ${d.total_items}</td>
+                                <td data-label="Tiempo Prom. (min)">${d.tiempo_promedio_min ? parseFloat(d.tiempo_promedio_min).toFixed(2) : '--'}</td>
                             </tr>
                         `;
                     });
@@ -3208,10 +3286,10 @@
                         data.operarios.forEach(op => {
                             tbodyOps.innerHTML += `
                                 <tr>
-                                    <td><strong>${op.operario}</strong></td>
-                                    <td>${op.items_completados}</td>
-                                    <td style="color:${op.indice_novedades > 0 ? '#e11d48' : '#10b981'}; font-weight:bold;">${op.indice_novedades}%</td>
-                                    <td><strong>${op.velocidad}</strong> it/min</td>
+                                    <td data-label="Operario"><strong>${op.operario}</strong></td>
+                                    <td data-label="Ítems Procesados">${op.items_completados}</td>
+                                    <td data-label="Novedades (%)" style="color:${op.indice_novedades > 0 ? '#e11d48' : '#10b981'}; font-weight:bold;">${op.indice_novedades}%</td>
+                                    <td data-label="Velocidad"><strong>${op.velocidad}</strong> it/min</td>
                                 </tr>
                             `;
                         });
@@ -3224,9 +3302,9 @@
                         data.verificadores.forEach(v => {
                             tbodyVerifs.innerHTML += `
                                 <tr>
-                                    <td><strong>${v.verificador}</strong></td>
-                                    <td>${v.items_verificados}</td>
-                                    <td style="color:${v.indice_discrepancia > 0 ? '#e11d48' : '#10b981'}; font-weight:bold;">${v.indice_discrepancia}%</td>
+                                    <td data-label="Verificador"><strong>${v.verificador}</strong></td>
+                                    <td data-label="Ítems Auditados">${v.items_verificados}</td>
+                                    <td data-label="Discrepancias (%)" style="color:${v.indice_discrepancia > 0 ? '#e11d48' : '#10b981'}; font-weight:bold;">${v.indice_discrepancia}%</td>
                                 </tr>
                             `;
                         });
@@ -3250,6 +3328,9 @@
             html2pdf().set(opt).from(element).save();
         }
 
+        // ==============================================
+        // MONITOREO DE ALISTAMIENTO EN VIVO Y CONSOLA ANDON
+        // ==============================================
         function openAlistamientoModal() {
             sessionStorage.setItem('reabrirAlistamiento', 'true');
             document.getElementById('modalAlistamiento').style.display = 'flex';
@@ -3264,7 +3345,6 @@
         }
 
         function cargarMonitoreoRealTime(btn = null) {
-            // Feedback visual inicial
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '⏳ Actualizando...';
@@ -3432,8 +3512,7 @@
                     }
                     tbPedidos.innerHTML = htmlPedidos;
                     actualizarCronometros();
-                    
-                    // Restablecer el botón indicando el éxito
+
                     if (btn) {
                         btn.innerHTML = '✅ Actualizado';
                         setTimeout(() => { btn.innerHTML = '🔄 Actualizar'; btn.disabled = false; }, 2000);
@@ -3441,7 +3520,6 @@
                 })
                 .catch(error => {
                     console.error("Error en sincronización realtime:", error);
-                    // Captura del error (Red o Timeout)
                     if (btn) {
                         btn.innerHTML = '⚠️ Error de red';
                         setTimeout(() => { btn.innerHTML = '🔄 Actualizar'; btn.disabled = false; }, 2000);
@@ -3531,7 +3609,7 @@
                 }
             }
 
-            if (!window.confirm("¿Está seguro de resolver novedad en vivo?")) return;
+            if (!window.confirm("¿Está seguro de resolver esta novedad en vivo?")) return;
 
             const payload = {
                 id_row: id_row,
@@ -3562,7 +3640,6 @@
                 .catch(e => alert("Error de conexión"));
         }
 
-        // FUNCIONES NUEVAS DEL BUSCADOR DE CATÁLOGO
         function buscarProductoNovedad(q) {
             const resDiv = document.getElementById('nv-search-results');
             if (q.length < 3) { resDiv.style.display = 'none'; return; }
@@ -3604,6 +3681,9 @@
             }
         });
 
+        // ==============================================
+        // HISTORIAL DE ACTAS DE DESPACHO
+        // ==============================================
         function abrirModalHistorialActas() {
             document.getElementById('modalHistorialActas').style.display = 'flex';
             const tbody = document.getElementById('tbl-historial-actas-body');
@@ -3635,9 +3715,14 @@
                 })
                 .catch(e => tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Error cargando historial.</td></tr>');
         }
-        function cerrarModalHistorialActas() { document.getElementById('modalHistorialActas').style.display = 'none'; }
 
-        // FUNCIONES DE RUTAS DE BODEGA REORDENABLES (DRAG & DROP + BOTONES UP/DOWN)
+        function cerrarModalHistorialActas() {
+            document.getElementById('modalHistorialActas').style.display = 'none';
+        }
+
+        // ==============================================
+        // RUTAS DE BODEGA REORDENABLES (PASILLOS)
+        // ==============================================
         let draggedRowRutas = null;
 
         function abrirModalRutasPicking() {
@@ -3671,7 +3756,6 @@
                             </td>
                         `;
 
-                        // Eventos Drag & Drop nativos HTML5
                         tr.addEventListener('dragstart', function (e) {
                             draggedRowRutas = this;
                             this.classList.add('dragging');
@@ -3720,10 +3804,12 @@
             });
         }
 
-        function cerrarModalRutasPicking() { document.getElementById('modalRutasPicking').style.display = 'none'; }
+        function cerrarModalRutasPicking() {
+            document.getElementById('modalRutasPicking').style.display = 'none';
+        }
 
         function guardarRutasPicking() {
-            if (!window.confirm('¿Está seguro de GUARDAR RUTAS PICKING?')) return;
+            if (!window.confirm('¿Está seguro de guardar el orden de rutas de pasillos?')) return;
 
             const btn = document.getElementById('btnGuardarRutas');
             btn.textContent = 'Guardando...'; btn.disabled = true;
@@ -3755,6 +3841,9 @@
                 .finally(() => { btn.textContent = 'Guardar Rutas'; btn.disabled = false; });
         }
 
+        // ==============================================
+        // ASIGNACIÓN MASIVA DE MARCAS A OPERARIOS
+        // ==============================================
         function abrirModalAsignacionMarcas() {
             document.getElementById('modalAsignacionMarcas').style.display = 'flex';
             const selectOp = document.getElementById('crud-select-operario');
@@ -3804,7 +3893,7 @@
             const idOp = document.getElementById('crud-select-operario').value;
             if (!idOp) return alert('⚠️ Seleccione un operario');
 
-            if (!window.confirm('¿Está seguro de GUARDAR ASIGNACION MARCAS?')) return;
+            if (!window.confirm('¿Está seguro de guardar la asignación de marcas para este operario?')) return;
 
             const checkboxes = document.querySelectorAll('.chk-marca:checked');
             const marcasSeleccionadas = Array.from(checkboxes).map(chk => chk.value);
@@ -3830,8 +3919,13 @@
                 .finally(() => { btn.textContent = 'Guardar Cambios'; btn.disabled = false; });
         }
 
-        function cerrarModalAsignacionMarcas() { document.getElementById('modalAsignacionMarcas').style.display = 'none'; }
+        function cerrarModalAsignacionMarcas() {
+            document.getElementById('modalAsignacionMarcas').style.display = 'none';
+        }
 
+        // ==============================================
+        // DETALLE DE ORDEN EN TIEMPO REAL Y PROMOS
+        // ==============================================
         function verDetalleOrden(orden) {
             document.getElementById('lblOrdenDetalle').textContent = orden;
             document.getElementById('modalDetalleOrden').style.display = 'flex';
@@ -3839,13 +3933,14 @@
             if (intervaloDetalle) clearInterval(intervaloDetalle);
             intervaloDetalle = setInterval(() => cargarDatosDetalle(orden), 3000);
         }
+
         function cerrarModalDetalle() {
             if (intervaloDetalle) clearInterval(intervaloDetalle);
             document.getElementById('modalDetalleOrden').style.display = 'none';
         }
 
         function resolverPromoHuerfana(idRow, ean, nombre) {
-            if (!window.confirm("¿Está seguro de resolver promoción huérfana?")) return;
+            if (!window.confirm("¿Está seguro de configurar esta promoción pendiente?")) return;
 
             fetch('/api/bodegas/resolver_promo_huerfana', {
                 method: 'POST',
@@ -3885,8 +3980,6 @@
         function cargarDatosDetalle(orden) {
             const tbPend = document.getElementById('tblPendientesBody');
             const tbList = document.getElementById('tblListosBody');
-
-            // Nuevos contenedores de promos
             const tbHuerfanas = document.getElementById('tblHuerfanasBody');
             const tbKitsProceso = document.getElementById('tblKitsProcesoBody');
             const tbKitsListos = document.getElementById('tblKitsListosBody');
@@ -3913,13 +4006,11 @@
                         let faltUnid = Math.max(0, reqUnid - pickUnid);
                         let estado = (i.estado_actividad || '').toUpperCase();
 
-                        // Detectar Promo Huerfana
                         if (estado === 'PROMO_HUERFANA' || (!i.autorizacion_alistamiento && estado === 'PENDIENTE')) {
                             huerfanas.push(i);
                             return;
                         }
 
-                        // Detectar Kits
                         let desc = i.descripcion_producto || '';
                         const matchPromo = desc.match(/\(Kit:\s*(.*?)\)/i);
                         let isKit = false;
@@ -3934,7 +4025,6 @@
                             kits[nombrePromo].push(itemLimpio);
                         }
 
-                        // Normales
                         if (!isKit) {
                             if (estado === 'FINALIZADO' || estado === 'VERIFICADO' || estado === 'DESPACHADO' || estado === 'TERMINADO') {
                                 alistados.push({ ...i, mostrarCajas: pickCajas, mostrarUnid: pickUnid });
@@ -3971,7 +4061,6 @@
                     if (alistados.length === 0) tbList.innerHTML = '<tr><td colspan="2" style="padding:2rem; text-align:center; color:#9ca3af; font-weight:500;">⏳ Esperando avance...</td></tr>';
                     else alistados.forEach((i, x) => tbList.innerHTML += crearFila(i, '#10b981', x % 2 === 0));
 
-                    // --- NUEVA LÓGICA DE RENDERIZADO DE PROMOS Y KITS ---
                     let htmlHuerfanas = '';
                     huerfanas.forEach((h, x) => {
                         let esPar = x % 2 === 0;
@@ -4042,8 +4131,8 @@
                         }
                     }
 
-                    if (countProceso === 0) htmlKitsProceso = '<tr><td colspan="2" style="padding:2rem; text-align:center; color:#9ca3af; font-weight:500;">No hay kits en proceso</td></tr>';
-                    if (countListosKits === 0) htmlKitsListos = '<tr><td colspan="2" style="padding:2rem; text-align:center; color:#9ca3af; font-weight:500;">No hay kits listos</td></tr>';
+                    if (countProceso === 0) htmlKitsProceso = '<tr><td colspan="2" style="padding:2rem; text-align:center; color:#9ca3af; font-weight:500;">No hay combos en proceso</td></tr>';
+                    if (countListosKits === 0) htmlKitsListos = '<tr><td colspan="2" style="padding:2rem; text-align:center; color:#9ca3af; font-weight:500;">No hay combos listos</td></tr>';
 
                     if (tbKitsProceso) tbKitsProceso.innerHTML = htmlKitsProceso;
                     if (document.getElementById('countKitsProceso')) document.getElementById('countKitsProceso').textContent = countProceso;
@@ -4053,7 +4142,9 @@
 
                 }).catch(err => console.error(err));
         }
-
+		// ==============================================
+        // CARGA DE PICKING (EXCEL/CSV) Y MAPEO DE NUEVOS EAN
+        // ==============================================
         function openUploadModal() { document.getElementById('modalUpload').style.display = 'flex'; }
         function closeUpload() { document.getElementById('modalUpload').style.display = 'none'; }
 
@@ -4063,7 +4154,6 @@
             else if (input.files.length === 1) txt.textContent = '📄 ' + input.files[0].name;
             else txt.textContent = '📚 ' + input.files.length + ' archivos seleccionados';
         }
-
 
         function verificarAntesDeSubir() {
             const fileInput = document.getElementById('fi');
@@ -4091,7 +4181,6 @@
                         btnSubir.textContent = 'Subir Archivos';
                         btnSubir.disabled = false;
                     } else {
-                        // Orden nueva válida. Ahora verificamos si hay productos faltantes
                         verificarProductosFaltantes(fd, btnSubir);
                     }
                 })
@@ -4121,7 +4210,6 @@
                         btnSubir.textContent = 'Subir Archivos';
                         btnSubir.disabled = false;
                     } else {
-                        // No hay productos nuevos, procesar carga directamente
                         doUpload();
                     }
                 })
@@ -4169,7 +4257,6 @@
 
                     tbody.innerHTML = '';
                     faltantes.forEach((item, idx) => {
-                        // Extraer y limpiar el nombre desde el objeto enviado por el backend
                         let eanCode = typeof item === 'object' ? item.ean : item;
                         let nombreSugerido = typeof item === 'object' ? (item.nombre || '') : '';
                         nombreSugerido = nombreSugerido.replace(/\.{2,}/g, '').trim();
@@ -4183,16 +4270,16 @@
                             <input type="text" id="faltante-ean-${idx}" value="${eanCode}" readonly style="width:100%; border:none; background:transparent; font-weight:700; color:var(--color-primary); font-size:1.05rem;">
                         </td>
                         <td data-label="Nombre / Descripción (Requerido)">
-                            <input type="text" id="faltante-nombre-${idx}" value="${nombreSugerido}" placeholder="Ej. LÍQUIDO FRENO 500ML..." style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--color-border);" required>
+                            <input type="text" id="faltante-nombre-${idx}" value="${nombreSugerido}" placeholder="Ej. LÍQUIDO FRENO 500ML..." style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--color-border);" required>
                         </td>
                         <td data-label="Casa Comercial">
-                            <select id="faltante-marca-${idx}" onchange="manejarCambioCasaComercial(this, ${idx})" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--color-border); background:#f8fafc; margin-bottom: 5px;">
+                            <select id="faltante-marca-${idx}" onchange="manejarCambioCasaComercial(this, ${idx})" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--color-border); background:#f8fafc; margin-bottom: 5px;">
                                 ${optionsMarcas}
                             </select>
-                            <input type="text" id="faltante-marca-nueva-${idx}" placeholder="Escribe nueva casa comercial..." style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--color-primary); display:none;">
+                            <input type="text" id="faltante-marca-nueva-${idx}" placeholder="Escribe nueva casa comercial..." style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--color-primary); display:none;">
                         </td>
                         <td data-label="Embalaje">
-                            <select id="faltante-emb-${idx}" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--color-border); background:#f8fafc;">
+                            <select id="faltante-emb-${idx}" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--color-border); background:#f8fafc;">
                                 <option value="UND">UND</option>
                                 <option value="CAJA">CAJA</option>
                                 <option value="DISPLAY">DISPLAY</option>
@@ -4203,6 +4290,7 @@
                     });
                 });
         }
+
         function cerrarModalMapeoFaltantes() {
             document.getElementById('modalMapeoFaltantes').style.display = 'none';
         }
@@ -4214,7 +4302,7 @@
                 return alert("⚠️ Por favor, seleccione al menos un producto (usando las casillas de verificación de la izquierda) para guardar.");
             }
 
-            if (!window.confirm("¿Está seguro de crear estos " + checkboxes.length + " productos en la base de datos BQA-ONE?")) return;
+            if (!window.confirm("¿Está seguro de crear estos " + checkboxes.length + " productos en el catálogo BQA-ONE?")) return;
 
             let productosNuevos = [];
             let formValido = true;
@@ -4223,7 +4311,7 @@
                 const idx = chk.value;
                 const ean = document.getElementById(`faltante-ean-${idx}`).value;
                 let nombre = document.getElementById(`faltante-nombre-${idx}`).value.trim();
-                nombre = nombre.replace(/\.{2,}/g, '').trim(); // Limpieza final de puntos suspensivos
+                nombre = nombre.replace(/\.{2,}/g, '').trim();
 
                 const selectMarca = document.getElementById(`faltante-marca-${idx}`);
                 let marca = selectMarca.value;
@@ -4281,6 +4369,8 @@
             const fileInput = document.getElementById('fi');
             if (fileInput.files.length === 0) return alert('⚠️ Selecciona al menos un archivo.');
 
+            if (!window.confirm('¿Está seguro de cargar el archivo de picking (Excel) al sistema?')) return;
+
             const btnSubir = document.querySelector('#modalUpload .btn-confirm');
             btnSubir.textContent = 'Subiendo...'; btnSubir.disabled = true;
 
@@ -4300,6 +4390,9 @@
                 .finally(() => { btnSubir.textContent = 'Subir Archivos'; btnSubir.disabled = false; });
         }
 
+        // ==============================================
+        // ASIGNACIÓN DE MUELLES / PUERTAS Y OPERADOR INTEGRAL
+        // ==============================================
         function abrirAsignar(orden, btn) {
             curOrden = orden;
             curFilaDOM = btn.closest('tr');
@@ -4313,7 +4406,7 @@
             window.curSecuencia = inputSecuencia ? inputSecuencia.value : (window.tempInputs[idS] || 0);
 
             document.getElementById('targetPuertaOrden').textContent = "Orden #" + orden;
-            
+
             const selOp = document.getElementById('selOperarioIntegral');
             selOp.innerHTML = '<option value="">Cargando operadores...</option>';
             fetch('/bodegas/api/get_empleados')
@@ -4331,24 +4424,24 @@
             document.getElementById('modalAsignarPuerta').style.display = 'flex';
         }
 
-        function cerrarAsignarPuerta() { 
-            document.getElementById('modalAsignarPuerta').style.display = 'none'; 
+        function cerrarAsignarPuerta() {
+            document.getElementById('modalAsignarPuerta').style.display = 'none';
         }
 
         function ejecutarAsignarPuerta() {
             const puertaVal = document.getElementById('selPuerta').value;
             const operarioIntegralVal = document.getElementById('selOperarioIntegral').value;
-            
+
             if (!puertaVal) return alert('⚠️ Debes asignar un Muelle antes de continuar.');
 
             let zonaVal = window.curZona || 'GENERAL';
             let secuenciaVal = window.curSecuencia || 0;
 
-            let msg = `¿Está seguro de ASIGNAR PUERTA al muelle ${puertaVal}?`;
+            let msg = `¿Está seguro de asignar esta orden al muelle ${puertaVal}?`;
             if (operarioIntegralVal) {
                 const selObj = document.getElementById('selOperarioIntegral');
                 const nombreOp = selObj.options[selObj.selectedIndex].text;
-                msg = `¿Está seguro de ASIGNAR PUERTA al muelle ${puertaVal} y ASIGNAR LA ORDEN COMPLETA a ${nombreOp}?`;
+                msg = `¿Está seguro de asignar el muelle ${puertaVal} y entregar el 100% de la orden a ${nombreOp}?`;
             }
 
             if (!window.confirm(msg)) return;
@@ -4362,10 +4455,10 @@
                     'Content-Type': 'application/json',
                     'X-CSRFToken': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ 
-                    numero_orden: curOrden, 
-                    puerta: puertaVal, 
-                    zona: zonaVal, 
+                body: JSON.stringify({
+                    numero_orden: curOrden,
+                    puerta: puertaVal,
+                    zona: zonaVal,
                     secuencia: secuenciaVal,
                     id_operario_integral: operarioIntegralVal
                 })
@@ -4394,6 +4487,9 @@
                 .finally(() => { btn.textContent = 'Confirmar Asignación'; btn.disabled = false; });
         }
 
+        // ==============================================
+        // DESPACHO DE VEHÍCULO, FIRMAS TÁCTILES Y EVIDENCIA
+        // ==============================================
         let ordenParaDespacho = null;
         let fotoComprimidaBase64 = null;
         let streamEvidencia = null;
@@ -4443,8 +4539,6 @@
                 document.getElementById('camara-evidencia-container').style.display = 'none';
                 document.getElementById('previewFoto').src = fotoComprimidaBase64;
                 document.getElementById('preview-evidencia-container').style.display = 'flex';
-
-                // MOSTRAR BOTÓN DE CONFIRMAR SOLO DESPUÉS DE LA FOTO
                 document.getElementById('btnConfirmarDespacho').style.display = 'block';
             } catch (error) {
                 console.error("Error capturando la foto:", error);
@@ -4455,10 +4549,9 @@
         function reiniciarFotoEvidencia() {
             fotoComprimidaBase64 = null;
             iniciarCamaraEvidencia();
-            // OCULTAR BOTÓN SI REINICIA LA FOTO
             document.getElementById('btnConfirmarDespacho').style.display = 'none';
         }
-        // ======================= CONFIGURACIÓN FIRMAS =======================
+
         function setupCanvasSignature(canvasId) {
             const canvas = document.getElementById(canvasId);
             const ctx = canvas.getContext('2d');
@@ -4513,7 +4606,6 @@
             const sel = document.getElementById('selVehiculos');
             sel.innerHTML = '<option value="">Cargando...</option>';
 
-            // Se inyecta Date.now() para forzar el refresco y evadir la caché del móvil
             fetch('/api/bodegas/vehiculos?t=' + Date.now())
                 .then(r => r.json())
                 .then(data => {
@@ -4521,11 +4613,9 @@
                     if (data && data.length > 0) {
                         data.forEach(v => { sel.innerHTML += `<option value="${v.id}">${v.placa}</option>`; });
                     }
-                    // Fallback inyectado como última opción válida (desbloquea el flujo si falta el vehículo)
                     sel.innerHTML += '<option value="0">Sin Vehículo Registrado (Continuar)</option>';
                 })
                 .catch(e => {
-                    // Fallback de rescate si la petición falla o la caché bloquea la lectura
                     sel.innerHTML = '<option value="0">Sin Vehículo Registrado (Continuar)</option>';
                 });
         }
@@ -4546,8 +4636,6 @@
             document.getElementById('camara-evidencia-container').style.display = 'none';
             document.getElementById('preview-evidencia-container').style.display = 'none';
             fotoComprimidaBase64 = null;
-
-            // OCULTAR BOTÓN AL INICIAR EL MODAL
             document.getElementById('btnConfirmarDespacho').style.display = 'none';
 
             document.getElementById('modalDespacho').style.display = 'flex';
@@ -4560,12 +4648,20 @@
             let firmaBase64 = null;
             let firmaSupervisorBase64 = null;
 
-            const blank = document.createElement('canvas');
-            blank.width = 400; blank.height = 200;
-            const blankURL = blank.toDataURL();
+            const blankCond = document.createElement('canvas');
+            blankCond.width = conductorSig.canvas.width;
+            blankCond.height = conductorSig.canvas.height;
 
-            if (conductorSig.canvas.toDataURL() !== blankURL) firmaBase64 = conductorSig.canvas.toDataURL('image/png');
-            if (supervisorSig.canvas.toDataURL() !== blankURL) firmaSupervisorBase64 = supervisorSig.canvas.toDataURL('image/png');
+            const blankSup = document.createElement('canvas');
+            blankSup.width = supervisorSig.canvas.width;
+            blankSup.height = supervisorSig.canvas.height;
+
+            if (conductorSig.canvas.toDataURL() !== blankCond.toDataURL()) {
+                firmaBase64 = conductorSig.canvas.toDataURL('image/png');
+            }
+            if (supervisorSig.canvas.toDataURL() !== blankSup.toDataURL()) {
+                firmaSupervisorBase64 = supervisorSig.canvas.toDataURL('image/png');
+            }
 
             if (!firmaBase64 || !firmaSupervisorBase64) {
                 return alert("⚠️ Es obligatorio recolectar tanto la firma del Conductor como la del Supervisor de Despacho antes de enviar.");
@@ -4575,7 +4671,7 @@
                 return alert("⚠️ Es obligatorio capturar la fotografía de evidencia antes de enviar.");
             }
 
-            if (!window.confirm('¿Está seguro de DESPACHAR ORDEN?')) return;
+            if (!window.confirm('¿Está seguro de despachar esta orden?')) return;
 
             const btn = document.getElementById('btnConfirmarDespacho');
             btn.disabled = true; btn.textContent = 'Despachando...';
@@ -4607,16 +4703,17 @@
                 .finally(() => { btn.disabled = false; btn.textContent = 'Confirmar Despacho 🚀'; });
         }
 
+        // ==============================================
+        // WATCHDOG ANTI-SUSPENSIÓN Y CRONÓMETROS EN VIVO
+        // ==============================================
         document.addEventListener("DOMContentLoaded", function () {
             if (sessionStorage.getItem('reabrirAlistamiento') === 'true') {
                 if (typeof openAlistamientoModal === "function") openAlistamientoModal();
             }
-            // Sincronización Global Continua BQA-ONE (Polling en segundo plano)
             cargarMonitoreoRealTime();
             if (monitoreoInterval) clearInterval(monitoreoInterval);
             monitoreoInterval = setInterval(cargarMonitoreoRealTime, 3000);
 
-            // Restauración del Temporizador y Detección de Foco (Watchdog anti-suspensión)
             document.addEventListener("visibilitychange", function () {
                 if (!document.hidden) {
                     cargarMonitoreoRealTime();
@@ -4653,6 +4750,9 @@
         }
         setInterval(actualizarCronometros, 1000);
 
+        // ==============================================
+        // CRUD DE CATÁLOGO DE PRODUCTOS (CREAR / EDITAR / DEPURAR)
+        // ==============================================
         function openProductosModal() { document.getElementById('modalProductos').style.display = 'flex'; }
         function closeProductosModal() { document.getElementById('modalProductos').style.display = 'none'; }
 
@@ -4664,7 +4764,7 @@
 
             if (!desc || !ean) return alert("⚠️ EAN y Descripción son obligatorios.");
 
-            if (!window.confirm(`¿Está seguro de CREAR PRODUCTO MANUAL ${desc}?`)) return;
+            if (!window.confirm(`¿Está seguro de crear manualmente el producto ${desc}?`)) return;
 
             btn.textContent = 'Guardando...'; btn.disabled = true;
 
@@ -4694,6 +4794,8 @@
             const fileInput = document.getElementById('fiProductos');
             if (fileInput.files.length === 0) return alert('⚠️ Selecciona un archivo Excel o CSV.');
 
+            if (!window.confirm('¿Está seguro de cargar masivamente estos productos al catálogo?')) return;
+
             btn.textContent = 'Procesando...'; btn.disabled = true;
 
             const fd = new FormData(document.getElementById('frmUploadProductos'));
@@ -4717,7 +4819,6 @@
 
         let productosEdicionCache = [];
 
-        // --- REFACTORIZACIÓN MODAL EDITAR ---
         function abrirModalEditar() {
             document.getElementById('modal-editar-producto').style.display = 'flex';
             document.getElementById('edit-search-marca').value = '';
@@ -4730,6 +4831,7 @@
                     initAutocomplete('edit-search-marca', 'edit-select-marca', 'edit-list-marca', cacheConsultas.marcas, 'fabricante', 'fabricante', cargarProductosParaEdicion);
                 });
         }
+
         function cerrarModalEditar() {
             document.getElementById('modal-editar-producto').style.display = 'none';
             document.getElementById('edit-paso2-container').style.display = 'none';
@@ -4752,7 +4854,7 @@
             fetch(`/api/bodegas/productos_por_marca/${encodeURIComponent(marca)}?t=` + Date.now())
                 .then(r => r.json())
                 .then(data => {
-                    productosEdicionCache = data; // Mantiene compatibilidad con lógica original
+                    productosEdicionCache = data;
                     initAutocomplete('edit-search-producto', 'edit-select-producto', 'edit-list-producto', data, 'producto', 'ean', seleccionarProductoParaEdicion);
                 });
         }
@@ -4778,33 +4880,6 @@
             }
         }
 
-        function abrirModalConfirmacionEdicion() {
-            const nombreNuevo = document.getElementById('edit-input-nombre').value.trim();
-            const eanNuevo = document.getElementById('edit-input-ean-nuevo').value.trim();
-            const marcaNuevo = document.getElementById('edit-input-marca').value.trim();
-
-            if (!nombreNuevo || !eanNuevo) return alert("⚠️ El EAN y el nombre no pueden estar vacíos.");
-
-            const eanOrig = document.getElementById('edit-input-ean-original').value;
-
-            const productoOrig = productosEdicionCache.find(p => p.ean === eanOrig);
-            const nombreOrig = productoOrig ? productoOrig.producto : '';
-            const marcaOrig = productoOrig ? (productoOrig.fabricante || '') : '';
-
-            let txt = `Vas a modificar el siguiente producto:<br><br>`;
-            if (eanOrig !== eanNuevo) txt += `<b>EAN:</b> ${eanOrig} ➔ <b style="color:var(--color-primary);">${eanNuevo}</b><br>`;
-            else txt += `<b>EAN:</b> ${eanOrig} (Sin cambios)<br>`;
-
-            if (nombreOrig !== nombreNuevo) txt += `<b>Nombre:</b> ${nombreOrig} ➔ <b style="color:var(--color-primary);">${nombreNuevo}</b><br>`;
-            else txt += `<b>Nombre:</b> ${nombreOrig} (Sin cambios)<br>`;
-
-            if (marcaOrig !== marcaNuevo) txt += `<b>Marca:</b> ${marcaOrig} ➔ <b style="color:var(--color-primary);">${marcaNuevo}</b><br>`;
-            else txt += `<b>Marca:</b> ${marcaOrig} (Sin cambios)<br>`;
-
-            document.getElementById('txt-confirm-edicion').innerHTML = txt;
-            document.getElementById('modal-confirm-edicion').style.display = 'flex';
-        }
-
         function ejecutarEdicionFinal() {
             const nombreNuevo = document.getElementById('edit-input-nombre').value.trim();
             const eanNuevo = document.getElementById('edit-input-ean-nuevo').value.trim();
@@ -4814,7 +4889,7 @@
 
             if (!nombreNuevo || !eanNuevo) return alert("⚠️ El EAN y el nombre no pueden estar vacíos.");
 
-            if (!window.confirm(`¿Está seguro de EDITAR PRODUCTO con EAN original ${eanOrig}?`)) return;
+            if (!window.confirm(`¿Está seguro de actualizar el producto con EAN original ${eanOrig}?`)) return;
 
             fetch('/api/bodegas/editar_producto', {
                 method: 'POST',
@@ -4840,7 +4915,6 @@
 
         let modoEliminacionActual = '';
 
-        // --- REFACTORIZACIÓN MODAL ELIMINAR ---
         function abrirModalEliminar() {
             document.getElementById('modal-eliminar-producto').style.display = 'flex';
             document.getElementById('del-search-marca').value = '';
@@ -4853,6 +4927,7 @@
                     initAutocomplete('del-search-marca', 'del-select-marca', 'del-list-marca', cacheConsultas.marcas, 'fabricante', 'fabricante', evaluarModoEliminacion);
                 });
         }
+
         function cerrarModalEliminar() {
             document.getElementById('modal-eliminar-producto').style.display = 'none';
             document.getElementById('del-opciones-container').style.display = 'none';
@@ -4917,7 +4992,6 @@
             }
         }
 
-
         function ejecutarDestruccionFinal() {
             let tipo, valor;
 
@@ -4925,11 +4999,11 @@
                 valor = document.getElementById('del-select-producto').value;
                 if (!valor) return alert("⚠️ Selecciona un producto primero.");
                 tipo = 'single';
-                if (!window.confirm('¿Está seguro de ELIMINAR PRODUCTO?')) return;
+                if (!window.confirm('¿Está seguro de retirar este producto del catálogo?')) return;
             } else {
                 valor = document.getElementById('del-select-marca').value;
                 tipo = 'bulk';
-                if (!window.confirm(`¿Está seguro de ELIMINAR MARCA completa: ${valor}?`)) return;
+                if (!window.confirm(`¿Está seguro de retirar todos los productos de la marca ${valor}?`)) return;
             }
 
             const url = tipo === 'single' ? '/api/bodegas/eliminar_producto' : '/api/bodegas/eliminar_marca';
@@ -4946,7 +5020,7 @@
                 .then(r => r.json())
                 .then(res => {
                     if (res.status === 'success') {
-                        alert(`✅ Eliminación completada: ${res.message}`);
+                        alert(`✅ Operación completada: ${res.message}`);
                         if (tipo === 'single') {
                             setModoEliminacion('single');
                         } else {
@@ -4959,6 +5033,9 @@
                 });
         }
 
+        // ==============================================
+        // GESTIÓN DE PROMOCIONES Y COMBOS
+        // ==============================================
         let kitActual = [];
 
         function abrirModalPromociones() {
@@ -4974,6 +5051,7 @@
                     initAutocomplete('promo-search-marca', 'promo-select-marca', 'promo-list-marca', cacheConsultas.marcas, 'fabricante', 'fabricante', cargarProdsPromo);
                 });
         }
+
         function cerrarModalPromociones() {
             document.getElementById('modal-promociones').style.display = 'none';
             limpiarArmador();
@@ -5007,7 +5085,7 @@
                                 </td>
                                 <td data-label="Acciones" style="padding: 12px; text-align: right;">
                                     <button onclick="cargarEdicionPromo('${p.ean_promo}', '${p.nombre_promo}')" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;" title="Editar">✏️</button>
-                                    <button onclick="confirmarBorrarPromo('${p.ean_promo}')" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;" title="Borrar">🗑️</button>
+                                    <button onclick="confirmarBorrarPromo('${p.ean_promo}')" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;" title="Retirar">🗑️</button>
                                 </td>
                             </tr>
                         `;
@@ -5036,9 +5114,8 @@
             const inputSearch = document.getElementById('promo-search-prod');
             const ean = hiddenProd.value;
 
-            if (!ean) return alert("⚠️ Busca y selecciona un producto hijo primero desde la lista.");
+            if (!ean) return alert("⚠️ Busca y selecciona un producto componente desde la lista.");
 
-            // Se lee desde los data-attributes que inyectó el autocompletado
             const nombre = hiddenProd.dataset.nombre || 'Desconocido';
             const marca = hiddenProd.dataset.marca || 'N/A';
 
@@ -5058,7 +5135,6 @@
             document.getElementById('promo-cajas').value = '0';
             document.getElementById('promo-unidades').value = '0';
 
-            // Limpieza UI para el próximo componente
             inputSearch.value = '';
             hiddenProd.value = '';
             hiddenProd.dataset.nombre = '';
@@ -5071,7 +5147,7 @@
             const tbody = document.getElementById('caja-kit-body');
             tbody.innerHTML = '';
             if (kitActual.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9ca3af; padding:30px; font-weight:500;">Tu kit está vacío</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9ca3af; padding:30px; font-weight:500;">Tu combo está vacío</td></tr>';
                 return;
             }
 
@@ -5084,7 +5160,7 @@
                         <td data-label="Cajas" style="font-weight: 700; color: #db2777; text-align: center;">${item.cajas}</td>
                         <td data-label="Unidades" style="font-weight: 700; color: #db2777; text-align: center;">${item.unidades}</td>
                         <td data-label="Acción" style="text-align: center;">
-                            <button onclick="quitarDeKit(${index})" style="background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 800; font-size:1.1rem;" title="Eliminar Componente">X</button>
+                            <button onclick="quitarDeKit(${index})" style="background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 800; font-size:1.1rem;" title="Retirar Componente">X</button>
                         </td>
                     </tr>
                 `;
@@ -5093,16 +5169,14 @@
 
         function quitarDeKit(index) { kitActual.splice(index, 1); renderizarCajaKit(); }
 
-        // MÓDULO DE PROMOCIONES - FUNCIONES ACTUALIZADAS
-
         function guardarPromocionFinal() {
             const eanPromo = document.getElementById('promo-codigo').value.trim();
             const nombrePromo = document.getElementById('promo-nombre').value.trim();
 
-            if (!eanPromo || !nombrePromo) return alert("⚠️ Falta el Código o Nombre del Combo Padre.");
-            if (kitActual.length === 0) return alert("⚠️ No has metido ningún producto en la caja del kit.");
+            if (!eanPromo || !nombrePromo) return alert("⚠️ Falta el Código o Nombre del Combo Principal.");
+            if (kitActual.length === 0) return alert("⚠️ No has agregado ningún componente al combo.");
 
-            if (!window.confirm(`¿Está seguro de GUARDAR PROMOCION ${nombrePromo}?`)) return;
+            if (!window.confirm(`¿Está seguro de guardar la promoción ${nombrePromo}?`)) return;
 
             fetch('/api/promociones/guardar', {
                 method: 'POST',
@@ -5115,7 +5189,7 @@
                 .then(r => r.json())
                 .then(res => {
                     if (res.status === 'success') {
-                        alert("✅ Promoción guardada en la base de datos.");
+                        alert("✅ Promoción guardada correctamente.");
                         limpiarArmador();
                         cargarTablaPromociones();
                     } else {
@@ -5126,7 +5200,7 @@
         }
 
         function toggleEstadoPromo(ean_promo, nuevoEstado) {
-            if (!window.confirm("¿Está seguro de cambiar estado de la promoción?")) return;
+            if (!window.confirm("¿Está seguro de cambiar el estado de la promoción?")) return;
 
             fetch('/api/promociones/estado', {
                 method: 'POST',
@@ -5148,7 +5222,7 @@
         }
 
         function confirmarBorrarPromo(ean_promo) {
-            if (!window.confirm(`¿Está seguro de ELIMINAR PROMOCION ${ean_promo}?`)) return;
+            if (!window.confirm(`¿Está seguro de retirar la promoción ${ean_promo}?`)) return;
 
             fetch('/api/promociones/eliminar', {
                 method: 'POST',
@@ -5161,16 +5235,15 @@
                 .then(r => r.json())
                 .then(res => {
                     if (res.status === 'success') {
-                        alert("🗑️ Promoción destruida exitosamente.");
+                        alert("✅ Promoción retirada exitosamente.");
                         cargarTablaPromociones();
                         limpiarArmador();
                     } else {
-                        alert("❌ Error al eliminar la promoción.");
+                        alert("❌ Error al retirar la promoción.");
                     }
                 })
                 .catch(err => alert("❌ Error de red o servidor."));
         }
-
 
         function limpiarArmador() {
             document.getElementById('promo-codigo').value = '';
@@ -5200,6 +5273,9 @@
                 });
         }
 
+        // ==============================================
+        // REPORTES DE NOVEDADES, CONSOLA ALIAS E IMPORTACIÓN
+        // ==============================================
         function abrirModalNovedades() {
             document.getElementById('modalNovedades').style.display = 'flex';
             const tbody = document.getElementById('tbl-novedades-body');
@@ -5214,9 +5290,18 @@
                     }
 
                     data.forEach(n => {
-                        let badge = n.novedad_alistamiento === 'FALTA_EXISTENCIAS'
-                            ? '<span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">FALTA FÍSICA 🚫</span>'
-                            : '<span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">SIN EAN ⚠️</span>';
+                        let badge = '';
+                        if (n.novedad_alistamiento === 'FALTA_EXISTENCIAS') {
+                            badge = '<span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">FALTA FÍSICA 🚫</span>';
+                        } else if (n.novedad_alistamiento === 'AUTORIZADO_CIEGAS') {
+                            badge = '<span class="badge" style="background:#fffbeb; color:#d97706; border:1px solid #fde68a;">A CIEGAS 🔓</span>';
+                        } else if (n.novedad_alistamiento === 'NO_EN_BD') {
+                            badge = '<span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">NO EN BD ⚠️</span>';
+                        } else if (n.novedad_alistamiento === 'SIN_EAN') {
+                            badge = '<span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">SIN EAN ⚠️</span>';
+                        } else {
+                            badge = `<span class="badge" style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">${n.novedad_alistamiento}</span>`;
+                        }
 
                         let fechaObj = new Date(n.fecha);
                         let strFecha = isNaN(fechaObj.getTime()) ? n.fecha : fechaObj.toLocaleString();
@@ -5234,6 +5319,7 @@
                 })
                 .catch(e => tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Error cargando novedades.</td></tr>');
         }
+
         function cerrarModalNovedades() { document.getElementById('modalNovedades').style.display = 'none'; }
 
         function exportarNovedadesPDF() {
@@ -5260,6 +5346,7 @@
                     .then(data => { listaCatalogoAlias = data; poblarSelectsAlias(); });
             }
         }
+
         function cerrarModalConsolaAprendizaje() { document.getElementById('modalConsolaAlias').style.display = 'none'; }
 
         function cargarPendientesAlias() {
@@ -5276,7 +5363,7 @@
                     }
 
                     data.forEach((item, index) => {
-                        let htmlSelect = `<select id="alias-select-${index}" style="width:100%; padding:12px; border-radius:8px; border:1px solid #d1d5db; font-size:1rem;"><option value="">Cargando catálogo...</option></select>`;
+                        let htmlSelect = `<select id="alias-select-${index}" style="width:100%; padding:12px; border-radius:10px; border:1px solid #d1d5db; font-size:1rem;"><option value="">Cargando catálogo...</option></select>`;
                         tbody.innerHTML += `
                         <tr style="background:white; border-bottom: 1px solid #f3f4f6;">
                             <td data-label="Desc. Extraña" style="padding: 15px;">
@@ -5312,7 +5399,7 @@
             const eanSeleccionado = document.getElementById(selectId).value;
             if (!eanSeleccionado) return alert("⚠️ Selecciona a qué producto real equivale esta descripción.");
 
-            if (!window.confirm(`¿Está seguro de GUARDAR ALIAS para ${descOrigen}?`)) return;
+            if (!window.confirm(`¿Está seguro de guardar el alias para ${descOrigen}?`)) return;
 
             fetch('/api/bodegas/alias/guardar', {
                 method: 'POST',
@@ -5331,7 +5418,7 @@
         }
 
         function permitirAlistarBypass(descOrigen) {
-            if (!window.confirm("¿Está seguro de autorizar bypass sin código de barras?")) return;
+            if (!window.confirm("¿Está seguro de autorizar el alistamiento sin código de barras?")) return;
 
             fetch('/api/bodegas/alias/permitir', {
                 method: 'POST',
@@ -5396,3 +5483,6 @@
         }
 
     </script>
+</body>
+
+</html>

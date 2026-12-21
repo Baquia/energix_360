@@ -4,167 +4,1222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#015249">
     <title>Operador Mantenimiento - BQA-ONE</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* --- RESET Y BASE --- */
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Roboto', sans-serif; background-color: #f3f4f6; margin: 0; padding: 0; color: #1f2937; display: flex; justify-content: center; min-height: 100dvh; flex-direction: column; }
-        .app-container { width: 100%; max-width: 600px; margin: 0 auto; background: #ffffff; min-height: 100dvh; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
-        
-        /* --- COLORES --- */
-        :root { --primary: #004e92; --primary-dark: #003366; --secondary: #ff6b00; --success: #2ecc71; --bg-light: #f8f9fa; --text-gray: #64748b; --border: #e2e8f0; }
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE                                     */
+        /* ========================================================================= */
+        :root {
+            --verde: #015249;
+            --verde-osc: #003b35;
+            --verde-med: #026c60;
+            --verde-suave: #eefcf9;
+            --verde-borde: #bcebe1;
+            --primary: #015249;
+            --primary-dark: #003b35;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --whatsapp: #25d366;
+            --whatsapp-dark: #128c7e;
+            --whatsapp-soft: #dcfce7;
+            --bg-canvas: #f3f6f8;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --topbar-height: 92px;
+            --radius: 16px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-hover: 0 18px 30px -8px rgba(1, 82, 73, 0.13), 0 6px 12px -4px rgba(15, 23, 42, 0.05);
+        }
 
-        /* --- NAVBAR --- */
-        .app-header { background: #ffffff; padding: 10px 15px; position: sticky; top: 0; z-index: 50; border-bottom: 2px solid var(--border); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); }
-        .brand-area { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-        .logos { display: flex; align-items: center; gap: 10px; }
-        .logo-img { height: 32px; width: auto; object-fit: contain; }
-        .logo-divider { width: 1px; height: 24px; background-color: #cbd5e1; }
-        .user-info { font-size: 0.8rem; text-align: right; line-height: 1.2; }
-        .user-info strong { color: var(--primary-dark); display: block; }
-        .user-info span { color: var(--text-gray); }
-        .nav-actions { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; }
-        .nav-actions a { text-decoration: none; color: var(--primary); padding: 5px 10px; background: var(--bg-light); border-radius: 6px; border: 1px solid var(--border); }
-        .nav-actions a.text-red { color: #ef4444; border-color: #fca5a5; background: #fef2f2; }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        /* --- CONTENIDO --- */
-        .content-area { flex: 1; padding: 20px; padding-bottom: max(80px, env(safe-area-inset-bottom)); overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; }
-        
-        /* --- MENU MAIN --- */
-        .menu-welcome { margin-bottom: 20px; border-left: 4px solid var(--primary); padding-left: 15px; }
-        .menu-welcome h2 { font-size: 1.5rem; margin: 0; color: var(--primary-dark); font-weight: 800; }
-        .menu-grid { display: grid; gap: 15px; grid-template-columns: 1fr; }
-        .menu-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 25px 20px; text-align: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02); transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-        .menu-card:active { transform: scale(0.98); background: #f1f5f9; }
-        .menu-card.opt-inspeccion { border-left: 5px solid var(--primary); }
-        .menu-card.opt-mantenimiento { border-left: 5px solid var(--secondary); opacity: 0.6; pointer-events: none; }
-        .menu-icon { font-size: 2.5rem; }
-        .menu-title { font-size: 1.1rem; font-weight: 900; color: var(--primary-dark); text-transform: uppercase; }
-        
-        /* --- SYNC STATUS --- */
-        .sync-banner { background: #fffbeb; border: 1px solid #fde68a; color: #d97706; padding: 10px; text-align: center; font-weight: 700; font-size: 0.85rem; border-radius: 8px; margin-bottom: 15px; display: none; }
-        .sync-banner.active { display: block; }
-        .sync-banner.online { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
-        /* --- VISTAS Y FORMULARIOS --- */
-        .hidden { display: none !important; }
-        .view-section { animation: fadeIn 0.3s ease-in-out; display: flex; flex-direction: column; gap: 15px; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .form-group { display: flex; flex-direction: column; gap: 8px; }
-        .form-group label { font-size: 0.9rem; font-weight: 700; color: var(--primary-dark); }
-        .form-control { width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 1rem; outline: none; transition: 0.2s; font-family: inherit; }
-        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,78,146,0.1); }
-        
-        .btn { width: 100%; padding: 16px; border-radius: 12px; font-weight: 900; font-size: 1.1rem; border: none; cursor: pointer; transition: 0.2s; text-align: center; }
-        .btn:active { transform: scale(0.98); }
-        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(0,78,146, 0.3); }
-        .btn-success { background: var(--success); color: white; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3); }
-        .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-        
-        /* --- FOTOGRAFÍA Y FIRMA --- */
-        .photo-capture-area { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; background: white; position: relative; overflow: hidden; }
-        .photo-capture-area input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-        .photo-preview { width: 100%; max-height: 200px; object-fit: contain; margin-top: 10px; display: none; border-radius: 8px; }
-        
-        .signature-pad { border: 2px solid var(--border); border-radius: 12px; background: white; width: 100%; height: 200px; touch-action: none; cursor: crosshair; }
-        
-        /* --- FOOTER --- */
-        .app-footer { background: #1e293b; color: #94a3b8; text-align: center; padding: 15px; font-size: 0.8rem; font-weight: 500; margin-top: auto; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 42% at 50% 0%, rgba(1, 82, 73, 0.09) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE LOGOS                 */
+        /* ========================================================================= */
+        .app-header {
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background: rgba(255, 255, 255, 0.98);
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 36px 10px 36px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 20px;
+        }
+
+        .logos {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .logo-img {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+            transition: transform 0.2s ease;
+        }
+
+        .logo-img.logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .logo-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            flex-shrink: 0;
+        }
+
+        .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .alert-status-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sound-pill {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-light);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .sound-pill:hover {
+            border-color: var(--verde);
+            color: var(--verde);
+        }
+
+        .sound-pill.ready {
+            background: #ecfdf5;
+            border-color: #86efac;
+            color: #15803d;
+        }
+
+        .bell-pill {
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--primary-dark);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 800;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .bell-pill:hover {
+            border-color: var(--verde);
+        }
+
+        .bell-pill.has-new {
+            background: var(--whatsapp-soft);
+            border-color: var(--whatsapp);
+            color: #065f46;
+            animation: pulseWhatsapp 1.8s infinite;
+        }
+
+        .user-info {
+            text-align: right;
+            line-height: 1.25;
+            padding: 8px 15px;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-info strong {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--verde);
+            display: block;
+            font-weight: 800;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-info span {
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 11.5px;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ========================================================================= */
+        /* CONTENEDOR OPERATIVO CENTRAL                                              */
+        /* ========================================================================= */
+        .app-container {
+            width: 100%;
+            max-width: 880px;
+            margin: 28px auto 0 auto;
+            background: var(--surface);
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex: 1 0 auto;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        /* ========================================================================= */
+        /* NOTIFICACIÓN FLOTANTE ESTILO WHATSAPP                                     */
+        /* ========================================================================= */
+        .wa-incoming-toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -160%);
+            width: calc(100% - 24px);
+            max-width: 560px;
+            background: #111b21;
+            color: #ffffff;
+            border-left: 6px solid var(--whatsapp);
+            border-radius: 16px;
+            padding: 14px 16px;
+            z-index: 2200;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.36);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .wa-incoming-toast.visible {
+            transform: translate(-50%, 0);
+        }
+
+        .wa-toast-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .wa-toast-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--whatsapp);
+            color: #052e16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            font-weight: 900;
+        }
+
+        .wa-toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .wa-toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+            color: #86efac;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .wa-toast-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 3px;
+            word-break: break-word;
+        }
+
+        .wa-toast-sub {
+            font-size: 0.81rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+
+        .wa-toast-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .wa-btn-open {
+            background: var(--whatsapp);
+            color: #052e16;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.79rem;
+            cursor: pointer;
+        }
+
+        .wa-btn-close {
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.79rem;
+            cursor: pointer;
+        }
+
+        @keyframes pulseWhatsapp {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        /* ========================================================================= */
+        /* ÁREA DE CONTENIDO Y MENÚ PRINCIPAL                                        */
+        /* ========================================================================= */
+        .content-area {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #ffffff 0%, #fafcfd 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-welcome {
+            margin-bottom: 24px;
+            border-left: 4px solid var(--verde);
+            padding-left: 16px;
+        }
+
+        .menu-welcome h2 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: clamp(1.3rem, 2vw, 1.6rem);
+            margin: 0;
+            color: var(--verde);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .menu-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .menu-card {
+            background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 30px 22px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--verde-borde);
+        }
+
+        .menu-card:active {
+            transform: scale(0.98);
+            background: #f1f5f9;
+        }
+
+        .menu-card.opt-inspeccion {
+            border-top: 4px solid var(--verde);
+        }
+
+        .menu-card.opt-mantenimiento {
+            border-top: 4px solid var(--secondary);
+        }
+
+        .menu-card.opt-mantenimiento.has-alert {
+            border-top: 5px solid var(--whatsapp);
+            border-color: #86efac;
+            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            animation: pulseWhatsapp 2s infinite;
+        }
+
+        .menu-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+            border: 1px solid var(--verde-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 4px;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85);
+        }
+
+        .menu-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+        }
+
+        .menu-subtitle {
+            font-size: 0.83rem;
+            color: var(--text-gray);
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .wa-counter-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 9px;
+            border-radius: 999px;
+            background: var(--whatsapp);
+            color: #052e16;
+            font-size: 0.82rem;
+            font-weight: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(18, 140, 126, 0.35);
+        }
+
+        .wa-counter-badge.visible {
+            display: inline-flex;
+        }
+
+        /* ========================================================================= */
+        /* SYNC STATUS                                                               */
+        /* ========================================================================= */
+        .sync-banner {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+            padding: 12px 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.86rem;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            display: none;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .sync-banner.active {
+            display: block;
+        }
+
+        .sync-banner.online {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+
+        .btn-rescate-sync {
+            margin-top: 10px;
+            display: none;
+            width: 100%;
+            padding: 10px 14px;
+            background: #f59e0b;
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* ========================================================================= */
+        /* BANDEJA DE PQRS ASIGNADOS                                                 */
+        /* ========================================================================= */
+        .pqr-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pqr-cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .pqr-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--verde);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .pqr-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .pqr-card.unread-wa {
+            border-left: 6px solid var(--whatsapp);
+            background: linear-gradient(180deg, #f7fee7 0%, #ffffff 100%);
+            border-color: #86efac;
+        }
+
+        .pqr-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pqr-radicado {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--verde);
+            background: var(--verde-suave);
+            padding: 3px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--verde-borde);
+        }
+
+        .pill-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .pill-nuevo { background: var(--whatsapp); color: #052e16; }
+        .pill-proceso { background: #ffedd5; color: #9a3412; }
+        .pill-sync-wait { background: #fef3c7; color: #92400e; }
+        .pill-propio { background: #dbeafe; color: #1e40af; }
+        .pill-tercero { background: #fef3c7; color: #92400e; }
+        .pill-correctiva { background: #ffe4e6; color: #be123c; }
+        .pill-preventiva { background: #ccfbf1; color: #0f766e; }
+
+        .pqr-activo-box {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+
+        .pqr-meta-line {
+            font-size: 0.84rem;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .pqr-msg-box {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.83rem;
+            color: #1e293b;
+            line-height: 1.45;
+        }
+
+        /* ========================================================================= */
+        /* TARJETA DE CONTEXTO PQR EN EJECUCIÓN                                      */
+        /* ========================================================================= */
+        .contexto-ejecucion-box {
+            background: #f0f9ff;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border: 1px solid #bae6fd;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .contexto-ejecucion-box.modo-pqr {
+            background: var(--verde-suave);
+            border-color: var(--verde-borde);
+        }
+
+        /* ========================================================================= */
+        /* VISTAS, FORMULARIOS Y BOTONES                                             */
+        /* ========================================================================= */
+        .hidden {
+            display: none !important;
+        }
+
+        .view-section {
+            animation: fadeIn 0.25s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sin padding horizontal en .form-group para mantener precisión 1:1 en Canvas */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 0;
+        }
+
+        .form-group label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 11px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: inherit;
+            background: #ffffff;
+            color: var(--text);
+            min-height: 46px;
+        }
+
+        .form-control:hover {
+            border-color: #94a3b8;
+        }
+
+        .form-control:focus {
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .form-control[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .form-actions-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.96rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-sm-action {
+            padding: 11px 16px;
+            font-size: 0.88rem;
+            border-radius: 11px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 18px -4px rgba(1, 82, 73, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, var(--whatsapp-dark) 0%, #0f766e 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 18px -4px rgba(18, 140, 126, 0.3);
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #475569;
+            border: 1.5px solid var(--border-strong);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        /* ========================================================================= */
+        /* FOTOGRAFÍA Y FIRMA TÁCTIL                                                 */
+        /* ========================================================================= */
+        .photo-capture-area {
+            border: 2px dashed var(--border-strong);
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            background: var(--bg-light);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .photo-capture-area:hover {
+            border-color: var(--verde);
+            background: var(--verde-suave);
+        }
+
+        .photo-capture-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            margin-top: 12px;
+            display: none;
+            border-radius: 10px;
+        }
+
+        .signature-pad {
+            border: 2px solid var(--border-strong);
+            border-radius: 14px;
+            background: #ffffff;
+            width: 100%;
+            height: 200px;
+            touch-action: none;
+            cursor: crosshair;
+            display: block;
+            box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.03);
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO EXACTO Y DOCK FLOTANTE INFERIOR                          */
+        /* ========================================================================= */
+        .app-footer {
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            color: #94a3b8;
+            text-align: center;
+            padding: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.95);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn-back {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .dock-btn-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .dock-btn-exit {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .dock-btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN (3 NIVELES: PC, TABLETS Y MÓVILES)                      */
+        /* ========================================================================= */
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .app-header {
+                padding: calc(8px + env(safe-area-inset-top, 0px)) 22px 8px 22px;
+            }
+
+            .logo-img {
+                height: 50px;
+                max-height: 50px;
+                max-width: 175px;
+            }
+
+            .logo-divider {
+                height: 36px;
+            }
+
+            .app-container {
+                max-width: calc(100% - 32px);
+                margin: 20px auto 0 auto;
+            }
+
+            .content-area {
+                padding: 24px;
+            }
+        }
+
+        /* Nivel 3: Smartphones / Móviles (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 64px;
+            }
+
+            .app-header {
+                padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px 14px;
+            }
+
+            .brand-area {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .logos {
+                gap: 10px;
+            }
+
+            .logo-img {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .logo-divider {
+                height: 26px;
+            }
+
+            .header-right-controls {
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+                padding-top: 6px;
+                border-top: 1px dashed var(--border);
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 175px;
+            }
+
+            .user-info strong {
+                font-size: 12.5px;
+            }
+
+            .user-info span {
+                font-size: 10px;
+            }
+
+            .sound-pill,
+            .bell-pill {
+                padding: 6px 10px;
+                font-size: 11.5px;
+            }
+
+            .app-container {
+                max-width: 100%;
+                margin: 0;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                box-shadow: none;
+            }
+
+            .content-area {
+                padding: 20px 16px 28px 16px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .menu-card {
+                padding: 24px 18px;
+                min-height: 168px;
+            }
+
+            .form-control {
+                font-size: 16px !important;
+            }
+
+            .form-actions-row {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+
+            .bqa-bottom-dock {
+                bottom: 12px;
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="app-container">
-        <header class="app-header">
-            <div class="brand-area">
-                <div class="logos">
-                    <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Energix360" class="logo-img">
-                    <div class="logo-divider"></div>
-                    <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" alt="Cliente" class="logo-img" onerror="this.style.display='none'">
+    <!-- NOTIFICACIÓN EMERGENTE ESTILO WHATSAPP (SEÑAL VISUAL + ACCESO RÁPIDO) -->
+    <div id="wa-incoming-toast" class="wa-incoming-toast" role="alert" aria-live="assertive">
+        <div class="wa-toast-top">
+            <div class="wa-toast-avatar">📲</div>
+            <div class="wa-toast-content">
+                <div class="wa-toast-header">
+                    <span>NUEVA ASIGNACIÓN PQR</span>
+                    <span id="wa-toast-time">Ahora</span>
+                </div>
+                <div class="wa-toast-title" id="wa-toast-title">PQR-WA — ACTIVO</div>
+                <div class="wa-toast-sub" id="wa-toast-sub">Cliente asignado para intervención en campo</div>
+            </div>
+        </div>
+        <div class="wa-toast-actions">
+            <button type="button" class="wa-btn-close" onclick="ocultarToastWhatsapp()">Cerrar</button>
+            <button type="button" class="wa-btn-open" onclick="irABandejaDesdeAlerta()">Ver y Ejecutar ➡</button>
+        </div>
+    </div>
+
+    <!-- NAVBAR CORPORATIVO FULL-WIDTH (REGLA 6) -->
+    <header class="app-header">
+        <div class="brand-area">
+            <div class="logos">
+                <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Energix360" class="logo-img" onerror="this.style.display='none'">
+                <div class="logo-divider" id="logoDividerOper"></div>
+                <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" alt="Cliente" class="logo-img logo-cliente" onerror="this.style.display='none'; var d=document.getElementById('logoDividerOper'); if(d) d.style.display='none';">
+            </div>
+            <div class="header-right-controls">
+                <div class="alert-status-bar">
+                    <button type="button" id="btn-sound-status" class="sound-pill" onclick="activarYProbarSonidoManual()" title="Estado de alerta sonora">
+                        🔔 Activar Sonido
+                    </button>
+                    <button type="button" id="btn-bell-pqrs" class="bell-pill" onclick="abrirBandejaPqrsDesdeHeader()" title="PQRs asignados">
+                        📲 <span id="lbl-header-pqr-count">0</span>
+                    </button>
                 </div>
                 <div class="user-info">
                     <strong>{{ usuario }}</strong>
                     <span>{{ empresa }}</span>
                 </div>
             </div>
-            <div class="nav-actions">
-                <a href="/hub_administracion/dashboard">⬅ Volver al Hub</a>
-                <a href="/logout" class="text-red">Salir</a>
-            </div>
-        </header>
+        </div>
+    </header>
 
+    <div class="app-container">
         <div class="content-area">
             <input type="hidden" id="csrf_token" value="{{ csrf_token() }}">
+
             <div id="sync-status" class="sync-banner">
                 <span id="sync-msg">Trabajando Offline. Hay datos pendientes por sincronizar.</span>
-                <button id="btn-rescate" onclick="forzarSincronizacionRescate()" style="margin-top: 10px; display: none; width: 100%; padding: 8px; background: #f59e0b; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Forzar Sincronización (Comprimir Reporte)</button>
+                <button type="button" id="btn-rescate" class="btn-rescate-sync" onclick="forzarSincronizacionRescate()">
+                    Forzar Sincronización (Comprimir Reporte)
+                </button>
             </div>
-            <!-- VISTA: MENÚ PRINCIPAL -->
+
+            <!-- VISTA 1: MENÚ PRINCIPAL -->
             <div id="view-menu" class="view-section">
                 <div class="menu-welcome">
                     <h2>Módulo Operador</h2>
-                    <p style="color:var(--text-gray); font-weight:500; margin:5px 0 0 0;">Gestión de Mantenimiento e Inspecciones</p>
+                    <p style="color:var(--text-gray); font-weight:500; margin:5px 0 0 0; font-size:0.9rem;">Gestión de PQRs, Mantenimiento e Inspecciones</p>
                 </div>
                 <div class="menu-grid">
+                    <div class="menu-card opt-mantenimiento" id="card-menu-pqr" onclick="abrirVistaBandejaPqrs()">
+                        <span id="badge-menu-pqr" class="wa-counter-badge">0</span>
+                        <span class="menu-icon">🔧</span>
+                        <span class="menu-title">Ejecutar PQR / Mantenimiento</span>
+                        <span class="menu-subtitle" id="lbl-subtitulo-pqr">Consultando asignaciones en tiempo real...</span>
+                    </div>
+
                     <div class="menu-card opt-inspeccion" onclick="iniciarInspeccion()">
                         <span class="menu-icon">📋</span>
                         <span class="menu-title">Registrar Inspección</span>
-                    </div>
-                    <div class="menu-card opt-mantenimiento">
-                        <span class="menu-icon">🔧</span>
-                        <span class="menu-title">Registrar Mantenimiento</span>
-                        <span style="font-size:0.75rem; color:var(--text-gray);">(Próximamente)</span>
+                        <span class="menu-subtitle">Inspección general sin radicado previo</span>
                     </div>
                 </div>
             </div>
 
-            <!-- VISTA: DATOS DEL CLIENTE -->
+            <!-- VISTA 2: BANDEJA DE PQRS Y ÓRDENES ASIGNADAS AL OPERADOR -->
+            <div id="view-pqrs" class="view-section hidden">
+                <div class="pqr-list-header">
+                    <div>
+                        <h3 style="color: var(--primary-dark); margin: 0; font-weight: 800;">PQRs y Órdenes Asignadas</h3>
+                        <small style="color: var(--text-gray); font-weight: 600;" id="lbl-estado-pulso">Sincronización en línea activa</small>
+                    </div>
+                    <button type="button" class="btn btn-secondary" style="width: auto; padding: 8px 14px; font-size: 0.82rem;" onclick="forzarRefrescoBandejaPqrs(false)">
+                        🔄 Actualizar
+                    </button>
+                </div>
+
+                <div id="contenedor-tarjetas-pqr" class="pqr-cards-container">
+                    <div style="text-align: center; padding: 30px 15px; color: var(--text-gray); background: white; border-radius: 12px; border: 1px solid var(--border);">
+                        Cargando órdenes asignadas...
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="mostrarVista('view-menu')">⬅ Volver al Menú Operador</button>
+            </div>
+
+            <!-- VISTA 3: DATOS DEL CLIENTE (MODO INSPECCIÓN GENERAL SIN PQR) -->
             <div id="view-cliente" class="view-section hidden">
-                <h3 style="color: var(--primary-dark); margin: 0 0 10px 0;">Datos del Cliente</h3>
+                <h3 style="color: var(--primary-dark); margin: 0 0 4px 0; font-weight: 800;">Datos del Cliente</h3>
+
                 <div class="form-group">
-                    <label>Nombre de la Empresa Cliente</label>
+                    <label>Condición del Cliente *</label>
+                    <select id="sel-cliente-propiedad" class="form-control" onchange="ajustarCondicionClienteLibre()">
+                        <option value="TERCEROS">TERCERO (Empresa Cliente Externa)</option>
+                        <option value="PROPIO">PROPIO ({{ empresa }})</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre de la Empresa Cliente *</label>
                     <input type="text" id="inp-cliente-nombre" class="form-control" placeholder="Ej. Constructora ABC S.A.S.">
                 </div>
+
                 <div class="form-group">
                     <label>Ubicación / Área</label>
                     <input type="text" id="inp-cliente-ubicacion" class="form-control" placeholder="Ej. Sede Norte - Piso 2">
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <button class="btn btn-secondary" onclick="mostrarVista('view-menu')">Cancelar</button>
-                    <button class="btn btn-primary" onclick="guardarClienteYContinuar()">Siguiente ➡</button>
+
+                <div class="form-actions-row">
+                    <button type="button" class="btn btn-secondary" onclick="mostrarVista('view-menu')">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarClienteYContinuar()">Siguiente ➡</button>
                 </div>
             </div>
 
-            <!-- VISTA: CAPTURA DE ÍTEMS (MODAL/FLUJO ITERATIVO) -->
+            <!-- VISTA 4: CAPTURA DE ÍTEMS / EJECUCIÓN DE PQR -->
             <div id="view-items" class="view-section hidden">
-                <div style="background: #e0f2fe; padding: 15px; border-radius: 12px; border: 1px solid #bae6fd;">
-                    <strong style="color: #0369a1; display: block; font-size: 0.85rem;">CLIENTE ACTUAL:</strong>
-                    <span id="lbl-cliente-actual" style="color: #0c4a6e; font-weight: 900; font-size: 1.1rem;">---</span>
+                <div id="box-contexto-actual" class="contexto-ejecucion-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <strong id="lbl-titulo-contexto" style="color: #0369a1; font-size: 0.8rem; text-transform: uppercase;">CLIENTE ACTUAL:</strong>
+                        <span id="badge-contexto-pqr" class="pill-tag pill-propio hidden">PQR</span>
+                    </div>
+                    <span id="lbl-cliente-actual" style="color: var(--verde-osc); font-weight: 800; font-size: 1.05rem;">---</span>
+                    <div id="bloque-resumen-pqr-activo" class="hidden" style="border-top: 1px dashed var(--verde-borde); padding-top: 7px; margin-top: 3px; font-size: 0.82rem; color: #064e3b; line-height: 1.45;"></div>
                 </div>
 
-                <h3 style="color: var(--primary-dark); margin: 0;">Detalle de Inspección</h3>
-                
+                <h3 id="titulo-vista-items" style="color: var(--primary-dark); margin: 0; font-weight: 800;">Detalle de Inspección</h3>
+
                 <div class="form-group">
-                    <label>Ítem inspeccionado</label>
+                    <label id="lbl-campo-item">Ítem inspeccionado / Activo intervenido</label>
                     <input type="text" id="inp-item-nombre" class="form-control" placeholder="Ej. Extintor PWD-01, Tablero Eléctrico...">
                 </div>
-                
+
                 <div class="form-group">
-                    <label>Hallazgo / Estado</label>
+                    <label>Hallazgo / Estado post-intervención</label>
                     <select id="sel-item-hallazgo" class="form-control">
                         <option value="">Seleccione un estado...</option>
                         <option value="OPTIMO">Óptimo / Operativo</option>
+                        <option value="MANTENIMIENTO_EJECUTADO">Mantenimiento Ejecutado - Operativo</option>
                         <option value="REQUIERE_MANTENIMIENTO">Requiere Mantenimiento Preventivo</option>
                         <option value="AVERIADO">Averiado / Fuera de Servicio</option>
-                        <option value="FALTA_PIEZA">Pieza Faltante</option>
+                        <option value="FALTA_PIEZA">Pendiente Repuesto / Pieza Faltante</option>
                         <option value="RIESGO_CRITICO">Riesgo Crítico - Acción Inmediata</option>
                     </select>
                 </div>
+
                 <div class="form-group">
-                    <label>Observaciones (Opcional)</label>
-                    <textarea id="inp-item-observaciones" class="form-control" rows="2" placeholder="Detalles adicionales del hallazgo..."></textarea>
+                    <label>Observaciones / Actividades Realizadas</label>
+                    <textarea id="inp-item-observaciones" class="form-control" rows="3" placeholder="Describa los trabajos ejecutados, pruebas o detalles del hallazgo..."></textarea>
                 </div>
+
                 <div class="form-group">
                     <label>Evidencia Fotográfica (Obligatorio)</label>
                     <div class="photo-capture-area">
@@ -175,23 +1230,29 @@
                     </div>
                 </div>
 
-                <button class="btn btn-primary" style="margin-top: 10px;" onclick="terminarItem()">Terminar Ítem</button>
+                <div class="form-actions-row">
+                    <button type="button" class="btn btn-secondary" onclick="cancelarInspeccionCompleta()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="terminarItem()">Terminar Ítem</button>
+                </div>
             </div>
 
-            <!-- VISTA: CIERRE Y FIRMA -->
+            <!-- VISTA 5: CIERRE Y FIRMAS -->
             <div id="view-cierre" class="view-section hidden">
-                <h3 style="color: var(--primary-dark); margin: 0;">Cierre de Inspección</h3>
-                <p style="font-size: 0.9rem; color: var(--text-gray); margin-top: 0;">Ítems registrados: <strong id="lbl-total-items">0</strong></p>
+                <h3 id="titulo-vista-cierre" style="color: var(--primary-dark); margin: 0; font-weight: 800;">Cierre de Inspección</h3>
+                <p style="font-size: 0.9rem; color: var(--text-gray); margin-top: 0;">
+                    Ítems registrados: <strong id="lbl-total-items">0</strong>
+                    <span id="lbl-cierre-radicado" style="margin-left: 8px; font-family: monospace; color: var(--primary); font-weight: 800;"></span>
+                </p>
 
                 <div class="form-group">
-                    <label>Nombre del Encargado (Cliente)</label>
-                    <input type="text" id="inp-encargado-nombre" class="form-control" placeholder="Nombre de quien recibe la inspección">
+                    <label>Nombre del Encargado (Cliente / Área)</label>
+                    <input type="text" id="inp-encargado-nombre" class="form-control" placeholder="Nombre de quien recibe el servicio o inspección">
                 </div>
 
                 <div class="form-group">
                     <label>Firma del Encargado</label>
                     <canvas id="canvas-firma" class="signature-pad"></canvas>
-                    <button class="btn btn-secondary" style="padding: 8px; font-size: 0.9rem; margin-top: 5px;" onclick="limpiarFirma()">Limpiar Firma</button>
+                    <button type="button" class="btn btn-secondary" style="padding: 9px; font-size: 0.88rem; margin-top: 4px;" onclick="limpiarFirma()">Limpiar Firma</button>
                 </div>
 
                 <div class="form-group">
@@ -203,69 +1264,767 @@
                         <img id="preview-encargado-foto" class="photo-preview" alt="Vista previa">
                     </div>
                 </div>
+
                 <div class="form-group">
                     <label>Firma del Operador (Obligatorio)</label>
                     <canvas id="canvas-firma-operador" class="signature-pad"></canvas>
-                    <button class="btn btn-secondary" style="padding: 8px; font-size: 0.9rem; margin-top: 5px;" onclick="limpiarFirmaOperador()">Limpiar Firma Operador</button>
+                    <button type="button" class="btn btn-secondary" style="padding: 9px; font-size: 0.88rem; margin-top: 4px;" onclick="limpiarFirmaOperador()">Limpiar Firma Operador</button>
                 </div>
 
-                <div style="display: flex; gap: 10px; margin-top: 20px;">
-                    <button class="btn btn-secondary" onclick="cancelarInspeccionCompleta()">Descartar Todo</button>
-                    <button class="btn btn-success" onclick="finalizarYGuardarInspeccion()">GUARDAR INSPECCIÓN</button>
+                <div class="form-actions-row" style="margin-top: 16px;">
+                    <button type="button" class="btn btn-secondary" onclick="cancelarInspeccionCompleta()">Descartar Todo</button>
+                    <button type="button" id="btn-guardar-final" class="btn btn-success" onclick="finalizarYGuardarInspeccion()">GUARDAR INFORME</button>
                 </div>
             </div>
-
         </div>
 
+        <!-- FOOTER NORMATIVO EXACTO (REGLA 6) -->
         <footer class="app-footer">
             BQA-ONE © 2026 |
         </footer>
     </div>
 
-    <script>
-        // --- ESTADO DE LA APLICACIÓN ---
-        let inspeccionActual = {
-            id_local: null,
-            cliente: '',
-            ubicacion: '',
-            fecha: '',
-            latitud: null,
-            longitud: null,
-            items: [],
-            encargado_nombre: '',
-            firma_base64: '',
-            firma_operador_base64: '',
-            foto_encargado_base64: ''
-        };
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="dock-btn dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" class="dock-btn dock-btn-exit">Salir</a>
+    </nav>
 
-        // --- NAVEGACIÓN ---
+    <script>
+        // =========================================================================
+        // CONTEXTO MULTI-TENANT Y CLAVES AISLADAS EN ALMACENAMIENTO LOCAL
+        // =========================================================================
+        const EMPRESA_NOMBRE_SESION = {{ empresa | tojson }};
+        const NIT_SESION = {{ nit | tojson }};
+        const OPERADOR_CLAVE = {{ (operador_uid or usuario) | tojson }};
+        const TITULO_DOCUMENTO_BASE = 'Operador Mantenimiento - BQA-ONE';
+
+        const STORAGE_KEY_VISTOS = `bqa_pqr_alertados_${NIT_SESION}_${OPERADOR_CLAVE}`;
+        const STORAGE_KEY_LEIDOS = `bqa_pqr_abiertos_${NIT_SESION}_${OPERADOR_CLAVE}`;
+        const STORAGE_KEY_CACHE_PQRS = `bqa_pqr_cache_${NIT_SESION}_${OPERADOR_CLAVE}`;
+
+        function getCsrfToken() {
+            return document.getElementById('csrf_token')?.value ||
+                   document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        }
+
+        function escHtml(valor) {
+            return String(valor ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function construirUrlSinCache(url) {
+            const sep = url.includes('?') ? '&' : '?';
+            return `${url}${sep}_t=${Date.now()}`;
+        }
+
+        function leerMapaStorage(clave) {
+            try {
+                const raw = localStorage.getItem(clave);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function guardarMapaStorage(clave, obj) {
+            try {
+                localStorage.setItem(clave, JSON.stringify(obj));
+            } catch (_) {}
+        }
+
+        // =========================================================================
+        // MOTOR DE NOTIFICACIÓN SONORA Y VISUAL ESTILO WHATSAPP (WEB AUDIO API)
+        // =========================================================================
+        let audioCtxGlobal = null;
+        let audioDesbloqueado = false;
+        let toastTimeoutId = null;
+
+        function asegurarAudioContext() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!audioCtxGlobal) {
+                audioCtxGlobal = new AudioCtx();
+            }
+            if (audioCtxGlobal.state === 'suspended') {
+                audioCtxGlobal.resume().catch(() => {});
+            }
+            if (audioCtxGlobal.state === 'running') {
+                marcarSonidoListoUI();
+            }
+            return audioCtxGlobal;
+        }
+
+        function marcarSonidoListoUI() {
+            audioDesbloqueado = true;
+            const btn = document.getElementById('btn-sound-status');
+            if (btn) {
+                btn.classList.add('ready');
+                btn.textContent = '🔔 Sonido Activo';
+            }
+        }
+
+        function desbloquearAudioPorInteraccion() {
+            if (audioDesbloqueado && audioCtxGlobal && audioCtxGlobal.state === 'running') return;
+            const ctx = asegurarAudioContext();
+            if (!ctx) return;
+            ctx.resume().then(() => {
+                marcarSonidoListoUI();
+            }).catch(() => {});
+        }
+
+        ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, desbloquearAudioPorInteraccion, { passive: true });
+        });
+
+        function reproducirTonoWhatsapp() {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate([220, 100, 280]);
+                }
+            } catch (_) {}
+
+            try {
+                const ctx = asegurarAudioContext();
+                if (!ctx) return;
+
+                const tocarParNotas = (offsetBase) => {
+                    const t0 = ctx.currentTime + offsetBase;
+
+                    // Nota 1: Sol5 (783.99 Hz)
+                    const osc1 = ctx.createOscillator();
+                    const gain1 = ctx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(783.99, t0);
+                    gain1.gain.setValueAtTime(0.001, t0);
+                    gain1.gain.exponentialRampToValueAtTime(0.28, t0 + 0.02);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+                    osc1.connect(gain1);
+                    gain1.connect(ctx.destination);
+                    osc1.start(t0);
+                    osc1.stop(t0 + 0.17);
+
+                    // Nota 2: Re6 (1174.66 Hz) - intervalo ascendente limpio estilo mensajería
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(1174.66, t0 + 0.13);
+                    gain2.gain.setValueAtTime(0.001, t0 + 0.13);
+                    gain2.gain.exponentialRampToValueAtTime(0.32, t0 + 0.16);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.start(t0 + 0.13);
+                    osc2.stop(t0 + 0.46);
+                };
+
+                tocarParNotas(0);
+                tocarParNotas(0.55);
+            } catch (e) {
+                console.warn('No fue posible reproducir alerta sonora:', e);
+            }
+        }
+
+        function activarYProbarSonidoManual() {
+            const ctx = asegurarAudioContext();
+            if (ctx) {
+                ctx.resume().then(() => {
+                    marcarSonidoListoUI();
+                    reproducirTonoWhatsapp();
+                }).catch(() => {});
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        }
+
+        function mostrarAlertaEntranteWhatsapp(asig, cantidadNuevas) {
+            reproducirTonoWhatsapp();
+
+            const toast = document.getElementById('wa-incoming-toast');
+            const lblTitle = document.getElementById('wa-toast-title');
+            const lblSub = document.getElementById('wa-toast-sub');
+            const lblTime = document.getElementById('wa-toast-time');
+
+            const ahora = new Date();
+            lblTime.textContent = ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+            if (cantidadNuevas > 1) {
+                lblTitle.textContent = `¡${cantidadNuevas} Nuevas PQRs Asignadas!`;
+                lblSub.textContent = `Última: ${asig.radicado_pqr} • ${asig.nombre_activo} — ${asig.cliente_identificado}`;
+            } else {
+                lblTitle.textContent = `${asig.radicado_pqr} • ${asig.nombre_activo}`;
+                lblSub.textContent = `${asig.cliente_identificado} (${asig.ubicacion || 'Sede asignada'})`;
+            }
+
+            toast.classList.add('visible');
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                ocultarToastWhatsapp();
+            }, 11000);
+
+            if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(`Nueva PQR: ${asig.radicado_pqr}`, {
+                        body: `${asig.nombre_activo} - ${asig.cliente_identificado}`,
+                        tag: `pqr-${asig.id_orden_maestra}`
+                    });
+                } catch (_) {}
+            }
+        }
+
+        function ocultarToastWhatsapp() {
+            const toast = document.getElementById('wa-incoming-toast');
+            if (toast) toast.classList.remove('visible');
+        }
+
+        function estaCapturandoEnCampo() {
+            const vistaItems = !document.getElementById('view-items').classList.contains('hidden');
+            const vistaCierre = !document.getElementById('view-cierre').classList.contains('hidden');
+            return vistaItems || vistaCierre;
+        }
+
+        function irABandejaDesdeAlerta() {
+            ocultarToastWhatsapp();
+            abrirBandejaPqrsDesdeHeader();
+        }
+
+        function abrirBandejaPqrsDesdeHeader() {
+            if (estaCapturandoEnCampo()) {
+                if (!window.confirm('¿Está seguro de salir hacia la bandeja de PQRs? Se descartará el levantamiento actual no guardado.')) {
+                    return;
+                }
+                inspeccionActual = crearEstadoVacioInspeccion();
+            }
+            abrirVistaBandejaPqrs();
+        }
+
+        // =========================================================================
+        // PULSO ADAPTATIVO DE ALTA CONCURRENCIA + LECTURA SIN CACHÉ EN LÍNEA
+        // =========================================================================
+        let asignacionesActuales = [];
+        let ordenesPendientesSyncSet = new Set();
+        let ultimaVersionPulso = null;
+        let timerPulsoId = null;
+        let consultandoPulso = false;
+        let fallosConsecutivosPulso = 0;
+
+        function cargarCacheLocalPqrs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CACHE_PQRS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        asignacionesActuales = parsed;
+                        actualizarIndicadoresBandejaUI();
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function guardarCacheLocalPqrs(lista) {
+            try {
+                localStorage.setItem(STORAGE_KEY_CACHE_PQRS, JSON.stringify(lista));
+            } catch (_) {}
+        }
+
+        function calcularProximoIntervaloPulso() {
+            // Pulso ágil en primer plano con jitter aleatorio para evitar ráfagas simultáneas
+            const base = document.hidden ? 20000 : 4500;
+            const penalizacion = fallosConsecutivosPulso > 0
+                ? Math.min(32000, Math.pow(2, fallosConsecutivosPulso) * 2000)
+                : 0;
+            const jitter = Math.floor(Math.random() * 1800);
+            return base + penalizacion + jitter;
+        }
+
+        function programarSiguientePulso(delayForzado = null) {
+            if (timerPulsoId) clearTimeout(timerPulsoId);
+            const espera = delayForzado !== null ? delayForzado : calcularProximoIntervaloPulso();
+            timerPulsoId = setTimeout(ejecutarCicloPulsoPqrs, espera);
+        }
+
+        async function fetchConTimeout(url, opciones = {}, timeoutMs = 8500) {
+            const controller = new AbortController();
+            const idTimeout = setTimeout(() => controller.abort(), timeoutMs);
+            const metodo = (opciones.method || 'GET').toUpperCase();
+            const urlFinal = metodo === 'GET' ? construirUrlSinCache(url) : url;
+
+            const cabecerasBase = {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache',
+                ...(opciones.headers || {})
+            };
+
+            try {
+                return await fetch(urlFinal, {
+                    ...opciones,
+                    cache: 'no-store',
+                    headers: cabecerasBase,
+                    signal: controller.signal
+                });
+            } finally {
+                clearTimeout(idTimeout);
+            }
+        }
+
+        async function refrescarSetOrdenesPendientesSync() {
+            try {
+                const cola = await obtenerPendientes();
+                const nuevoSet = new Set();
+                cola.forEach(item => {
+                    if (item && item.id_orden_maestra) {
+                        nuevoSet.add(Number(item.id_orden_maestra));
+                    }
+                });
+                ordenesPendientesSyncSet = nuevoSet;
+            } catch (_) {
+                ordenesPendientesSyncSet = new Set();
+            }
+        }
+
+        async function ejecutarCicloPulsoPqrs() {
+            if (!navigator.onLine) {
+                const lblPulso = document.getElementById('lbl-estado-pulso');
+                if (lblPulso) lblPulso.textContent = 'Modo Offline — mostrando caché local';
+                programarSiguientePulso(10000);
+                return;
+            }
+
+            if (consultandoPulso) {
+                programarSiguientePulso();
+                return;
+            }
+
+            consultandoPulso = true;
+            try {
+                const resp = await fetchConTimeout('/api/mantenimiento/operador/pulso_pqrs');
+                if (!resp.ok) throw new Error('Pulso no disponible');
+
+                const pulso = await resp.json();
+                fallosConsecutivosPulso = 0;
+
+                if (pulso.status === 'ok' && pulso.version !== ultimaVersionPulso) {
+                    await descargarDetalleMisPqrs(pulso.version);
+                }
+
+                const lblPulso = document.getElementById('lbl-estado-pulso');
+                if (lblPulso) lblPulso.textContent = 'Conectado en tiempo real';
+            } catch (_) {
+                fallosConsecutivosPulso = Math.min(fallosConsecutivosPulso + 1, 5);
+            } finally {
+                consultandoPulso = false;
+                programarSiguientePulso();
+            }
+        }
+
+        async function descargarDetalleMisPqrs(versionEsperada = null) {
+            await refrescarSetOrdenesPendientesSync();
+            const resp = await fetchConTimeout('/api/mantenimiento/operador/mis_pqrs', {}, 10000);
+
+            if (!resp.ok) throw new Error('Error consultando PQRs asignados');
+            const data = await resp.json();
+            if (data.status !== 'ok') return;
+
+            ultimaVersionPulso = data.version || versionEsperada;
+            asignacionesActuales = Array.isArray(data.asignaciones) ? data.asignaciones : [];
+            guardarCacheLocalPqrs(asignacionesActuales);
+
+            evaluarNuevasAsignacionesParaNotificar(asignacionesActuales);
+            actualizarIndicadoresBandejaUI();
+
+            if (!document.getElementById('view-pqrs').classList.contains('hidden')) {
+                renderizarTarjetasPqrs();
+            }
+        }
+
+        function evaluarNuevasAsignacionesParaNotificar(lista) {
+            const mapaAlertados = leerMapaStorage(STORAGE_KEY_VISTOS);
+            const mapaLeidos = leerMapaStorage(STORAGE_KEY_LEIDOS);
+            const nuevasDetectadas = [];
+            const idsActivosAhora = new Set();
+
+            lista.forEach(a => {
+                const idOrd = String(a.id_orden_maestra);
+                idsActivosAhora.add(idOrd);
+                if (ordenesPendientesSyncSet.has(Number(a.id_orden_maestra))) {
+                    return;
+                }
+                const firmaAlerta = `${a.id_orden_maestra}:${a.radicado_pqr}:${a.fecha_asignacion || ''}`;
+                if (mapaAlertados[idOrd] !== firmaAlerta && a.estado_orden === 'ASIGNADO') {
+                    nuevasDetectadas.push(a);
+                    mapaAlertados[idOrd] = firmaAlerta;
+                    delete mapaLeidos[idOrd];
+                } else if (!mapaAlertados[idOrd]) {
+                    mapaAlertados[idOrd] = firmaAlerta;
+                }
+            });
+
+            // Limpiar llaves viejas ya cerradas para mantener localStorage liviano
+            Object.keys(mapaAlertados).forEach(k => {
+                if (!idsActivosAhora.has(k)) delete mapaAlertados[k];
+            });
+            Object.keys(mapaLeidos).forEach(k => {
+                if (!idsActivosAhora.has(k)) delete mapaLeidos[k];
+            });
+
+            guardarMapaStorage(STORAGE_KEY_VISTOS, mapaAlertados);
+            guardarMapaStorage(STORAGE_KEY_LEIDOS, mapaLeidos);
+
+            if (nuevasDetectadas.length > 0) {
+                mostrarAlertaEntranteWhatsapp(nuevasDetectadas[0], nuevasDetectadas.length);
+            }
+        }
+
+        function actualizarIndicadoresBandejaUI() {
+            const mapaLeidos = leerMapaStorage(STORAGE_KEY_LEIDOS);
+            const disponibles = asignacionesActuales.filter(a => !ordenesPendientesSyncSet.has(Number(a.id_orden_maestra)));
+            const totalActivas = disponibles.length;
+            const noLeidas = disponibles.filter(a => a.estado_orden === 'ASIGNADO' && !mapaLeidos[String(a.id_orden_maestra)]).length;
+
+            const badgeMenu = document.getElementById('badge-menu-pqr');
+            const cardMenu = document.getElementById('card-menu-pqr');
+            const subMenu = document.getElementById('lbl-subtitulo-pqr');
+            const bellHeader = document.getElementById('btn-bell-pqrs');
+            const bellCount = document.getElementById('lbl-header-pqr-count');
+
+            if (bellCount) bellCount.textContent = String(totalActivas);
+
+            if (totalActivas > 0) {
+                badgeMenu.textContent = String(totalActivas);
+                badgeMenu.classList.add('visible');
+                if (noLeidas > 0) {
+                    cardMenu.classList.add('has-alert');
+                    bellHeader.classList.add('has-new');
+                    subMenu.textContent = `¡${noLeidas} nueva(s) sin abrir! • ${totalActivas} orden(es) activa(s)`;
+                    document.title = `(${noLeidas}) ¡Nueva PQR! - ${TITULO_DOCUMENTO_BASE}`;
+                } else {
+                    cardMenu.classList.remove('has-alert');
+                    bellHeader.classList.remove('has-new');
+                    subMenu.textContent = `${totalActivas} orden(es) asignada(s) lista(s) para ejecutar`;
+                    document.title = `(${totalActivas}) ${TITULO_DOCUMENTO_BASE}`;
+                }
+            } else {
+                badgeMenu.classList.remove('visible');
+                cardMenu.classList.remove('has-alert');
+                bellHeader.classList.remove('has-new');
+                subMenu.textContent = 'Sin PQRs pendientes en este momento';
+                document.title = TITULO_DOCUMENTO_BASE;
+            }
+        }
+
+        async function abrirVistaBandejaPqrs() {
+            mostrarVista('view-pqrs');
+            await refrescarSetOrdenesPendientesSync();
+            renderizarTarjetasPqrs();
+
+            // Marcar como vistas visualmente las tarjetas actuales al abrir la bandeja
+            const mapaLeidos = leerMapaStorage(STORAGE_KEY_LEIDOS);
+            asignacionesActuales.forEach(a => {
+                mapaLeidos[String(a.id_orden_maestra)] = true;
+            });
+            guardarMapaStorage(STORAGE_KEY_LEIDOS, mapaLeidos);
+            actualizarIndicadoresBandejaUI();
+
+            if (navigator.onLine) {
+                await forzarRefrescoBandejaPqrs(true);
+            }
+        }
+
+        async function forzarRefrescoBandejaPqrs(silencioso = false) {
+            if (!navigator.onLine) {
+                if (!silencioso) alert('Sin conexión a internet. Se muestran las PQRs almacenadas en la terminal.');
+                renderizarTarjetasPqrs();
+                return;
+            }
+            try {
+                ultimaVersionPulso = null;
+                await descargarDetalleMisPqrs();
+            } catch (e) {
+                if (!silencioso) console.warn('No se pudo actualizar bandeja:', e);
+            }
+        }
+
+        function renderizarTarjetasPqrs() {
+            const cont = document.getElementById('contenedor-tarjetas-pqr');
+            if (!cont) return;
+
+            if (asignacionesActuales.length === 0) {
+                cont.innerHTML = `
+                    <div style="text-align: center; padding: 32px 18px; color: var(--text-gray); background: white; border-radius: 12px; border: 1px solid var(--border);">
+                        <div style="font-size: 2.2rem; margin-bottom: 8px;">✅</div>
+                        <strong style="color: var(--primary-dark); display: block; margin-bottom: 4px;">No tienes PQRs pendientes</strong>
+                        Cuando el Controlador de Mantenimiento te asigne un PQR, recibirás una alerta sonora y aparecerá aquí de inmediato.
+                    </div>
+                `;
+                return;
+            }
+
+            const mapaLeidos = leerMapaStorage(STORAGE_KEY_LEIDOS);
+
+            cont.innerHTML = asignacionesActuales.map(a => {
+                const enColaOffline = ordenesPendientesSyncSet.has(Number(a.id_orden_maestra));
+                const esNueva = (a.estado_orden === 'ASIGNADO') && !mapaLeidos[String(a.id_orden_maestra)] && !enColaOffline;
+                const clsProp = a.propiedad === 'PROPIO' ? 'pill-propio' : 'pill-tercero';
+                const clsInt = a.tipo_intervencion === 'PREVENTIVA' ? 'pill-preventiva' : 'pill-correctiva';
+
+                let badgeEstadoHtml = '';
+                if (enColaOffline) {
+                    badgeEstadoHtml = '<span class="pill-tag pill-sync-wait">⏳ Pendiente Sincronizar</span>';
+                } else if (esNueva || a.estado_orden === 'ASIGNADO') {
+                    badgeEstadoHtml = '<span class="pill-tag pill-nuevo">● NUEVA ASIGNACIÓN</span>';
+                } else {
+                    badgeEstadoHtml = '<span class="pill-tag pill-proceso">🔧 EN EJECUCIÓN</span>';
+                }
+
+                const bloqueInstruccion = a.instrucciones_controlador
+                    ? `<div class="pqr-msg-box" style="background:#fffbeb; border-color:#fde68a;"><strong>📋 Instrucción Controlador:</strong> ${escHtml(a.instrucciones_controlador)}</div>`
+                    : '';
+
+                return `
+                    <div class="pqr-card ${esNueva ? 'unread-wa' : ''}">
+                        <div class="pqr-card-top">
+                            <span class="pqr-radicado">${escHtml(a.radicado_pqr)}</span>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                ${badgeEstadoHtml}
+                                <span class="pill-tag ${clsInt}">${escHtml(a.tipo_intervencion)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pqr-activo-box">
+                            🏭 ${escHtml(a.nombre_activo)}
+                            <small style="font-weight:700; color:var(--text-gray);">(${escHtml(a.clase_activo)})</small>
+                        </div>
+
+                        <div class="pqr-meta-line">
+                            <span class="pill-tag ${clsProp}" style="margin-right:5px;">${escHtml(a.tipo_cliente_etiqueta)}</span>
+                            <strong>${escHtml(a.cliente_identificado)}</strong><br>
+                            📍 <strong>Ubicación / Sede:</strong> ${escHtml(a.ubicacion || 'Sede Principal')}<br>
+                            🕒 <strong>Asignado:</strong> ${escHtml(a.fecha_asignacion || 'Reciente')}
+                            ${a.nombre_reportante ? `<br>👤 <strong>Reportó:</strong> ${escHtml(a.nombre_reportante)} ${a.telefono_whatsapp ? '(' + escHtml(a.telefono_whatsapp) + ')' : ''}` : ''}
+                        </div>
+
+                        <div class="pqr-msg-box">
+                            <strong>💬 Solicitud / Novedad PQR:</strong><br>
+                            ${escHtml(a.mensaje_pqr || a.descripcion_orden || 'Intervención técnica asignada')}
+                        </div>
+                        ${bloqueInstruccion}
+
+                        ${enColaOffline
+                            ? `<button type="button" class="btn btn-secondary btn-sm-action" onclick="intentarSincronizacion()">🔄 Subir Acta Pendiente Ahora</button>`
+                            : `<button type="button" class="btn btn-whatsapp btn-sm-action" onclick="confirmarEIniciarEjecucionPqr(${a.id_orden_maestra})">▶ Ejecutar PQR y Generar Informe</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Listener de visibilidad y red para reacción instantánea al desbloquear el celular
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                programarSiguientePulso(120);
+            }
+        });
+
+        // =========================================================================
+        // ESTADO DEL LEVANTAMIENTO / EJECUCIÓN ACTUAL
+        // =========================================================================
+        function crearEstadoVacioInspeccion() {
+            return {
+                id_local: null,
+                es_ejecucion_pqr: false,
+                id_orden_maestra: null,
+                id_pqr: null,
+                radicado_pqr: null,
+                propiedad: null,
+                id_cliente_empresa: null,
+                cliente_empresa: null,
+                nombre_activo: null,
+                clase_activo: null,
+                tipo_intervencion: null,
+                detalle_pqr: null,
+                cliente: '',
+                ubicacion: '',
+                fecha: '',
+                latitud: null,
+                longitud: null,
+                items: [],
+                encargado_nombre: '',
+                firma_base64: '',
+                firma_operador_base64: '',
+                foto_encargado_base64: ''
+            };
+        }
+
+        let inspeccionActual = crearEstadoVacioInspeccion();
+
         function mostrarVista(idVista) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.getElementById(idVista).classList.remove('hidden');
+            const target = document.getElementById(idVista);
+            if (target) target.classList.remove('hidden');
             window.scrollTo(0, 0);
         }
 
+        // --- FLUJO A: INICIAR EJECUCIÓN DESDE UN PQR ASIGNADO ---
+        async function confirmarEIniciarEjecucionPqr(idOrdenMaestra) {
+            const asig = asignacionesActuales.find(x => Number(x.id_orden_maestra) === Number(idOrdenMaestra));
+            if (!asig) {
+                alert('No se encontró la información de la orden seleccionada.');
+                return;
+            }
+
+            if (!window.confirm(`¿Está seguro de iniciar la ejecución del radicado ${asig.radicado_pqr} para el cliente "${asig.cliente_identificado}"?`)) {
+                return;
+            }
+
+            if (navigator.onLine) {
+                try {
+                    await fetchConTimeout('/api/mantenimiento/operador/iniciar_pqr', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCsrfToken()
+                        },
+                        body: JSON.stringify({ id_orden_maestra: asig.id_orden_maestra })
+                    }, 7000);
+                    asig.estado_orden = 'EN_PROCESO';
+                    guardarCacheLocalPqrs(asignacionesActuales);
+                } catch (e) {
+                    console.warn('Inicio registrado localmente (modo offline/intermitente):', e);
+                }
+            }
+
+            const detalleConsolidado = asig.instrucciones_controlador
+                ? `${asig.mensaje_pqr} | Instrucción: ${asig.instrucciones_controlador}`
+                : (asig.mensaje_pqr || asig.descripcion_orden || '');
+
+            inspeccionActual = {
+                id_local: `PQR-${asig.id_orden_maestra}-${Date.now()}`,
+                es_ejecucion_pqr: true,
+                id_orden_maestra: asig.id_orden_maestra,
+                id_pqr: asig.id_pqr,
+                radicado_pqr: asig.radicado_pqr,
+                propiedad: asig.propiedad,
+                id_cliente_empresa: asig.id_cliente_empresa,
+                cliente_empresa: asig.cliente_empresa,
+                nombre_activo: asig.nombre_activo,
+                clase_activo: asig.clase_activo,
+                tipo_intervencion: asig.tipo_intervencion,
+                detalle_pqr: detalleConsolidado,
+                cliente: asig.cliente_identificado,
+                ubicacion: asig.ubicacion || '',
+                fecha: new Date().toISOString(),
+                latitud: null,
+                longitud: null,
+                items: [],
+                encargado_nombre: '',
+                firma_base64: '',
+                firma_operador_base64: '',
+                foto_encargado_base64: ''
+            };
+
+            configurarCabeceraVistaItems();
+            limpiarFormularioItem(asig.nombre_activo);
+            mostrarVista('view-items');
+        }
+
+        // --- FLUJO B: INICIAR INSPECCIÓN LIBRE SIN PQR ---
+        function ajustarCondicionClienteLibre() {
+            const prop = document.getElementById('sel-cliente-propiedad').value;
+            const inpCli = document.getElementById('inp-cliente-nombre');
+            if (prop === 'PROPIO') {
+                inpCli.value = EMPRESA_NOMBRE_SESION;
+                inpCli.readOnly = true;
+            } else {
+                inpCli.value = '';
+                inpCli.readOnly = false;
+            }
+        }
+
         function iniciarInspeccion() {
-            inspeccionActual = { id_local: Date.now().toString(), cliente: '', ubicacion: '', fecha: new Date().toISOString(), items: [], encargado_nombre: '', firma_base64: '', foto_encargado_base64: '' };
-            document.getElementById('inp-cliente-nombre').value = '';
+            inspeccionActual = crearEstadoVacioInspeccion();
+            inspeccionActual.id_local = Date.now().toString();
+            inspeccionActual.fecha = new Date().toISOString();
+
+            document.getElementById('sel-cliente-propiedad').value = 'TERCEROS';
+            const inpCli = document.getElementById('inp-cliente-nombre');
+            inpCli.readOnly = false;
+            inpCli.value = '';
             document.getElementById('inp-cliente-ubicacion').value = '';
             mostrarVista('view-cliente');
         }
 
         function guardarClienteYContinuar() {
+            const prop = document.getElementById('sel-cliente-propiedad').value;
             const nom = document.getElementById('inp-cliente-nombre').value.trim();
             const ubi = document.getElementById('inp-cliente-ubicacion').value.trim();
-            if (!nom) { alert('El nombre del cliente es obligatorio.'); return; }
-            inspeccionActual.cliente = nom;
+
+            if (!nom) {
+                alert('El nombre del cliente es obligatorio.');
+                return;
+            }
+
+            const etiquetaProp = prop === 'PROPIO' ? 'PROPIO' : 'TERCERO';
+            const clienteIdentificado = nom.toUpperCase().includes(`(${etiquetaProp})`)
+                ? nom
+                : `${nom} (${etiquetaProp})`;
+
+            inspeccionActual.propiedad = prop;
+            inspeccionActual.cliente_empresa = nom;
+            inspeccionActual.cliente = clienteIdentificado;
             inspeccionActual.ubicacion = ubi;
-            document.getElementById('lbl-cliente-actual').textContent = nom + (ubi ? ` (${ubi})` : '');
-            limpiarFormularioItem();
+
+            configurarCabeceraVistaItems();
+            limpiarFormularioItem('');
             mostrarVista('view-items');
         }
 
-        function limpiarFormularioItem() {
-            document.getElementById('inp-item-nombre').value = '';
-            document.getElementById('sel-item-hallazgo').value = '';
+        function configurarCabeceraVistaItems() {
+            const box = document.getElementById('box-contexto-actual');
+            const lblTituloCtx = document.getElementById('lbl-titulo-contexto');
+            const badgeCtx = document.getElementById('badge-contexto-pqr');
+            const lblCliente = document.getElementById('lbl-cliente-actual');
+            const bloquePqr = document.getElementById('bloque-resumen-pqr-activo');
+            const tituloVista = document.getElementById('titulo-vista-items');
+
+            const ubiTxt = inspeccionActual.ubicacion ? ` — 📍 ${inspeccionActual.ubicacion}` : '';
+            lblCliente.textContent = `${inspeccionActual.cliente}${ubiTxt}`;
+
+            if (inspeccionActual.es_ejecucion_pqr) {
+                box.classList.add('modo-pqr');
+                lblTituloCtx.style.color = '#065f46';
+                lblTituloCtx.textContent = `EJECUTANDO ${inspeccionActual.radicado_pqr}:`;
+                badgeCtx.classList.remove('hidden');
+                badgeCtx.className = 'pill-tag ' + (inspeccionActual.propiedad === 'PROPIO' ? 'pill-propio' : 'pill-tercero');
+                badgeCtx.textContent = `${inspeccionActual.tipo_intervencion} • ${inspeccionActual.propiedad === 'PROPIO' ? 'CLIENTE PROPIO' : 'CLIENTE TERCERO'}`;
+
+                bloquePqr.classList.remove('hidden');
+                bloquePqr.innerHTML = `
+                    <strong>Activo:</strong> ${escHtml(inspeccionActual.nombre_activo)} (${escHtml(inspeccionActual.clase_activo || 'EQUIPO')})<br>
+                    <strong>Detalle PQR:</strong> ${escHtml(inspeccionActual.detalle_pqr || 'Sin observaciones adicionales')}
+                `;
+                tituloVista.textContent = 'Registro de Ejecución PQR';
+            } else {
+                box.classList.remove('modo-pqr');
+                lblTituloCtx.style.color = '#0369a1';
+                lblTituloCtx.textContent = 'CLIENTE ACTUAL:';
+                badgeCtx.classList.remove('hidden');
+                badgeCtx.className = 'pill-tag ' + (inspeccionActual.propiedad === 'PROPIO' ? 'pill-propio' : 'pill-tercero');
+                badgeCtx.textContent = inspeccionActual.propiedad === 'PROPIO' ? 'CLIENTE PROPIO' : 'CLIENTE TERCERO';
+                bloquePqr.classList.add('hidden');
+                bloquePqr.innerHTML = '';
+                tituloVista.textContent = 'Detalle de Inspección';
+            }
+        }
+
+        function limpiarFormularioItem(nombrePrellenado = '') {
+            document.getElementById('inp-item-nombre').value = nombrePrellenado || '';
+            document.getElementById('sel-item-hallazgo').value = inspeccionActual.es_ejecucion_pqr ? 'MANTENIMIENTO_EJECUTADO' : '';
             document.getElementById('inp-item-observaciones').value = '';
             document.getElementById('inp-item-foto').value = '';
             const preview = document.getElementById('preview-item-foto');
@@ -273,7 +2032,9 @@
             preview.style.display = 'none';
         }
 
-        // --- MANEJO DE IMÁGENES A BASE64 ---
+        // =========================================================================
+        // MANEJO Y COMPRESIÓN DE IMÁGENES EN CLIENTE
+        // =========================================================================
         function previsualizarFoto(input, imgId) {
             const file = input.files[0];
             if (file) {
@@ -282,7 +2043,7 @@
                     const img = document.getElementById(imgId);
                     img.src = e.target.result;
                     img.style.display = 'block';
-                }
+                };
                 reader.readAsDataURL(file);
             }
         }
@@ -310,7 +2071,7 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.6)); // Compresión al 60%
+                        resolve(canvas.toDataURL('image/jpeg', 0.6));
                     };
                     img.onerror = (e) => reject(e);
                 };
@@ -318,17 +2079,9 @@
             });
         }
 
-        async function fileToBase64(fileInput) {
-            if (!fileInput.files || fileInput.files.length === 0) return null;
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(fileInput.files[0]);
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = error => reject(error);
-            });
-        }
-
-        // --- FLUJO ITERATIVO DE ÍTEMS ---
+        // =========================================================================
+        // FLUJO ITERATIVO DE ÍTEMS
+        // =========================================================================
         async function terminarItem() {
             const nombre = document.getElementById('inp-item-nombre').value.trim();
             const hallazgo = document.getElementById('sel-item-hallazgo').value;
@@ -336,194 +2089,232 @@
             const fotoInput = document.getElementById('inp-item-foto');
 
             if (!nombre || !hallazgo || (!fotoInput.files || fotoInput.files.length === 0)) {
-                alert('Debe completar el nombre, el hallazgo y adjuntar la fotografía.');
+                alert('Debe completar el nombre del ítem/activo, el estado/hallazgo y adjuntar la evidencia fotográfica.');
                 return;
             }
 
             const fotoB64 = await comprimirImagen(fotoInput.files[0]);
-            
+
             inspeccionActual.items.push({
-                nombre: nombre,
+                nombre: inspeccionActual.es_ejecucion_pqr ? nombre.toUpperCase() : nombre,
                 hallazgo: hallazgo,
                 observaciones: observaciones,
                 foto_base64: fotoB64
             });
 
-            const continuar = window.confirm("Ítem guardado localmente. ¿Desea agregar otro ítem a inspeccionar?");
+            const continuar = window.confirm('¿Está seguro de agregar otro ítem o actividad adicional a este informe? (Pulse Cancelar para pasar al cierre y firmas)');
             if (continuar) {
-                limpiarFormularioItem();
+                limpiarFormularioItem('');
             } else {
                 prepararCierre();
             }
         }
 
-        // --- FIRMA CANVAS ---
+        // =========================================================================
+        // FIRMAS EN CANVAS (SIN PÉRDIDA DE TRAZOS EN SCROLL MÓVIL)
+        // =========================================================================
         const canvasCliente = document.getElementById('canvas-firma');
         const canvasOperador = document.getElementById('canvas-firma-operador');
         const ctxCliente = canvasCliente.getContext('2d');
-        const ctxOperador = canvasOperador ? canvasOperador.getContext('2d') : null;
-        let dibujando = false;
-        let ctxActual = null;
+        const ctxOperador = canvasOperador.getContext('2d');
+        let firmaClienteConTrazos = false;
+        let firmaOperadorConTrazos = false;
 
-        function initCanvasConfig(cvs, contexto) {
-            const rect = cvs.parentElement.getBoundingClientRect();
-            cvs.width = rect.width;
-            cvs.height = 200;
+        function configurarEstiloContextoFirma(contexto) {
             contexto.lineWidth = 3;
             contexto.lineCap = 'round';
+            contexto.lineJoin = 'round';
             contexto.strokeStyle = '#003366';
-            
-            const getPos = (e) => {
+        }
+
+        function vincularEventosCanvasUnicaVez(cvs, contexto, marcarTrazoCallback) {
+            let trazando = false;
+
+            const obtenerPosicion = (e) => {
                 const r = cvs.getBoundingClientRect();
-                return e.touches ? { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top } : { x: e.clientX - r.left, y: e.clientY - r.top };
+                const punto = e.touches && e.touches.length > 0 ? e.touches[0] : e;
+                return {
+                    x: (punto.clientX - r.left) * (cvs.width / (r.width || 1)),
+                    y: (punto.clientY - r.top) * (cvs.height / (r.height || 1))
+                };
             };
 
-            const start = (e) => { e.preventDefault(); dibujando = true; ctxActual = contexto; const p = getPos(e); ctxActual.beginPath(); ctxActual.moveTo(p.x, p.y); };
-            const draw = (e) => { if (!dibujando || ctxActual !== contexto) return; e.preventDefault(); const p = getPos(e); ctxActual.lineTo(p.x, p.y); ctxActual.stroke(); };
-            const stop = () => { dibujando = false; ctxActual = null; };
+            const iniciar = (e) => {
+                e.preventDefault();
+                trazando = true;
+                marcarTrazoCallback();
+                configurarEstiloContextoFirma(contexto);
+                const p = obtenerPosicion(e);
+                contexto.beginPath();
+                contexto.moveTo(p.x, p.y);
+            };
 
-            cvs.addEventListener('touchstart', start, {passive: false});
-            cvs.addEventListener('touchmove', draw, {passive: false});
-            cvs.addEventListener('touchend', stop);
-            cvs.addEventListener('mousedown', start);
-            cvs.addEventListener('mousemove', draw);
-            cvs.addEventListener('mouseup', stop);
-            cvs.addEventListener('mouseout', stop);
+            const mover = (e) => {
+                if (!trazando) return;
+                e.preventDefault();
+                const p = obtenerPosicion(e);
+                contexto.lineTo(p.x, p.y);
+                contexto.stroke();
+            };
+
+            const detener = () => {
+                trazando = false;
+            };
+
+            cvs.addEventListener('touchstart', iniciar, { passive: false });
+            cvs.addEventListener('touchmove', mover, { passive: false });
+            cvs.addEventListener('touchend', detener);
+            cvs.addEventListener('mousedown', iniciar);
+            cvs.addEventListener('mousemove', mover);
+            cvs.addEventListener('mouseup', detener);
+            cvs.addEventListener('mouseout', detener);
         }
 
-        function resizeCanvas() {
-            if(!document.getElementById('view-cierre').classList.contains('hidden')) {
-                initCanvasConfig(canvasCliente, ctxCliente);
-                if(canvasOperador) initCanvasConfig(canvasOperador, ctxOperador);
-            }
+        vincularEventosCanvasUnicaVez(canvasCliente, ctxCliente, () => { firmaClienteConTrazos = true; });
+        vincularEventosCanvasUnicaVez(canvasOperador, ctxOperador, () => { firmaOperadorConTrazos = true; });
+
+        function inicializarDimensionesFirmas() {
+            [
+                { cvs: canvasCliente, ctx: ctxCliente },
+                { cvs: canvasOperador, ctx: ctxOperador }
+            ].forEach(({ cvs, ctx }) => {
+                const rect = cvs.parentElement.getBoundingClientRect();
+                cvs.width = Math.max(260, Math.floor(rect.width));
+                cvs.height = 200;
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+                configurarEstiloContextoFirma(ctx);
+            });
+            firmaClienteConTrazos = false;
+            firmaOperadorConTrazos = false;
         }
 
-        window.addEventListener('resize', resizeCanvas);
-        function limpiarFirma() { ctxCliente.clearRect(0, 0, canvasCliente.width, canvasCliente.height); }
-        function limpiarFirmaOperador() { if(ctxOperador) ctxOperador.clearRect(0, 0, canvasOperador.width, canvasOperador.height); }
-
-        function isCanvasBlank(cvs) {
-            const blank = document.createElement('canvas');
-            blank.width = cvs.width;
-            blank.height = cvs.height;
-            return cvs.toDataURL() === blank.toDataURL();
+        function limpiarFirma() {
+            ctxCliente.clearRect(0, 0, canvasCliente.width, canvasCliente.height);
+            firmaClienteConTrazos = false;
         }
 
-        // --- CIERRE ---
+        function limpiarFirmaOperador() {
+            ctxOperador.clearRect(0, 0, canvasOperador.width, canvasOperador.height);
+            firmaOperadorConTrazos = false;
+        }
+
+        // =========================================================================
+        // CIERRE Y GUARDADO DE EJECUCIÓN / INSPECCIÓN
+        // =========================================================================
         function prepararCierre() {
             document.getElementById('lbl-total-items').textContent = inspeccionActual.items.length;
+            document.getElementById('titulo-vista-cierre').textContent = inspeccionActual.es_ejecucion_pqr
+                ? 'Cierre de Ejecución PQR e Informe'
+                : 'Cierre de Inspección';
+            document.getElementById('lbl-cierre-radicado').textContent = inspeccionActual.radicado_pqr
+                ? `[${inspeccionActual.radicado_pqr}]`
+                : '';
+            const btnGuardar = document.getElementById('btn-guardar-final');
+            btnGuardar.disabled = false;
+            btnGuardar.textContent = inspeccionActual.es_ejecucion_pqr
+                ? 'FINALIZAR PQR Y GENERAR INFORME'
+                : 'GUARDAR INSPECCIÓN';
+
             document.getElementById('inp-encargado-nombre').value = '';
             document.getElementById('inp-encargado-foto').value = '';
-            document.getElementById('preview-encargado-foto').style.display = 'none';
+            const prevEnc = document.getElementById('preview-encargado-foto');
+            prevEnc.src = '';
+            prevEnc.style.display = 'none';
+
             mostrarVista('view-cierre');
-            setTimeout(resizeCanvas, 100);
+            setTimeout(inicializarDimensionesFirmas, 80);
         }
 
         function cancelarInspeccionCompleta() {
-            const confirmacion = window.confirm("¿Está seguro de descartar toda la inspección? Se perderán los ítems y fotos capturadas.");
+            const confirmacion = window.confirm('¿Está seguro de descartar este levantamiento? Se perderán los ítems y fotos capturadas en esta sesión.');
             if (confirmacion) {
+                inspeccionActual = crearEstadoVacioInspeccion();
                 mostrarVista('view-menu');
             }
         }
 
         async function finalizarYGuardarInspeccion() {
             const encargado = document.getElementById('inp-encargado-nombre').value.trim();
-            if (!encargado) { alert("Debe ingresar el nombre del encargado."); return; }
-            if (isCanvasBlank(canvasCliente)) { alert("Debe recoger la firma del encargado."); return; }
-            if (canvasOperador && isCanvasBlank(canvasOperador)) { alert("Debe firmar como operador."); return; }
-            
-            const fotoEncargadoInput = document.getElementById('inp-encargado-foto');
-            let fotoEncargadoB64 = null;
-            if (fotoEncargadoInput.files && fotoEncargadoInput.files.length > 0) {
-                fotoEncargadoB64 = await comprimirImagen(fotoEncargadoInput.files[0]);
-            }
+            if (!encargado) { alert('Debe ingresar el nombre del encargado que recibe.'); return; }
+            if (!firmaClienteConTrazos) { alert('Debe recoger la firma del encargado.'); return; }
+            if (!firmaOperadorConTrazos) { alert('Debe firmar como operador.'); return; }
 
-            const confirmacion = window.confirm("¿Está seguro de finalizar y registrar esta inspección en el sistema?");
-            if (!confirmacion) return;
+            const preguntaConfirm = inspeccionActual.es_ejecucion_pqr
+                ? `¿Está seguro de finalizar la ejecución del PQR ${inspeccionActual.radicado_pqr} y generar el informe oficial para "${inspeccionActual.cliente}"?`
+                : '¿Está seguro de finalizar y registrar esta inspección en el sistema?';
 
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    async (pos) => { procesarGuardado(encargado, fotoEncargadoB64, pos.coords.latitude, pos.coords.longitude); },
-                    async (err) => { alert("No se pudo obtener la ubicación. Se guardará sin coordenadas."); procesarGuardado(encargado, fotoEncargadoB64, null, null); },
-                    { enableHighAccuracy: true, timeout: 5000 }
-                );
-            } else {
-                procesarGuardado(encargado, fotoEncargadoB64, null, null);
+            if (!window.confirm(preguntaConfirm)) return;
+
+            const btnGuardar = document.getElementById('btn-guardar-final');
+            if (btnGuardar) btnGuardar.disabled = true;
+
+            try {
+                const fotoEncargadoInput = document.getElementById('inp-encargado-foto');
+                let fotoEncargadoB64 = null;
+                if (fotoEncargadoInput.files && fotoEncargadoInput.files.length > 0) {
+                    fotoEncargadoB64 = await comprimirImagen(fotoEncargadoInput.files[0]);
+                }
+
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        async (pos) => {
+                            await procesarGuardado(encargado, fotoEncargadoB64, pos.coords.latitude, pos.coords.longitude);
+                        },
+                        async () => {
+                            await procesarGuardado(encargado, fotoEncargadoB64, null, null);
+                        },
+                        { enableHighAccuracy: true, timeout: 5000 }
+                    );
+                } else {
+                    await procesarGuardado(encargado, fotoEncargadoB64, null, null);
+                }
+            } catch (e) {
+                if (btnGuardar) btnGuardar.disabled = false;
+                alert('Ocurrió un inconveniente al procesar las imágenes del cierre.');
             }
         }
 
         async function procesarGuardado(encargado, fotoEncargadoB64, lat, lng) {
+            const esPqrCerrado = inspeccionActual.es_ejecucion_pqr;
+            const radicadoCerrado = inspeccionActual.radicado_pqr;
+            const idOrdenCerrada = inspeccionActual.id_orden_maestra;
+
             inspeccionActual.encargado_nombre = encargado;
             inspeccionActual.firma_base64 = canvasCliente.toDataURL('image/png');
-            if(canvasOperador) inspeccionActual.firma_operador_base64 = canvasOperador.toDataURL('image/png');
+            inspeccionActual.firma_operador_base64 = canvasOperador.toDataURL('image/png');
             inspeccionActual.foto_encargado_base64 = fotoEncargadoB64;
             inspeccionActual.latitud = lat;
             inspeccionActual.longitud = lng;
 
             await guardarEnIndexedDB(inspeccionActual);
-            alert("Inspección guardada exitosamente en el dispositivo. Sincronizando...");
+            await refrescarSetOrdenesPendientesSync();
+            actualizarIndicadoresBandejaUI();
+
+            inspeccionActual = crearEstadoVacioInspeccion();
             mostrarVista('view-menu');
-            intentarSincronizacion();
-        }
 
-        // --- MOTOR DE RESCATE PARA REPORTES PESADOS (HTTP 413 / 500) ---
-        async function comprimirBase64Existente(base64Str) {
-            if (!base64Str || !base64Str.startsWith('data:image')) return base64Str;
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.src = base64Str;
-                img.onload = () => {
-                    let width = img.width, height = img.height;
-                    const max = 1024;
-                    if (width > height) { if (width > max) { height *= max / width; width = max; } } 
-                    else { if (height > max) { width *= max / height; height = max; } }
-                    const cvs = document.createElement('canvas');
-                    cvs.width = width; cvs.height = height;
-                    cvs.getContext('2d').drawImage(img, 0, 0, width, height);
-                    resolve(cvs.toDataURL('image/jpeg', 0.6)); // Comprime al 60%
-                };
-                img.onerror = () => resolve(base64Str);
-            });
-        }
+            await intentarSincronizacion();
 
-        async function forzarSincronizacionRescate() {
-            if (!navigator.onLine) { alert("Se requiere conexión a internet para esta acción."); return; }
-            const pendientes = await obtenerPendientes();
-            if (pendientes.length === 0) return;
-            
-            const btn = document.getElementById('btn-rescate');
-            btn.textContent = "Comprimiendo imágenes y subiendo...";
-            btn.disabled = true;
-            
-            let exitos = 0;
-            const csrf = document.getElementById('csrf_token').value;
-
-            for (let insp of pendientes) {
-                try {
-                    if (insp.foto_encargado_base64) insp.foto_encargado_base64 = await comprimirBase64Existente(insp.foto_encargado_base64);
-                    if (insp.items) {
-                        for (let i = 0; i < insp.items.length; i++) {
-                            if (insp.items[i].foto_base64) insp.items[i].foto_base64 = await comprimirBase64Existente(insp.items[i].foto_base64);
-                        }
-                    }
-                    const response = await fetch('/api/mantenimiento/sincronizar_inspeccion', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
-                        body: JSON.stringify(insp)
-                    });
-                    if (response.ok) { await eliminarPendiente(insp.id_local); exitos++; }
-                } catch (err) { console.error("Fallo en rescate:", err); }
+            // Si sincronizó en línea una PQR, refrescar bandeja de inmediato en 0ms
+            if (esPqrCerrado && idOrdenCerrada && !ordenesPendientesSyncSet.has(Number(idOrdenCerrada))) {
+                asignacionesActuales = asignacionesActuales.filter(
+                    x => Number(x.id_orden_maestra) !== Number(idOrdenCerrada)
+                );
+                guardarCacheLocalPqrs(asignacionesActuales);
+                actualizarIndicadoresBandejaUI();
             }
-            
-            alert(`Sincronización forzada completada: ${exitos} reporte(s) rescatado(s).`);
-            btn.style.display = 'none';
-            btn.disabled = false;
-            btn.textContent = "Forzar Sincronización (Comprimir Reporte)";
-            intentarSincronizacion();
+
+            alert(esPqrCerrado
+                ? `Ejecución de ${radicadoCerrado} completada e informe enviado al Controlador.`
+                : 'Inspección guardada y sincronizada exitosamente.');
         }
-        // --- OFFLINE-FIRST (INDEXEDDB) Y SINCRONIZACIÓN ---
+
+        // =========================================================================
+        // COLA OFFLINE-FIRST (INDEXEDDB) CON SEMÁFORO MUTEX ANTI-DUPLICADOS
+        // =========================================================================
         const DB_NAME = 'BQA_ONE_Mantenimiento';
         const STORE_NAME = 'inspecciones_pendientes';
+        let sincronizandoEnCurso = false;
 
         function initDB() {
             return new Promise((resolve, reject) => {
@@ -556,7 +2347,7 @@
                 const tx = db.transaction(STORE_NAME, 'readonly');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.getAll();
-                req.onsuccess = () => resolve(req.result);
+                req.onsuccess = () => resolve(req.result || []);
                 req.onerror = () => reject(req.error);
             });
         }
@@ -572,68 +2363,184 @@
             });
         }
 
-        async function intentarSincronizacion() {
-            if (!navigator.onLine) { actualizarBannerSync(false); return; }
-            
-            const pendientes = await obtenerPendientes();
-            if (pendientes.length === 0) { document.getElementById('sync-status').classList.remove('active'); return; }
-
-            actualizarBannerSync(true, `Sincronizando ${pendientes.length} inspección(es)...`);
-            const csrf = document.getElementById('csrf_token').value;
-
-            for (const insp of pendientes) {
-                try {
-                    const response = await fetch('/api/mantenimiento/sincronizar_inspeccion', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
-                        body: JSON.stringify(insp)
-                    });
-
-                    if (response.ok) {
-                        await eliminarPendiente(insp.id_local);
-                    } else if (response.status === 413 || response.status >= 500) {
-                        actualizarBannerSync(false, "Error: Reporte demasiado pesado. Requiere compresión manual.", true);
-                        return;
+        async function comprimirBase64Existente(base64Str) {
+            if (!base64Str || !base64Str.startsWith('data:image')) return base64Str;
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.src = base64Str;
+                img.onload = () => {
+                    let width = img.width, height = img.height;
+                    const max = 900;
+                    if (width > height) {
+                        if (width > max) { height *= max / width; width = max; }
+                    } else {
+                        if (height > max) { width *= max / height; height = max; }
                     }
-                } catch (err) {
-                    console.error("Error sincronizando:", err);
-                    actualizarBannerSync(false, "Error de red. Reintentando luego...");
-                    return;
-                }
-            }
-            
-            const restantes = await obtenerPendientes();
-            if (restantes.length === 0) document.getElementById('sync-status').classList.remove('active');
+                    const cvs = document.createElement('canvas');
+                    cvs.width = width;
+                    cvs.height = height;
+                    cvs.getContext('2d').drawImage(img, 0, 0, width, height);
+                    resolve(cvs.toDataURL('image/jpeg', 0.55));
+                };
+                img.onerror = () => resolve(base64Str);
+            });
         }
 
-        function actualizarBannerSync(isSyncing, msg = "", isError = false) {
+        async function forzarSincronizacionRescate() {
+            if (!navigator.onLine) { alert('Se requiere conexión a internet para esta acción.'); return; }
+            if (sincronizandoEnCurso) return;
+
+            const pendientes = await obtenerPendientes();
+            if (pendientes.length === 0) return;
+
+            if (!window.confirm('¿Está seguro de comprimir y forzar el envío de los reportes pendientes?')) return;
+
+            sincronizandoEnCurso = true;
+            const btn = document.getElementById('btn-rescate');
+            btn.textContent = 'Comprimiendo imágenes y subiendo...';
+            btn.disabled = true;
+
+            let exitos = 0;
+            const csrf = getCsrfToken();
+
+            try {
+                for (const insp of pendientes) {
+                    try {
+                        if (insp.foto_encargado_base64) {
+                            insp.foto_encargado_base64 = await comprimirBase64Existente(insp.foto_encargado_base64);
+                        }
+                        if (Array.isArray(insp.items)) {
+                            for (let i = 0; i < insp.items.length; i++) {
+                                if (insp.items[i].foto_base64) {
+                                    insp.items[i].foto_base64 = await comprimirBase64Existente(insp.items[i].foto_base64);
+                                }
+                            }
+                        }
+                        const response = await fetch('/api/mantenimiento/sincronizar_inspeccion', {
+                            method: 'POST',
+                            cache: 'no-store',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': csrf,
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Cache-Control': 'no-cache'
+                            },
+                            body: JSON.stringify(insp)
+                        });
+                        if (response.ok) {
+                            await eliminarPendiente(insp.id_local);
+                            exitos++;
+                        }
+                    } catch (err) {
+                        console.error('Fallo en rescate:', err);
+                    }
+                }
+            } finally {
+                sincronizandoEnCurso = false;
+                btn.style.display = 'none';
+                btn.disabled = false;
+                btn.textContent = 'Forzar Sincronización (Comprimir Reporte)';
+            }
+
+            alert(`Sincronización forzada completada: ${exitos} reporte(s) enviado(s).`);
+            ultimaVersionPulso = null;
+            await forzarRefrescoBandejaPqrs(true);
+            await intentarSincronizacion();
+        }
+
+        async function intentarSincronizacion() {
+            if (sincronizandoEnCurso) return;
+
+            const pendientes = await obtenerPendientes();
+            if (pendientes.length === 0) {
+                document.getElementById('sync-status').classList.remove('active');
+                await refrescarSetOrdenesPendientesSync();
+                return;
+            }
+
+            if (!navigator.onLine) {
+                actualizarBannerSync(false, `Trabajando Offline. ${pendientes.length} informe(s) en cola local.`);
+                return;
+            }
+
+            sincronizandoEnCurso = true;
+            actualizarBannerSync(true, `Sincronizando ${pendientes.length} informe(s)...`);
+            const csrf = getCsrfToken();
+
+            try {
+                for (const insp of pendientes) {
+                    try {
+                        const response = await fetch('/api/mantenimiento/sincronizar_inspeccion', {
+                            method: 'POST',
+                            cache: 'no-store',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': csrf,
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Cache-Control': 'no-cache'
+                            },
+                            body: JSON.stringify(insp)
+                        });
+
+                        if (response.ok) {
+                            await eliminarPendiente(insp.id_local);
+                        } else if (response.status === 413 || response.status >= 500) {
+                            actualizarBannerSync(false, 'Error: Reporte pesado o servidor ocupado. Use compresión de rescate.', true);
+                            return;
+                        }
+                    } catch (err) {
+                        console.error('Error sincronizando:', err);
+                        actualizarBannerSync(false, 'Red inestable. Reintentando automáticamente...');
+                        return;
+                    }
+                }
+
+                const restantes = await obtenerPendientes();
+                await refrescarSetOrdenesPendientesSync();
+                if (restantes.length === 0) {
+                    document.getElementById('sync-status').classList.remove('active');
+                    ultimaVersionPulso = null;
+                    await forzarRefrescoBandejaPqrs(true);
+                }
+            } finally {
+                sincronizandoEnCurso = false;
+            }
+        }
+
+        function actualizarBannerSync(isSyncing, msg = '', isError = false) {
             const banner = document.getElementById('sync-status');
             const span = document.getElementById('sync-msg');
             const btn = document.getElementById('btn-rescate');
-            
+
             banner.classList.add('active');
             if (isSyncing) {
                 banner.classList.add('online');
                 span.textContent = msg;
-                if(btn) btn.style.display = 'none';
+                if (btn) btn.style.display = 'none';
             } else if (isError) {
                 banner.classList.remove('online');
                 span.textContent = msg;
-                if(btn) btn.style.display = 'block';
+                if (btn) btn.style.display = 'block';
             } else {
                 banner.classList.remove('online');
                 span.textContent = msg || 'Trabajando Offline. Hay datos pendientes por sincronizar.';
-                if(btn) btn.style.display = 'none';
+                if (btn) btn.style.display = 'none';
             }
         }
 
-        // Listeners para conexión
-        window.addEventListener('online', intentarSincronizacion);
-        window.addEventListener('offline', () => actualizarBannerSync(false));
-        
-        // Sincronizar al arrancar
-        window.onload = () => { intentarSincronizacion(); };
+        window.addEventListener('online', () => {
+            intentarSincronizacion();
+            programarSiguientePulso(150);
+        });
+        window.addEventListener('offline', () => {
+            intentarSincronizacion();
+        });
 
+        window.addEventListener('DOMContentLoaded', async () => {
+            cargarCacheLocalPqrs();
+            await intentarSincronizacion();
+            await ejecutarCicloPulsoPqrs();
+        });
     </script>
 </body>
 </html>

@@ -1,610 +1,1198 @@
-<!-- MÓDULO: TRANSPORTE | SUBMÓDULO: OPERACIÓN EN RUTA | CONDICIÓN: OBLIGATORIO -->
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: OPERACION_EN_RUTA | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
 <!-- app/templates/B_modulo_operador_flotacarga.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Dashboard TC | {{ empresa }}</title>
-    
+
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
     <meta name="theme-color" content="#015249">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Librería para el escáner QR -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <!-- Google Maps JS API -->
-    <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBloN0EeBxRj9CWnHZ9Wgjz721846DT4KY&libraries=places,marker&v=weekly"></script>
-
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBloN0EeBxRj9CWnHZ9Wgjz721846DT4KY&libraries=places,marker,geometry&v=weekly"></script>
     <style>
         /* ========================================================================= */
-        /* PALETA CORPORATIVA BQA-ONE                                                */
+        /* PALETA CORPORATIVA Y SISTEMA DE DISEÑO BQA-ONE                            */
         /* ========================================================================= */
         :root {
             --verde: #015249;
             --verde-osc: #003b35;
+            --verde-med: #026c60;
+            --verde-suave: #eefcf9;
+            --verde-borde: #bcebe1;
             --bg-grad-start: #d7f2ec;
+            --bg-canvas: #f4f7f6;
             --surface: #ffffff;
-            --text: #111827;
-            --text-muted: #6b7280;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
             --border: #e2e8f0;
-            --radius: 16px;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+            --border-strong: #cbd5e1;
+            --radius: 18px;
+            --radius-input: 10px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-hover: 0 18px 30px -8px rgba(1, 82, 73, 0.13), 0 6px 12px -4px rgba(15, 23, 42, 0.05);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-        }
-        
-        /* padding-bottom ajustado para que el contenido no quede oculto bajo la barra flotante */
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            background: #f8fafc; 
-            color: var(--text); 
-            min-height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            padding-bottom: calc(100px + env(safe-area-inset-bottom, 20px)); 
-        }
-        
-        a { 
-            text-decoration: none; 
-            color: inherit; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* ========================================================================= */
-        /* HEADER Y MARCA                                                            */
-        /* ========================================================================= */
-        .header { 
-            width: 100%; 
-            max-width: 900px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            padding: calc(15px + env(safe-area-inset-top, 0px)) 20px 15px 20px; 
-            background: var(--surface); 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
-            border-bottom: 1px solid var(--border); 
-            z-index: 10;
+        html, body {
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        .brand-area { 
-            display: flex; 
-            align-items: center; 
-            gap: 12px; 
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 42% at 50% 0%, rgba(1, 82, 73, 0.08) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        }
+
+        body.has-sticky-bar {
+            padding-bottom: calc(168px + env(safe-area-inset-bottom, 16px));
+        }
+
+        a {
             text-decoration: none;
+            color: inherit;
         }
 
-        .logo-cliente { 
-            max-height: 36px; 
-            width: auto; 
-            object-fit: contain; 
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05)); 
+        /* ========================================================================= */
+        /* OVERLAY MODO AHORRO DE ENERGÍA                                            */
+        /* ========================================================================= */
+        .dim-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
         }
 
-        .brand-divider { 
-            width: 1px; 
-            height: 28px; 
-            background-color: #cbd5e1; 
+        .dim-overlay-icon {
+            color: #222222;
+            font-size: 60px;
+            margin-bottom: 20px;
         }
 
-        .logo-app { 
-            max-height: 24px; 
-            width: auto; 
-            opacity: 0.9; 
+        .dim-overlay-text {
+            color: #444444;
+            font-size: 16px;
+            text-align: center;
+            max-width: 85%;
+            font-weight: 800;
+            letter-spacing: 0.02em;
         }
 
-        .user-info { 
-            text-align: right; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: flex-end; 
+        .dim-overlay-sub {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333333;
+            margin-top: 10px;
+            display: block;
         }
 
-        .user-name { 
-            font-weight: 800; 
-            font-size: 13px; 
-            color: var(--verde); 
+        .dim-wake-btn {
+            margin-top: 50px;
+            padding: 16px 32px;
+            background: #111111;
+            border: 2px solid #222222;
+            color: #888888;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 0.03em;
         }
 
-        .user-role { 
-            font-size: 10px; 
-            color: var(--text-muted); 
-            font-weight: 700; 
-            margin-top: 2px; 
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+        /* ========================================================================= */
+        .header {
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 36px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            gap: 20px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            text-decoration: none;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .logo-bqa,
+        .logo-cliente {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.05));
+            transition: transform 0.2s ease;
+        }
+
+        .logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+            padding: 8px 15px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 290px;
+        }
+
+        .user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--verde);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .company-name {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--verde-osc);
+            background: var(--verde-suave);
+            border: 1px solid var(--verde-borde);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
         }
 
         /* ========================================================================= */
         /* CONTENEDOR PRINCIPAL                                                      */
         /* ========================================================================= */
-        .wrap { 
-            width: 100%; 
-            max-width: 900px; 
-            margin: 20px auto; 
-            padding: 0 20px; 
-            flex-grow: 1; 
+        .wrap {
+            width: 100%;
+            max-width: 980px;
+            margin: 28px auto 16px auto;
+            padding: 0 24px;
+            flex-grow: 1;
         }
 
-        .welcome-title { 
-            font-size: 18px; 
-            font-weight: 800; 
-            margin-bottom: 20px; 
-            display: flex; 
-            justify-content: space-between; 
+        .welcome-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: clamp(19px, 2.2vw, 24px);
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-        }
-        
-        .gps-status { 
-            font-size: 11px; 
-            padding: 6px 12px; 
-            border-radius: 20px; 
-            font-weight: bold; 
-            background: #e5e7eb; 
-            color: #4b5563; 
-            display: flex; 
-            align-items: center; 
-            gap: 6px;
-        }
-
-        .gps-status.active { 
-            background: #d1fae5; 
-            color: #065f46; 
-            border: 1px solid #a7f3d0; 
-        }
-        
-        .gps-status.offline { 
-            background: #fee2e2; 
-            color: #991b1b; 
-            border: 1px solid #fecaca; 
-        }
-        
-        .gps-status.paused { 
-            background: #fef3c7; 
-            color: #b45309; 
-            border: 1px solid #fde68a; 
-        }
-
-        .telemetry-bar { 
-            display: flex; 
-            justify-content: center; 
-            gap: 15px; 
-            font-size: 12px; 
-            background: #eefcf9; 
-            padding: 8px 15px; 
-            border-radius: 20px; 
-            color: var(--verde-osc); 
-            font-weight: 800; 
-            margin-bottom: 15px; 
-            border: 1px solid #d7f2ec; 
-        }
-        
-        /* ========================================================================= */
-        /* BOTONES PÍLDORA (DISCRETOS)                                               */
-        /* ========================================================================= */
-        .action-pills { 
-            display: flex; 
-            justify-content: center; 
-            gap: 10px; 
-            margin-bottom: 25px; 
+            gap: 12px;
             flex-wrap: wrap;
         }
 
-        .pill-btn { 
-            background: var(--surface); 
-            border: 1px solid var(--border); 
-            color: #475569; 
-            padding: 10px 18px; 
-            border-radius: 25px; 
-            font-size: 13px; 
-            font-weight: 800; 
-            cursor: pointer; 
-            display: flex; 
-            align-items: center; 
-            gap: 8px; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02); 
-            transition: transform 0.2s, background-color 0.2s;
+        .gps-status {
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #cbd5e1;
+            box-shadow: var(--shadow-xs);
         }
 
-        .pill-btn:active { 
-            transform: scale(0.96); 
+        .gps-status.active {
+            background: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
         }
 
-        .pill-btn.alert { 
-            color: #ef4444; 
-            border-color: #fecaca; 
-            background: #fef2f2; 
+        .gps-status.offline {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .gps-status.paused {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .trip-active-banner {
+            background: linear-gradient(135deg, #ffffff 0%, #f4fbf9 100%);
+            padding: 15px 18px;
+            border-radius: var(--radius);
+            border: 1.5px solid var(--verde);
+            font-weight: 800;
+            text-align: center;
+            font-size: 14.5px;
+            margin-bottom: 16px;
+            color: var(--verde-osc);
+            box-shadow: 0 8px 20px -8px rgba(1, 82, 73, 0.2);
+            letter-spacing: 0.01em;
+        }
+
+        .telemetry-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            font-size: 12.5px;
+            background: var(--verde-suave);
+            padding: 10px 18px;
+            border-radius: 999px;
+            color: var(--verde-osc);
+            font-weight: 800;
+            margin-bottom: 18px;
+            border: 1px solid var(--verde-borde);
+            box-shadow: var(--shadow-xs);
+            flex-wrap: wrap;
         }
 
         /* ========================================================================= */
-        /* TARJETAS PLUG & PLAY CORE                                                 */
+        /* BOTONES PÍLDORA (DISCRETOS Y TÁCTILES)                                    */
         /* ========================================================================= */
-        .modules-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
-            gap: 15px; 
+        .action-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
         }
 
-        .module-card { 
-            background: var(--surface); 
-            border-radius: var(--radius); 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.03); 
-            padding: 24px; 
-            transition: transform 0.2s; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            text-align: center; 
-            cursor: pointer; 
-            border: 1px solid var(--border); 
-            min-height: 150px;
+        .pill-btn {
+            background: var(--surface);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-secondary);
+            padding: 11px 20px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-xs);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+            min-height: 44px;
         }
 
-        .module-card:active { 
-            transform: scale(0.98); 
-            background: #f8fafc; 
+        .pill-btn:hover {
+            border-color: var(--verde);
+            color: var(--verde);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
         }
 
-        .card-icon { 
-            font-size: 32px; 
-            margin-bottom: 12px; 
-            background: #f1f5f9; 
-            width: 56px; 
-            height: 56px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            border-radius: 14px; 
-            color: var(--verde); 
+        .pill-btn:active {
+            transform: scale(0.96);
         }
 
-        .card-title { 
-            font-size: 15px; 
-            font-weight: 800; 
-            color: var(--text); 
-            margin-bottom: 6px; 
+        .pill-btn.alert {
+            color: #dc2626;
+            border-color: #fca5a5;
+            background: #fef2f2;
         }
 
-        .card-desc { 
-            font-size: 12px; 
-            color: var(--text-muted); 
-            line-height: 1.4; 
+        .pill-btn.alert:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
         }
 
-        .btn-card { 
-            background: var(--verde); 
-            color: white; 
-            text-align: center; 
-            padding: 12px; 
-            border-radius: 10px; 
-            font-size: 14px; 
-            font-weight: 800; 
-            transition: background 0.2s; 
-            border: none; 
-            cursor: pointer; 
+        /* ========================================================================= */
+        /* TARJETAS PLUG & PLAY CORE Y ESTADO PRE-VIAJE                              */
+        /* ========================================================================= */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: linear-gradient(165deg, #ffffff 0%, #fafcfd 100%);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 28px 24px;
+            transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            min-height: 195px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--verde) 0%, var(--verde-med) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--verde-borde);
+        }
+
+        .module-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .module-card:active {
+            transform: scale(0.98);
+            background: var(--surface-soft);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+            border: 1px solid var(--verde-borde);
+            width: 66px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            color: var(--verde);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(1, 82, 73, 0.12);
+        }
+
+        .card-icon.telegram-icon {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border-color: #c7d2fe;
+            color: #4f46e5;
+        }
+
+        .card-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 18px;
+            max-width: 320px;
+        }
+
+        .btn-card {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: auto;
+            box-shadow: 0 6px 14px -4px rgba(1, 82, 73, 0.28);
+        }
+
+        .btn-card.btn-telegram {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.28);
+        }
+
+        .module-card:active .btn-card {
+            background: var(--verde-osc);
+        }
+
+        .standby-vehicle-card {
+            width: 100%;
+            text-align: center;
+            padding: 46px 24px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .standby-vehicle-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px auto;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+            border: 1px solid var(--verde-borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .route-lock-container {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .route-lock-badge {
+            color: #b91c1c;
+            font-weight: 800;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO                         */
+        /* ========================================================================= */
+        .footer {
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.82rem;
+            width: 100%;
+            padding: 16px 20px;
+            font-weight: 600;
             margin-top: auto;
         }
 
-        .module-card:active .btn-card { 
-            background: var(--verde-osc); 
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+        }
+
+        body.has-sticky-bar .bqa-bottom-dock {
+            bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit.is-locked {
+            opacity: 0.72;
+            cursor: not-allowed;
         }
 
         /* ========================================================================= */
-        /* FOOTER Y CIERRE DE SESIÓN                                                 */
+        /* STICKY BOTTOM BAR (ZONA DEL PULGAR ERGONÓMICA INTACTA)                    */
         /* ========================================================================= */
-        .footer { 
-            text-align: center; 
-            font-size: 11px; 
-            color: #9ca3af; 
-            width: 100%; 
-            padding: 20px; 
-            font-weight: 600;
+        .sticky-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 -8px 24px -6px rgba(15, 23, 42, 0.10);
+            padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+            z-index: 2000;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            border-top: 1px solid var(--border);
         }
 
-        .logout-btn { 
-            display: inline-flex; 
-            align-items: center; 
-            justify-content: center; 
-            margin-top: 15px; 
-            color: #ef4444; 
-            font-weight: 800; 
-            border: 2px solid #fee2e2; 
-            background: #fef2f2; 
-            padding: 12px 24px; 
-            border-radius: 12px; 
-            width: 100%; 
-            max-width: 250px;
-            transition: background-color 0.2s;
-        }
-
-        /* ========================================================================= */
-        /* STICKY BOTTOM BAR (ZONA DEL PULGAR ERGONÓMICA)                            */
-        /* ========================================================================= */
-        .sticky-bottom-bar { 
-            position: fixed; 
-            bottom: 0; 
-            left: 0; 
-            width: 100%; 
-            background: rgba(255, 255, 255, 0.95); 
-            backdrop-filter: blur(10px); 
-            -webkit-backdrop-filter: blur(10px); 
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.08); 
-            padding: 15px 20px calc(15px + env(safe-area-inset-bottom, 0px)); 
-            z-index: 2000; 
-            display: flex; 
-            gap: 12px; 
-            justify-content: center; 
-            border-top: 1px solid #e2e8f0; 
-        }
-
-        .btn-action { 
-            flex: 1; 
-            min-height: 56px; 
-            border-radius: 14px; 
-            font-size: 15px; 
-            font-weight: 800; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            border: none; 
-            cursor: pointer; 
-            color: white; 
-            transition: transform 0.1s; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15); 
-            text-transform: uppercase; 
-        }
-
-        .btn-action:active { transform: scale(0.96); }
-        .btn-success { background: var(--verde); }
-        .btn-danger { background: #ef4444; }
-
-        /* ========================================================================= */
-        /* MODALES MÓVILES (Deslizan desde abajo)                                    */
-        /* ========================================================================= */
-        .modal-overlay { 
-            display: none; 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            background: rgba(15, 23, 42, 0.85); 
-            z-index: 3000; 
-            justify-content: center; 
-            align-items: flex-end; 
-            backdrop-filter: blur(4px); 
-        }
-
-        .modal-box { 
-            background: var(--surface); 
-            width: 100%; 
-            max-width: 500px; 
-            border-radius: 24px 24px 0 0; 
-            padding: 25px 25px calc(25px + env(safe-area-inset-bottom, 0px)); 
-            max-height: 90vh; 
-            overflow-y: auto; 
-            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideUp { 
-            from { transform: translateY(100%); } 
-            to { transform: translateY(0); } 
-        }
-        
-        .modal-title { 
-            margin-bottom: 20px; 
-            font-size: 18px; 
-            font-weight: 800; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid var(--border); 
-            padding-bottom: 15px;
-        }
-
-        .close-btn-modal { 
-            background: #f1f5f9; 
-            border: none; 
-            width: 32px; 
-            height: 32px; 
-            border-radius: 50%; 
-            font-size: 18px; 
-            color: #64748b; 
-            font-weight: bold; 
+        .btn-action {
+            flex: 1;
+            min-height: 56px;
+            border-radius: 15px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
             cursor: pointer;
-        }
-        
-        .form-group { 
-            margin-bottom: 20px; 
-        }
-
-        .form-group label { 
-            font-size: 12px; 
-            font-weight: 800; 
-            color: #475569; 
-            display: block; 
-            margin-bottom: 8px; 
-            text-transform: uppercase;
-        }
-        
-        /* PREVENCIÓN DE AUTO-ZOOM EN IOS: font-size 16px estricto */
-        .form-group select, 
-        .form-group input, 
-        .form-group textarea { 
-            width: 100%; 
-            padding: 14px; 
-            border-radius: 12px; 
-            border: 2px solid var(--border); 
-            font-size: 16px !important; 
-            outline: none; 
-            background: #f8fafc; 
-            color: #1e293b; 
-            font-weight: 600; 
-            appearance: none; 
-        }
-
-        .form-group select:focus, 
-        .form-group input:focus, 
-        .form-group textarea:focus { 
-            border-color: var(--verde); 
-            background: #ffffff; 
-        }
-        
-        .btn-submit { 
-            background: var(--verde); 
-            color: white; 
-            border: none; 
-            padding: 0; 
-            border-radius: 12px; 
-            font-weight: 800; 
-            width: 100%; 
-            font-size: 15px; 
-            margin-top: 10px; 
-            min-height: 56px; 
+            color: #ffffff;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
             text-transform: uppercase;
         }
 
-        #qr-reader { 
-            width: 100%; 
-            border-radius: 12px; 
-            overflow: hidden; 
-            margin-bottom: 15px; 
-            border: 2px solid var(--verde); 
-            background: #000;
+        .btn-action:active {
+            transform: scale(0.97);
         }
-        
-        @media (min-width: 601px) {
-            .modal-overlay { 
-                align-items: center; 
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            box-shadow: 0 8px 18px -4px rgba(1, 82, 73, 0.36);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 8px 18px -4px rgba(239, 68, 68, 0.36);
+        }
+
+        /* ========================================================================= */
+        /* MODALES MÓVILES Y ESCRITORIO                                              */
+        /* ========================================================================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.68);
+            z-index: 3000;
+            justify-content: center;
+            align-items: flex-end;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background: var(--surface);
+            width: 100%;
+            max-width: 520px;
+            border-radius: 18px 18px 0 0;
+            padding: 26px 24px calc(26px + env(safe-area-inset-bottom, 0px));
+            max-height: 88vh;
+            max-height: 88dvh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
             }
-            .modal-box { 
-                border-radius: 20px; 
-                animation: none; 
+
+            to {
+                transform: translateY(0);
             }
-            body { 
-                padding-bottom: 120px; 
+        }
+
+        .modal-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            gap: 12px;
+        }
+
+        .close-btn-modal {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            color: #64748b;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .close-btn-modal:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #475569;
+            display: block;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: var(--radius-input);
+            border: 1.5px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            background: var(--surface-soft);
+            color: var(--text);
+            font-weight: 600;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--verde);
+            background: #ffffff;
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-med) 100%);
+            color: #ffffff;
+            border: none;
+            padding: 0 20px;
+            border-radius: 13px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            width: 100%;
+            font-size: 15px;
+            letter-spacing: 0.03em;
+            margin-top: 10px;
+            min-height: 54px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 18px -4px rgba(1, 82, 73, 0.32);
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, var(--verde-osc) 0%, var(--verde) 100%);
+        }
+
+        .btn-cancel {
+            padding: 13px 18px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1.5px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #qr-reader {
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 2px solid var(--verde);
+            background: #000000;
+        }
+
+        .pac-container {
+            z-index: 10000 !important;
+        }
+
+        #mapa_tanqueo_visual {
+            height: 260px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-strong);
+            display: none;
+            margin-top: 10px;
+        }
+
+        #distancia_calculada_box {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background-color: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 12px;
+            color: #065f46;
+            font-weight: 800;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+        /* ========================================================================= */
+        @media (min-width: 768px) {
+            .modal-overlay {
+                align-items: center;
+                padding: 20px;
             }
-            .sticky-bottom-bar { 
-                padding: 20px; 
+
+            .modal-box {
+                border-radius: 18px;
+                animation: none;
+                padding: 28px 30px;
             }
-            .btn-action { 
-                max-width: 300px; 
+
+            .sticky-bottom-bar {
+                padding: 18px 24px;
+            }
+
+            .btn-action {
+                max-width: 340px;
                 margin: 0 auto;
+            }
+
+            body.has-sticky-bar .bqa-bottom-dock {
+                bottom: 104px;
+            }
+        }
+
+        /* Nivel 1: PC / Escritorio (>= 1024px) */
+        @media (min-width: 1024px) {
+            .header {
+                min-height: 92px;
+                padding: 0 36px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 64px;
+                max-height: 64px;
+                max-width: 220px;
+            }
+
+            .brand-divider {
+                height: 46px;
+            }
+        }
+
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .header {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .wrap {
+                padding: 0 20px;
+            }
+        }
+
+        /* Nivel 3: Smartphones / Móviles (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            .header {
+                min-height: 66px;
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .brand-area {
+                gap: 10px;
+            }
+
+            .logo-bqa,
+            .logo-cliente {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .brand-divider {
+                height: 26px;
+            }
+
+            .user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 155px;
+            }
+
+            .user-name {
+                font-size: 12.5px;
+                text-overflow: ellipsis;
+            }
+
+            .company-name {
+                font-size: 10px;
+                text-overflow: ellipsis;
+            }
+
+            .user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .wrap {
+                margin-top: 20px;
+                padding: 0 16px;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .module-card {
+                padding: 24px 20px;
+                min-height: 170px;
+            }
+
+            /* Prevención de auto-zoom en iOS/Android */
+            input,
+            select,
+            textarea,
+            .form-group select,
+            .form-group input,
+            .form-group textarea {
+                font-size: 16px !important;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            body.has-sticky-bar .bqa-bottom-dock {
+                bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
             }
         }
     </style>
 </head>
-<body>
+
+<body class="{% if session.get('placa_prelogueada') %}has-sticky-bar{% endif %}">
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Operador')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set nit_activo = nit if (nit is defined and nit) else session.get('nit', session.get('empresa_id', '')) %}
 
     <!-- OVERLAY MODO AHORRO -->
-    <div id="dim-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000; z-index: 9999; flex-direction: column; align-items: center; justify-content: center;">
-        <div style="color: #222; font-size: 60px; margin-bottom: 20px;">🔋</div>
-        <p style="color: #444; font-size: 16px; text-align: center; max-width: 80%; font-weight: 800;">
+    <div id="dim-overlay" class="dim-overlay" style="display: none;">
+        <div class="dim-overlay-icon">🔋</div>
+        <p class="dim-overlay-text">
             MODO AHORRO DE ENERGÍA<br>
-            <span style="font-size: 13px; font-weight: 600; color: #333; margin-top: 10px; display: block;">Rastreo GPS Activo en Segundo Plano</span>
+            <span class="dim-overlay-sub">Rastreo GPS Activo en Segundo Plano</span>
         </p>
-        <button onclick="desactivarModoAhorro()" style="margin-top: 50px; padding: 16px 32px; background: #111; border: 2px solid #222; color: #888; border-radius: 16px; font-size: 16px; font-weight: 800;">
+        <button type="button" onclick="desactivarModoAhorro()" class="dim-wake-btn">
             TOCAR PARA DESPERTAR
         </button>
     </div>
 
-    <!-- ENCABEZADO SUPERIOR -->
-    <!-- ARCHIVO: B_modulo_operador_flotacarga.html -->
-    <!-- UBICACIÓN: Buscar la etiqueta <header class="header"> (aproximadamente en la línea 276 bajo el comentario "ENCABEZADO SUPERIOR") y reemplazar todo ese bloque <header>...</header> exactamente con el siguiente código. Nota: Se ha cambiado el logo_energix360.png por BQA_ONE_512.PNG, invertido el orden para que BQA-ONE esté a la izquierda y se ha incorporado el saludo "Hola {{ nombre }}". -->
-
-    <!-- ENCABEZADO SUPERIOR -->
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6) -->
     <header class="header">
-        <div class="brand-area" style="display: flex; align-items: center; gap: 12px; flex-shrink: 1; overflow: hidden;">
-            <img src="{{ url_for('static', filename='BQA_ONE_512.PNG') }}" alt="BQA-ONE" style="max-height: 35px; width: auto; object-fit: contain; flex-shrink: 0;" onerror="this.style.display='none'">
-            <span class="brand-divider" style="width: 1px; height: 28px; background-color: #cbd5e1; display: block; flex-shrink: 0;"></span>
-            <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" class="logo-cliente" alt="Empresa" style="max-height: 36px; width: auto; object-fit: contain; flex-shrink: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));" onerror="this.style.display='none'">
+        <div class="brand-area">
+            <img src="{{ url_for('static', filename='logo_energix360.png') }}" class="logo-bqa" alt="Logo Energix360"
+                onerror="this.style.display='none'">
+            <span class="brand-divider" id="bqaBrandDividerOperFlota"></span>
+            <img src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}" class="logo-cliente" alt="Logo Cliente"
+                onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerOperFlota'); if(d) d.style.display='none';">
         </div>
-        <div class="user-info" style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; margin-left: 10px;">
-            <span class="user-name" style="font-weight: 800; font-size: 13px; color: #015249;">Hola {{ nombre }}</span>
-            <span class="user-role" style="font-size: 10px; color: #6b7280; font-weight: 700; margin-top: 2px;">Operador de Flota</span>
+        <div class="user-info">
+            <span class="user-name">{{ usuario_activo }}</span>
+            <span class="company-name">{{ empresa_activa }}</span>
+            <span class="user-role">Operador de Flota</span>
         </div>
     </header>
 
     <!-- ÁREA PRINCIPAL -->
     <main class="wrap">
         <h2 class="welcome-title">
-            Consola Operativa
+            <span>Consola Operativa</span>
             {% if session.get('viaje_activo') %}
-                <div id="indicador_gps" class="gps-status">⚪ Iniciando...</div>
+            <div id="indicador_gps" class="gps-status">⚪ Iniciando...</div>
             {% endif %}
         </h2>
-        
+
         {% if session.get('placa_prelogueada') and session.get('viaje_activo') %}
-            <!-- BANNER INFORMATIVO DE VIAJE -->
-            <div style="background: #fff; padding: 12px; border-radius: 16px; border: 2px solid var(--verde); font-weight: 800; text-align: center; font-size: 14px; margin-bottom: 15px; color: var(--verde-osc);">
-                🚀 VIAJE: {{ session.get('consecutivo_viaje') }} | Vh: {{ session.get('placa_prelogueada') }}
-            </div>
+        <!-- BANNER INFORMATIVO DE VIAJE -->
+        <div class="trip-active-banner">
+            🚀 VIAJE: {{ session.get('consecutivo_viaje') }} | Vh: {{ session.get('placa_prelogueada') }}
+        </div>
 
-            <!-- TELEMETRÍA BÁSICA -->
-            <div class="telemetry-bar">
-                <span id="batteryMeter">🔋 --%</span> | <span id="dataMeter">📶 0.00 MB</span>
-            </div>
+        <!-- TELEMETRÍA BÁSICA -->
+        <div class="telemetry-bar">
+            <span id="batteryMeter">🔋 --%</span> | <span id="dataMeter">📶 0.00 MB</span>
+        </div>
 
-            <!-- BOTONES PÍLDORA DISCRETOS (Liberan el área central) -->
-            <div class="action-pills">
-                <button class="pill-btn" onclick="activarModoAhorro()">🔋 Apagar Pantalla</button>
-                <button class="pill-btn alert" onclick="abrirModalNovedad(event)">🚨 Reportar Novedad</button>
-            </div>
+        <!-- BOTONES PÍLDORA DISCRETOS -->
+        <div class="action-pills">
+            <button type="button" class="pill-btn" onclick="activarModoAhorro()">🔋 Apagar Pantalla</button>
+            <button type="button" class="pill-btn alert" onclick="abrirModalNovedad(event)">🚨 Reportar Novedad</button>
+        </div>
 
-            <!-- GRILLA PRINCIPAL LIBRE PARA FUTURAS FUNCIONALIDADES -->
-            <div class="modules-grid">
-                {% if 'carga' in session.get('submodulos_activos', session.get('modulos_activos', [])) %}
-                <a href="{{ url_for('bp_gestion_carga.panel_bascula') }}" class="module-card">
-                    <div class="card-icon">⚖️</div>
-                    <h3 class="card-title">Báscula y Remisiones</h3>
-                    <p class="card-desc">Controle cargas y valide pesos teóricos vs reales.</p>
-                </a>
-                {% endif %}
+        <!-- GRILLA PRINCIPAL PLUG & PLAY -->
+        <div class="modules-grid">
+            {% if 'carga' in session.get('submodulos_activos', session.get('modulos_activos', [])) %}
+            <a href="{{ url_for('bp_gestion_carga.panel_bascula') }}" class="module-card">
+                <div class="card-icon">⚖️</div>
+                <h3 class="card-title">Báscula y Remisiones</h3>
+                <p class="card-desc">Controle cargas y valide pesos teóricos vs reales.</p>
+            </a>
+            {% endif %}
 
-                {% if 'combustible' in session.get('submodulos_activos', session.get('modulos_activos', [])) %}
-                <a href="{{ url_for('combustible_flota.registrar_combustible') }}" class="module-card">
-                    <div class="card-icon">⛽</div>
-                    <h3 class="card-title">Combustible</h3>
-                    <p class="card-desc">Monitoreo de consumo y registro de tanqueos.</p>
-                </a>
-                {% endif %}
+            {% if 'combustible' in session.get('submodulos_activos', session.get('modulos_activos', [])) %}
+            <a href="{{ url_for('combustible_flota.registrar_combustible') }}" class="module-card">
+                <div class="card-icon">⛽</div>
+                <h3 class="card-title">Combustible</h3>
+                <p class="card-desc">Monitoreo de consumo y registro de tanqueos.</p>
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="route-lock-container">
+            <div class="route-lock-badge">
+                ⚠️ Cierre de sesión bloqueado en ruta.
             </div>
+        </div>
 
         {% elif session.get('placa_prelogueada') and not session.get('viaje_activo') %}
-            <!-- BLOQUEO TEMPORAL ANTES DE INICIAR VIAJE -->
-            <div style="width: 100%; text-align: center; padding: 40px 10px; background: #fff; border-radius: 20px; border: 1px solid var(--border);">
-                <div style="font-size: 40px; margin-bottom: 10px;">📍</div>
-                <h3 style="color: var(--verde); margin-bottom: 10px; font-weight: 800;">Vehículo: {{ session.get('placa_prelogueada') }}</h3>
-                <p style="color: var(--text-muted); font-size: 14px; line-height: 1.5;">El rastreo satelital se habilitará al iniciar la ruta.</p>
-            </div>
+        <!-- BLOQUEO TEMPORAL ANTES DE INICIAR VIAJE -->
+        <div class="standby-vehicle-card">
+            <div class="standby-vehicle-icon">📍</div>
+            <h3 style="color: var(--verde); margin-bottom: 10px; font-weight: 800; font-size: 19px;">Vehículo: {{
+                session.get('placa_prelogueada') }}</h3>
+            <p style="color: var(--text-muted); font-size: 14px; line-height: 1.55;">El rastreo satelital se habilitará
+                al iniciar la ruta.</p>
+        </div>
         {% else %}
-            <!-- MÓDULO DE PRE-LOGUEO -->
-            <div class="modules-grid">
-                <a href="#" onclick="abrirScannerQR(event)" class="module-card">
-                    <div class="card-icon">📱</div>
-                    <h3 class="card-title">Pre-Logueo Cabina</h3>
-                    <p class="card-desc">Enlace su usuario con la unidad de transporte escaneando el código QR impreso en el vehículo.</p>
-                    <div class="btn-card">Escanear QR Cabina &rarr;</div>
-                </a>
+        <!-- MÓDULO DE PRE-LOGUEO Y CONFIGURACIÓN -->
+        <div class="modules-grid">
+
+            <div onclick="abrirScannerQR(event)" class="module-card">
+                <div class="card-icon">📱</div>
+                <h3 class="card-title">Pre-Logueo Cabina</h3>
+                <p class="card-desc">Enlace su usuario con la unidad de transporte escaneando el código QR impreso en el
+                    vehículo.</p>
+                <div class="btn-card">Escanear QR Cabina &rarr;</div>
             </div>
+
+            <div onclick="abrirOnboardingTelegram(event)" class="module-card">
+                <div class="card-icon telegram-icon">✈️</div>
+                <h3 class="card-title">Vincular Telegram</h3>
+                <p class="card-desc">Reciba autorizaciones de tanqueo y alertas operativas directamente en su celular.
+                </p>
+                <div class="btn-card btn-telegram">Configurar Alertas &rarr;</div>
+            </div>
+
+        </div>
+
+        <!-- MODAL ONBOARDING TELEGRAM -->
+        <div id="modalOnboardingTelegram" class="modal-overlay">
+            <div class="modal-box">
+                <div class="modal-title">
+                    <span style="color: #4f46e5;">✈️ Vincular Alertas Telegram</span>
+                    <button type="button" onclick="cerrarModal('modalOnboardingTelegram')"
+                        class="close-btn-modal">&times;</button>
+                </div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="color: #475569; font-size: 14px; line-height: 1.55; margin-bottom: 15px;">
+                        <b>Nota:</b> Debe tener instalada la aplicación Telegram en su celular y registrada con el
+                        número con el que se creó su usuario en este sistema.<br><br>
+                        Siga estos pasos para enlazar su cuenta:
+                    </p>
+                    <p
+                        style="color: #dc2626; font-size: 13px; font-weight: 700; margin-bottom: 20px; text-align: left; background: #fef2f2; padding: 14px; border-radius: 12px; border: 1px solid #fecaca;">
+                        Paso 1: Haga clic en el botón de abajo. Se abrirá Telegram.<br><br>
+                        Paso 2: Presione el botón <span
+                            style="background: #ffffff; padding: 2px 7px; border-radius: 6px; color: #0f172a; border: 1px solid #cbd5e1;">INICIAR</span>
+                        (O envíe /start).<br><br>
+                        Paso 3: Presione el botón <span
+                            style="background: #ffffff; padding: 2px 7px; border-radius: 6px; color: #0f172a; border: 1px solid #cbd5e1;">📱
+                            Compartir mi número</span> para confirmar.
+                    </p>
+                </div>
+                <button type="button" class="btn-submit" id="btnDeepLink"
+                    style="background: #4f46e5; margin-bottom: 10px;" onclick="lanzarDeepLinkTelegram()">▶ 1. ABRIR
+                    TELEGRAM</button>
+                <button type="button" class="btn-cancel" id="btnVerificarEnlace"
+                    style="width: 100%; display: none; margin-top: 10px; font-weight: 800; border: 2px solid #10b981; color: #10b981;"
+                    onclick="verificarEnlaceTelegram()">↻ 2. Verificar Enlace</button>
+            </div>
+        </div>
         {% endif %}
     </main>
 
-    <!-- PIE DE PÁGINA -->
+    <!-- PIE DE PÁGINA NORMATIVO EXACTO (LEY 6) -->
     <footer class="footer">
-        <p style="margin-bottom: 10px;">&copy; 2026 BQA ONE. Sistema Seguro.</p>
-        {% if session.get('viaje_activo') %}
-            <div style="color: #ef4444; font-weight: 800; background: #fee2e2; display: inline-block; padding: 6px 12px; border-radius: 12px;">⚠️ Cierre de sesión bloqueado en ruta.</div>
-        {% else %}
-            <a href="{{ url_for('logout') }}" class="logout-btn" id="btnLogout">Cerrar Sesión Segura</a>
-        {% endif %}
+        BQA-ONE © 2026 |
     </footer>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN COORDINADO CON STICKY-BOTTOM-BAR Y BLOQUEO EN RUTA -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        {% if session.get('viaje_activo') %}
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit is-locked"
+            onclick="event.preventDefault(); alert('⚠️ Cierre de sesión bloqueado en ruta. Finalice la ruta actual primero.');"
+            title="Cierre de sesión bloqueado en ruta">Salir</a>
+        {% else %}
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit" id="btnLogout">Salir</a>
+        {% endif %}
+    </nav>
 
     <!-- ======================================================= -->
     <!-- STICKY BOTTOM BAR (ZONA DEL PULGAR ERGONÓMICA)          -->
@@ -612,14 +1200,13 @@
     {% if session.get('placa_prelogueada') %}
     <div class="sticky-bottom-bar">
         {% if session.get('viaje_activo') %}
-            <!-- El botón de Pausar GPS ha sido retirado por seguridad operativa -->
-            <button onclick="finalizarViaje(event)" class="btn-action btn-danger" style="width: 100%;">
-                ⏹ FINALIZAR RUTA
-            </button>
+        <button type="button" onclick="finalizarViaje(event)" class="btn-action btn-danger" style="width: 100%;">
+            ⏹ FINALIZAR RUTA
+        </button>
         {% else %}
-            <button onclick="iniciarViaje(event)" class="btn-action btn-success" style="width: 100%;">
-                ▶ INICIAR RUTA
-            </button>
+        <button type="button" onclick="abrirModalInicioRuta()" class="btn-action btn-success" style="width: 100%;">
+            ▶ INICIAR RUTA
+        </button>
         {% endif %}
     </div>
     {% endif %}
@@ -627,13 +1214,13 @@
     <!-- ======================================================= -->
     <!-- MODALES                                                 -->
     <!-- ======================================================= -->
-    
+
     <!-- MODAL QR -->
     <div id="modalScannerQR" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-title">
                 <span>Lector Vehicular</span>
-                <button onclick="cerrarScannerQR()" class="close-btn-modal">&times;</button>
+                <button type="button" onclick="cerrarScannerQR()" class="close-btn-modal">&times;</button>
             </div>
             <div id="qr-reader"></div>
         </div>
@@ -644,28 +1231,190 @@
         <div class="modal-box">
             <div class="modal-title">
                 <span style="color: #ef4444;">🚨 Reportar Novedad</span>
-                <button onclick="cerrarModal('modalNovedad')" class="close-btn-modal">&times;</button>
+                <button type="button" onclick="cerrarModal('modalNovedad')" class="close-btn-modal">&times;</button>
             </div>
             <form id="formNovedad" onsubmit="enviarNovedad(event)">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label>Tipo de Novedad:</label>
-                    <select id="tipo_novedad" required>
+                    <select id="tipo_novedad" required onchange="toggleTanqueoCampos()">
                         <option value="Incidente Vial">Incidente Vial</option>
                         <option value="Varada">Varada / Falla Mecánica</option>
                         <option value="Accidente">Accidente</option>
                         <option value="Condiciones Vía">Condiciones de la Vía</option>
+                        <option value="Solicitar Autorización Tanqueo">Solicitar Autorización Tanqueo</option>
+                        <option value="Registrar Tanqueo">Registrar Tanqueo Físico</option>
                     </select>
                 </div>
-                <div class="form-group">
+
+                <!-- CONTENEDOR INTEGRADO: CAPTURA DE FALLA MECÁNICA -->
+                <div id="contenedor_falla_mecanica"
+                    style="display: none; background: #fffbeb; padding: 15px; border-radius: 14px; margin-bottom: 20px; border: 1px solid #fde68a;">
+                    {% if captura_odometro_manual %}
+                    <div class="form-group">
+                        <label>Kilometraje Actual del Odómetro <span style="color:#ef4444;">*</span>:</label>
+                        <input type="number" step="0.1" id="km_falla" placeholder="Ej. 125050.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Foto del Odómetro <span style="color:#ef4444;">*</span>:</label>
+                        <input type="file" id="foto_odometro_falla" accept="image/*" capture="environment"
+                            style="padding: 10px; background: #fff;">
+                    </div>
+                    {% else %}
+                    <input type="hidden" id="km_falla" value="{{ ultimo_km }}">
+                    {% endif %}
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Sistema Afectado <span style="color:#ef4444;">*</span>:</label>
+                        <select id="sistema_afectado">
+                            <option value="">Seleccione el sistema...</option>
+                            <option value="Dirección">Dirección</option>
+                            <option value="Frenos">Frenos</option>
+                            <option value="Motor">Motor</option>
+                            <option value="Luces">Luces</option>
+                            <option value="Sistema Eléctrico">Sistema Eléctrico</option>
+                            <option value="Suspensión">Suspensión</option>
+                            <option value="Sistema de Refrigeración">Sistema de Refrigeración</option>
+                            <option value="Inyección y Combustible">Inyección y Combustible</option>
+                            <option value="Carrocería">Carrocería</option>
+                            <option value="Llantas">Llantas</option>
+                            <option value="Chasis">Chasis</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="contenedor_opciones_tanqueo" style="display: none;">
+                    {% if captura_odometro_manual %}
+                    <div class="form-group">
+                        <label>Kilometraje Actual del Odómetro:</label>
+                        <input type="number" step="0.1" id="km_actual_tanqueo" placeholder="Ej. 125050.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Foto del Odómetro <span style="color:#ef4444;">*</span>:</label>
+                        <input type="file" id="foto_odometro_auth_tanqueo" accept="image/*" capture="environment"
+                            style="padding: 10px; background: #fff;">
+                    </div>
+                    {% else %}
+                    <input type="hidden" id="km_actual_tanqueo" value="{{ ultimo_km }}">
+                    {% endif %}
+                    <div class="form-group">
+                        <label>Tipo de Viaje:</label>
+                        <select id="tipo_viaje_tanqueo" onchange="toggleTanqueoCampos()">
+                            <option value="Urbano">1. Viaje urbano</option>
+                            <option value="Entre Ciudades">2. Viaje entre ciudades</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" id="contenedor_destino_tanqueo" style="display: none;">
+                    <label>Destino del recorrido (Punto de tanqueo):</label>
+                    <input type="text" id="destino_tanqueo"
+                        placeholder="Escriba el destino y seleccione de la lista...">
+                    <div id="mapa_tanqueo_visual"></div>
+                    <div id="distancia_calculada_box">
+                        📍 Distancia calculada: <span id="valor_distancia">0</span> km
+                    </div>
+                </div>
+
+                <div id="contenedor_registro_tanqueo_fisico" style="display: none;">
+                    <div class="form-group">
+                        <label>Código de Autorización:</label>
+                        <input type="text" id="codigo_autorizacion_fisico" style="text-transform: uppercase;"
+                            placeholder="Ej. A1B2C3">
+                    </div>
+                    <div class="form-group">
+                        <label>Galones Tanqueados (Surtidor):</label>
+                        <input type="number" step="0.01" id="galones_tanqueados_fisico" placeholder="Ej. 15.50">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Total Pagado ($):</label>
+                        <input type="number" step="0.01" id="valor_tanqueo_fisico" placeholder="Ej. 150000">
+                    </div>
+                    {% if captura_odometro_manual %}
+                    <div class="form-group">
+                        <label>Odómetro Actual (Km al tanquear):</label>
+                        <input type="number" step="0.1" id="km_tanqueo_fisico" placeholder="Ej. 125100.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Foto del Odómetro <span style="color:#ef4444;">*</span>:</label>
+                        <input type="file" id="foto_odometro_fisico" accept="image/*" capture="environment"
+                            style="padding: 10px; background: #fff;">
+                    </div>
+                    {% else %}
+                    <input type="hidden" id="km_tanqueo_fisico" value="{{ ultimo_km }}">
+                    {% endif %}
+                </div>
+
+                <div class="form-group" id="contenedor_descripcion_novedad">
                     <label>Descripción detallada:</label>
                     <textarea id="descripcion_novedad" required rows="3"></textarea>
                 </div>
-                <div class="form-group">
+
+                <div class="form-group" id="contenedor_foto_novedad">
                     <label>Evidencia Fotográfica:</label>
-                    <!-- capture="environment" fuerza abrir la cámara trasera directamente en móviles -->
-                    <input type="file" id="foto_novedad" accept="image/*" capture="environment" required style="padding: 10px; background: #fff;">
+                    <input type="file" id="foto_novedad" accept="image/*" capture="environment" required
+                        style="padding: 10px; background: #fff;">
                 </div>
+
                 <button type="submit" class="btn-submit" id="btnEnviarNovedad">Subir Reporte</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INICIO RUTA -->
+    <div id="modalInicioRuta" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title">
+                <span style="color: var(--verde);">▶ Parámetros de Ruta</span>
+                <button type="button" onclick="cerrarModal('modalInicioRuta')" class="close-btn-modal">&times;</button>
+            </div>
+            <form id="formInicioRuta" onsubmit="procesarInicioViaje(event)">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if not captura_odometro_manual %}
+                <input type="hidden" id="kilometraje_inicial" value="{{ ultimo_km }}">
+                <div
+                    style="background: #eefcf9; border: 1px solid #bcebe1; padding: 16px; border-radius: 14px; margin-bottom: 20px; text-align: center;">
+                    <span style="font-size: 26px; display: block; margin-bottom: 8px;">🛰️</span>
+                    <strong style="color: var(--verde); display: block; font-size: 14px;">Odómetro Virtual GPS
+                        Activo</strong>
+                    <p style="color: var(--verde-osc); font-size: 12.5px; margin-top: 5px; line-height: 1.5;">El kilometraje ({{ ultimo_km
+                        }} km) se registra automáticamente por telemetría satelital.</p>
+                </div>
+                {% elif requiere_km %}
+                <div class="form-group">
+                    <label>Kilometraje Inicial del Odómetro:</label>
+                    <input type="number" id="kilometraje_inicial" required placeholder="Ej. 125000">
+                    <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 5px;">(Último kilometraje
+                        registrado: {{ ultimo_km }})</small>
+                </div>
+                <div class="form-group">
+                    <label>Foto del Odómetro <span style="color:#ef4444;">*</span>:</label>
+                    <input type="file" id="foto_odometro_inicio" accept="image/*" capture="environment" required
+                        style="padding: 10px; background: #fff;">
+                </div>
+                {% else %}
+                <input type="hidden" id="kilometraje_inicial" value="{{ ultimo_km }}">
+                <div
+                    style="background: #eefcf9; border: 1px solid #bcebe1; padding: 16px; border-radius: 14px; margin-bottom: 20px; text-align: center;">
+                    <span style="font-size: 26px; display: block; margin-bottom: 8px;">🚗</span>
+                    <strong style="color: var(--verde); display: block; font-size: 14px;">Kilometraje
+                        Sincronizado</strong>
+                    <p style="color: var(--verde-osc); font-size: 12.5px; margin-top: 5px; line-height: 1.5;">El kilometraje ({{ ultimo_km
+                        }}) y la foto del odómetro se han heredado automáticamente de su inspección preoperacional.</p>
+                </div>
+                {% endif %}
+
+                {% if 'carga' not in session.get('submodulos_activos', session.get('modulos_activos', [])) %}
+                <div class="form-group">
+                    <label>Peso Estimado de Salida (Kg):</label>
+                    <input type="number" step="0.01" id="peso_estimado" required
+                        placeholder="Capacidad Máx: {{ capacidad_vehiculo }} Kg">
+                    <small style="color: #64748b; font-size: 11.5px; display: block; margin-top: 5px;">Referencia
+                        documental del vehículo: {{ capacidad_vehiculo }} Kg.</small>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn-submit" id="btnProcesarInicio">Comenzar Viaje</button>
             </form>
         </div>
     </div>
@@ -675,285 +1424,362 @@
     <!-- ======================================================= -->
     <script>
         let isNavigatingLegally = false;
-        let isTransmitting = true; // Por defecto el GPS transmite (ya no hay botón para pausar)
+        let isTransmitting = true;
         let totalDataBytes = parseInt(localStorage.getItem('bqa_data_bytes') || '0');
 
         function addDataUsage(bytes) {
-            totalDataBytes += bytes; 
+            totalDataBytes += bytes;
             localStorage.setItem('bqa_data_bytes', totalDataBytes.toString());
-            const dm = document.getElementById('dataMeter'); 
+            const dm = document.getElementById('dataMeter');
             if (dm) {
                 dm.innerText = `📶 ${(totalDataBytes / 1048576).toFixed(2)} MB`;
             }
         }
 
-        function activarModoAhorro() { 
-            document.getElementById('dim-overlay').style.display = 'flex'; 
-            if ('vibrate' in navigator) navigator.vibrate(50); 
+        function activarModoAhorro() {
+            document.getElementById('dim-overlay').style.display = 'flex';
+            if ('vibrate' in navigator) navigator.vibrate(50);
         }
 
-        function desactivarModoAhorro() { 
-            document.getElementById('dim-overlay').style.display = 'none'; 
-            if ('vibrate' in navigator) navigator.vibrate(50); 
+        function desactivarModoAhorro() {
+            document.getElementById('dim-overlay').style.display = 'none';
+            if ('vibrate' in navigator) navigator.vibrate(50);
         }
 
-        function cerrarModal(id) { 
-            document.getElementById(id).style.display = 'none'; 
+        function cerrarModal(id) {
+            document.getElementById(id).style.display = 'none';
         }
 
         // ============================================
         // LÓGICA DE ESCANEO DE QR Y PRELOGUEO
         // ============================================
         let html5QrcodeScanner = null;
-        
+
         function abrirScannerQR(e) {
-            if(e) e.preventDefault(); 
+            if (e) e.preventDefault();
             document.getElementById('modalScannerQR').style.display = 'flex';
-            
+
             if (!html5QrcodeScanner) {
                 html5QrcodeScanner = new Html5Qrcode("qr-reader");
             }
-            
+
             html5QrcodeScanner.start(
-                { facingMode: "environment" }, 
+                { facingMode: "environment" },
                 { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
-                (dt) => { 
-                    try { 
-                        let d = JSON.parse(dt); 
-                        if(d.placa) { 
-                            cerrarScannerQR(); 
-                            ejecutarPreLogin(d.placa); 
-                        } 
-                    } catch(e) { 
-                        // Fallback por si lee el código crudo en vez de JSON
-                        if(dt && dt.length < 15) { 
-                            cerrarScannerQR(); 
-                            ejecutarPreLogin(dt.trim().toUpperCase()); 
-                        } 
-                    } 
+                (dt) => {
+                    try {
+                        let d = JSON.parse(dt);
+                        if (d.placa) {
+                            cerrarScannerQR();
+                            ejecutarPreLogin(String(d.placa).trim().toUpperCase(), d.nit || null, d.tipo || null);
+                        }
+                    } catch (e) {
+                        if (dt && dt.length < 15) {
+                            cerrarScannerQR();
+                            ejecutarPreLogin(dt.trim().toUpperCase(), null, null);
+                        }
+                    }
                 },
-                () => {} // Ignorar errores silenciosos de no encontrar QR en el frame
+                () => { }
             ).catch(e => alert("Debe permitir el acceso a la cámara en su navegador para escanear el QR."));
         }
 
-        function cerrarScannerQR() { 
-            document.getElementById('modalScannerQR').style.display = 'none'; 
-            if(html5QrcodeScanner) {
-                html5QrcodeScanner.stop(); 
+        function cerrarScannerQR() {
+            document.getElementById('modalScannerQR').style.display = 'none';
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.stop().catch(() => { });
             }
         }
 
-        function ejecutarPreLogin(placa) {
+        function ejecutarPreLogin(placa, qrNit = null, qrTipo = null) {
+            if (!window.confirm(`¿Está seguro de enlazar su sesión operativa con el vehículo ${placa}?`)) {
+                return;
+            }
+
             const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
-            fetch("{{ url_for('flotacarga.prelogin_flota') }}", { 
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }, 
-                body: JSON.stringify({placa: placa}) 
-            })
-            .then(res => res.json())
-            .then(d => { 
-                if (d.success) { 
-                    if(d.redirect_url !== "/router/flota") {
-                        window.location.href = d.redirect_url; 
-                    } else {
-                        window.location.reload(); 
-                    }
-                } else {
-                    alert(d.message); 
-                }
-            })
-            .catch(e => window.location.reload());
-        }
 
-        function ejecutarPreLoginManual() {
-            const input = document.getElementById('manual_placa');
-            if (input) {
-                const placa = input.value.trim().toUpperCase();
-                if (placa.length >= 5) {
-                    ejecutarPreLogin(placa);
-                } else {
-                    alert("Por favor, ingrese una placa válida (Ej: ABC123).");
-                }
-            }
+            fetch("{{ url_for('flotacarga.prelogin_flota') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                body: JSON.stringify({ placa: placa, nit: qrNit, tipo: qrTipo })
+            })
+                .then(res => res.json())
+                .then(d => {
+                    if (d.success) {
+                        if (d.redirect_url && d.redirect_url !== "/router/flota") {
+                            window.location.href = d.redirect_url;
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        alert(d.message || "No fue posible enlazar el vehículo.");
+                    }
+                })
+                .catch(e => {
+                    alert("Error de red al validar el vehículo. Intente nuevamente.");
+                });
         }
 
         // ============================================
         // INICIALIZADORES AL CARGAR EL DOM
         // ============================================
         document.addEventListener("DOMContentLoaded", function () {
-            
+
             if (document.getElementById('dataMeter')) {
                 addDataUsage(0);
             }
-            
-            // Medidor Nativo de Batería
+
             if ('getBattery' in navigator) {
                 navigator.getBattery().then(b => {
                     const updateUI = () => {
                         const m = document.getElementById('batteryMeter');
-                        if (m) { 
-                            m.innerText = `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`; 
-                            m.style.color = (b.level <= 0.2 && !b.charging) ? '#ef4444' : 'inherit'; 
+                        if (m) {
+                            m.innerText = `${b.charging ? '⚡' : '🔋'} ${Math.round(b.level * 100)}%`;
+                            m.style.color = (b.level <= 0.2 && !b.charging) ? '#ef4444' : 'inherit';
                         }
                     };
-                    updateUI(); 
-                    b.addEventListener('levelchange', updateUI); 
+                    updateUI();
+                    b.addEventListener('levelchange', updateUI);
                     b.addEventListener('chargingchange', updateUI);
                 });
             }
 
-            // Marcador de navegación lícita
             document.querySelectorAll('a, button').forEach(el => {
-                el.addEventListener('click', () => { 
-                    isNavigatingLegally = true; 
-                    setTimeout(() => { isNavigatingLegally = false; }, 1000); 
+                el.addEventListener('click', () => {
+                    isNavigatingLegally = true;
+                    setTimeout(() => { isNavigatingLegally = false; }, 1000);
                 });
             });
 
-            // Heartbeat para Panel de Monitoreo del Controlador
             const tk = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-            
-            function sendHeartbeat() { 
+
+            function sendHeartbeat() {
                 if (isTransmitting) {
-                    fetch("{{ url_for('flotacarga.heartbeat_flota') }}", { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk } 
+                    fetch("{{ url_for('flotacarga.heartbeat_flota') }}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }
                     })
-                    .then(() => addDataUsage(600))
-                    .catch(e => {}); 
+                        .then(() => addDataUsage(600))
+                        .catch(e => { });
                 }
             }
-            setInterval(sendHeartbeat, 15000); 
+            setInterval(sendHeartbeat, 15000);
             sendHeartbeat();
 
-            // Auto-recuperación de sesión en caídas de red o reinicios accidentales
             function intentarRecuperarSesion() {
-                if (localStorage.getItem('bqa_viaje_activo') === 'true' && localStorage.getItem('bqa_placa_activa') && !{% if session.get('viaje_activo') %}true{% else %}false{% endif %} && navigator.onLine) {
-                    fetch("{{ url_for('flotacarga.recuperar_viaje') }}", { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }, 
-                        body: JSON.stringify({ placa: localStorage.getItem('bqa_placa_activa') }) 
+                if (localStorage.getItem('bqa_viaje_activo') === 'true' && localStorage.getItem('bqa_placa_activa') && !{% if session.get('viaje_activo') %} true{% else %} false{% endif %} && navigator.onLine) {
+                    fetch("{{ url_for('flotacarga.recuperar_viaje') }}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                        body: JSON.stringify({ placa: localStorage.getItem('bqa_placa_activa') })
                     })
-                    .then(r => r.json())
-                    .then(d => { 
-                        if(d.status === 'success') {
-                            window.location.reload(); 
-                        } else {
-                            localStorage.clear(); 
-                        }
-                    })
-                    .catch(e => {});
+                        .then(r => r.json())
+                        .then(d => {
+                            if (d.status === 'success') {
+                                window.location.reload();
+                            } else {
+                                localStorage.clear();
+                            }
+                        })
+                        .catch(e => { });
                 }
             }
-            intentarRecuperarSesion(); 
+            intentarRecuperarSesion();
             window.addEventListener('online', intentarRecuperarSesion);
 
-            // Cerrar sesión
             const btnLogout = document.getElementById('btnLogout');
             if (btnLogout) {
-                btnLogout.addEventListener('click', function(e) { 
-                    e.preventDefault(); 
-                    isNavigatingLegally = true; 
-                    fetch("{{ url_for('flotacarga.logout_manual_flota') }}", { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk } 
+                btnLogout.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (!window.confirm("¿Está seguro de cerrar su sesión operativa?")) {
+                        return;
+                    }
+                    isNavigatingLegally = true;
+                    fetch("{{ url_for('flotacarga.logout_manual_flota') }}", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }
                     })
-                    .finally(() => window.location.href = this.href); 
+                        .finally(() => window.location.href = this.href);
                 });
             }
 
-            // Bloqueo del botón de atrás del navegador
             history.pushState(null, null, location.href);
-            window.addEventListener('popstate', function() { 
-                history.pushState(null, null, location.href); 
-                alert("⚠️ Use únicamente los botones provistos en la pantalla para navegar."); 
+            window.addEventListener('popstate', function () {
+                history.pushState(null, null, location.href);
+                alert("⚠️ Use únicamente los botones provistos en la pantalla para navegar.");
             });
-            
-            // Protección contra recarga F5 y Cierre de Pestaña
-            window.addEventListener('beforeunload', function (e) { 
-                if (!isNavigatingLegally && {% if session.get('viaje_activo') %}true{% else %}false{% endif %}) { 
-                    e.preventDefault(); 
-                    e.returnValue = 'Tiene una RUTA ACTIVA en curso. No cierre el navegador si desea mantener viva la telemetría.'; 
-                } 
+
+            window.addEventListener('beforeunload', function (e) {
+                if (!isNavigatingLegally && {% if session.get('viaje_activo') %}true{% else %}false{% endif %}) {
+                    e.preventDefault();
+                    e.returnValue = 'Tiene una RUTA ACTIVA en curso. No cierre el navegador si desea mantener viva la telemetría.';
+                }
             });
         });
 
         // ============================================
         // API CALLS: INICIAR / FINALIZAR RUTA
         // ============================================
-        function iniciarViaje(e) {
-            const btn = e ? e.currentTarget : document.querySelector('.btn-success');
-            if(btn) { 
-                btn.disabled = true; 
-                btn.innerHTML = '⏱ INICIANDO...'; 
-            }
-            
-            const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
-            fetch("{{ url_for('flotacarga.iniciar_viaje') }}", { 
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk } 
-            })
-            .then(r => r.json())
-            .then(d => { 
-                if(d.status === 'success') { 
-                    localStorage.setItem('bqa_viaje_activo', 'true'); 
-                    localStorage.setItem('bqa_placa_activa', '{{ session.get("placa_prelogueada") }}'); 
-                    localStorage.setItem('bqa_data_bytes', '0'); 
-                    window.location.reload(); 
-                } else { 
-                    alert(d.message); 
-                    if(btn) { 
-                        btn.disabled = false; 
-                        btn.innerHTML = '▶ INICIAR RUTA'; 
-                    } 
-                } 
-            })
-            .catch(e => { 
-                alert("Error de red o conexión."); 
-                if(btn) { 
-                    btn.disabled = false; 
-                    btn.innerHTML = '▶ INICIAR RUTA'; 
-                } 
+        function abrirModalInicioRuta() {
+            document.getElementById('modalInicioRuta').style.display = 'flex';
+        }
+
+        const CAPTURA_ODOMETRO_MANUAL = {{ 'true' if captura_odometro_manual else 'false' }};
+
+        function procesarFotoOdometro(inputId) {
+            return new Promise((resolve) => {
+                const input = document.getElementById(inputId);
+                if (!input || !input.files || input.files.length === 0) {
+                    resolve(null);
+                    return;
+                }
+
+                const file = input.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const maxSide = 1280;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxSide || height > maxSide) {
+                            if (width > height) {
+                                height = Math.round((height * maxSide) / width);
+                                width = maxSide;
+                            } else {
+                                width = Math.round((width * maxSide) / height);
+                                height = maxSide;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.75));
+                    };
+                    img.onerror = function () {
+                        resolve(event.target.result);
+                    };
+                    img.src = event.target.result;
+                };
+
+                reader.onerror = function () {
+                    resolve(null);
+                };
+
+                reader.readAsDataURL(file);
             });
         }
 
-        function finalizarViaje(e) {
-            if(!confirm("⚠️ ¿Está absolutamente seguro de finalizar la ruta actual?\n\nEsto detendrá el rastreo satelital inmediatamente.")) return;
-            
-            const btn = e ? e.currentTarget : document.querySelector('.btn-danger');
-            if(btn) { 
-                btn.disabled = true; 
-                btn.innerHTML = '⏱ FINALIZANDO...'; 
+        async function procesarInicioViaje(e) {
+            e.preventDefault();
+
+            const kilometraje_inicial = document.getElementById('kilometraje_inicial').value;
+            const inputPeso = document.getElementById('peso_estimado');
+            const peso_estimado = inputPeso ? inputPeso.value : null;
+            const userName = "{{ usuario_activo }}";
+
+            if (CAPTURA_ODOMETRO_MANUAL) {
+                if (!window.confirm(`¿${userName}, está seguro de que el kilometraje que va a registrar es ${kilometraje_inicial}?`)) {
+                    return;
+                }
+            } else {
+                if (!window.confirm(`¿${userName}, está seguro de iniciar la ruta ahora?`)) {
+                    return;
+                }
             }
-            
+
+            const btn = document.getElementById('btnProcesarInicio');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏱ INICIANDO...';
+            }
+
+            let fotoOdometroB64 = null;
+            const inputFoto = document.getElementById('foto_odometro_inicio');
+            if (CAPTURA_ODOMETRO_MANUAL && inputFoto && inputFoto.type === 'file') {
+                fotoOdometroB64 = await procesarFotoOdometro('foto_odometro_inicio');
+                if (!fotoOdometroB64) {
+                    alert("⚠️ Debe tomar la foto del odómetro para iniciar el viaje.");
+                    if (btn) { btn.disabled = false; btn.innerHTML = 'Comenzar Viaje'; }
+                    return;
+                }
+            }
+
             const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
-            fetch("{{ url_for('flotacarga.finalizar_viaje') }}", { 
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk } 
+
+            fetch("{{ url_for('flotacarga.iniciar_viaje') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                body: JSON.stringify({
+                    kilometraje_inicial: kilometraje_inicial,
+                    peso_estimado: peso_estimado,
+                    foto_odometro_base64: fotoOdometroB64
+                })
             })
-            .then(r => r.json())
-            .then(d => { 
-                if(d.status === 'success') { 
-                    localStorage.clear(); 
-                    window.location.reload(); 
-                } else { 
-                    alert(d.message); 
-                    if(btn) { 
-                        btn.disabled = false; 
-                        btn.innerHTML = '⏹ FINALIZAR RUTA'; 
-                    } 
-                } 
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status === 'success') {
+                        localStorage.setItem('bqa_viaje_activo', 'true');
+                        localStorage.setItem('bqa_placa_activa', '{{ session.get("placa_prelogueada") }}');
+                        localStorage.setItem('bqa_data_bytes', '0');
+                        window.location.reload();
+                    } else {
+                        alert(d.message);
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = 'Comenzar Viaje';
+                        }
+                    }
+                })
+                .catch(err => {
+                    alert("Error de red o conexión.");
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = 'Comenzar Viaje';
+                    }
+                });
+        }
+
+        function finalizarViaje(e) {
+            if (!window.confirm("⚠️ ¿Está seguro de finalizar la ruta actual?\n\nEsto detendrá el rastreo satelital inmediatamente.")) return;
+
+            const btn = e ? e.currentTarget : document.querySelector('.btn-danger');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏱ FINALIZANDO...';
+            }
+
+            const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            fetch("{{ url_for('flotacarga.finalizar_viaje') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }
             })
-            .catch(e => { 
-                alert("Error de red o conexión."); 
-                if(btn) { 
-                    btn.disabled = false; 
-                    btn.innerHTML = '⏹ FINALIZAR RUTA'; 
-                } 
-            });
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status === 'success') {
+                        localStorage.clear();
+                        window.location.reload();
+                    } else {
+                        alert(d.message);
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '⏹ FINALIZAR RUTA';
+                        }
+                    }
+                })
+                .catch(e => {
+                    alert("Error de red o conexión.");
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '⏹ FINALIZAR RUTA';
+                    }
+                });
         }
     </script>
 
@@ -963,281 +1789,798 @@
     {% if session.get('viaje_activo') %}
     <script>
         window.ultimaUbicacionGPS = null;
-        
-        function abrirModalNovedad(e) { 
-            if(e) e.preventDefault(); 
-            document.getElementById('modalNovedad').style.display = 'flex'; 
+
+        function abrirModalNovedad(e) {
+            if (e) e.preventDefault();
+            document.getElementById('modalNovedad').style.display = 'flex';
+            toggleTanqueoCampos();
         }
-        
+
+        let autocompleteDestino = null;
+        let mapaTanqueo = null;
+        let marcadorOrigen = null;
+        let marcadorDestino = null;
+        let polilineaRuta = null;
+        let distanciaCalculadaKm = 0;
+
+        function decodificarPolilinea(encoded) {
+            if (typeof google !== 'undefined' && google.maps && google.maps.geometry && google.maps.geometry.encoding) {
+                return google.maps.geometry.encoding.decodePath(encoded);
+            }
+            let points = [];
+            let index = 0, len = encoded.length;
+            let lat = 0, lng = 0;
+            while (index < len) {
+                let b, shift = 0, result = 0;
+                do {
+                    b = encoded.charCodeAt(index++) - 63;
+                    result |= (b & 0x1f) << shift;
+                    shift += 5;
+                } while (b >= 0x20);
+                let dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+                lat += dlat;
+                shift = 0;
+                result = 0;
+                do {
+                    b = encoded.charCodeAt(index++) - 63;
+                    result |= (b & 0x1f) << shift;
+                    shift += 5;
+                } while (b >= 0x20);
+                let dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
+                lng += dlng;
+                points.push({ lat: lat / 1e5, lng: lng / 1e5 });
+            }
+            return points;
+        }
+
+        function inicializarMapaTanqueo() {
+            if (!window.ultimaUbicacionGPS) {
+                alert("Aún no tenemos señal GPS para centrar el mapa. Espere un momento.");
+                return;
+            }
+
+            const origen = { lat: window.ultimaUbicacionGPS.lat, lng: window.ultimaUbicacionGPS.lng };
+            const divMapa = document.getElementById('mapa_tanqueo_visual');
+            divMapa.style.display = 'block';
+
+            if (!mapaTanqueo) {
+                mapaTanqueo = new google.maps.Map(divMapa, {
+                    center: origen,
+                    zoom: 15,
+                    disableDefaultUI: true,
+                    zoomControl: true
+                });
+
+                marcadorOrigen = new google.maps.Marker({
+                    position: origen,
+                    map: mapaTanqueo,
+                    title: "Punto de Solicitud (Origen)",
+                    icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+                });
+            } else {
+                mapaTanqueo.setCenter(origen);
+                if (marcadorOrigen) {
+                    marcadorOrigen.setPosition(origen);
+                    marcadorOrigen.setMap(mapaTanqueo);
+                }
+                if (marcadorDestino) {
+                    marcadorDestino.setMap(null);
+                    marcadorDestino = null;
+                }
+                if (polilineaRuta) {
+                    polilineaRuta.setMap(null);
+                    polilineaRuta = null;
+                }
+            }
+
+            document.getElementById('distancia_calculada_box').style.display = 'none';
+            distanciaCalculadaKm = 0;
+
+            google.maps.event.trigger(mapaTanqueo, 'resize');
+            mapaTanqueo.setCenter(origen);
+        }
+
+        async function trazarRutaTanqueo(destinoLocation) {
+            if (!window.ultimaUbicacionGPS || !mapaTanqueo) return;
+
+            const distBox = document.getElementById('distancia_calculada_box');
+            const origenLat = window.ultimaUbicacionGPS.lat;
+            const origenLng = window.ultimaUbicacionGPS.lng;
+            const destinoLat = typeof destinoLocation.lat === 'function' ? destinoLocation.lat() : destinoLocation.lat;
+            const destinoLng = typeof destinoLocation.lng === 'function' ? destinoLocation.lng() : destinoLocation.lng;
+
+            try {
+                const response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Goog-Api-Key': 'AIzaSyBloN0EeBxRj9CWnHZ9Wgjz721846DT4KY',
+                        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline'
+                    },
+                    body: JSON.stringify({
+                        origin: {
+                            location: {
+                                latLng: { latitude: origenLat, longitude: origenLng }
+                            }
+                        },
+                        destination: {
+                            location: {
+                                latLng: { latitude: destinoLat, longitude: destinoLng }
+                            }
+                        },
+                        travelMode: 'DRIVE',
+                        routingPreference: 'TRAFFIC_AWARE',
+                        computeAlternativeRoutes: false,
+                        units: 'METRIC'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.routes && data.routes.length > 0) {
+                    const ruta = data.routes[0];
+                    const distanciaMetros = ruta.distanceMeters || 0;
+                    distanciaCalculadaKm = distanciaMetros / 1000;
+
+                    if (polilineaRuta) polilineaRuta.setMap(null);
+                    if (marcadorDestino) marcadorDestino.setMap(null);
+
+                    const pathDecodificado = decodificarPolilinea(ruta.polyline.encodedPolyline);
+                    polilineaRuta = new google.maps.Polyline({
+                        path: pathDecodificado,
+                        geodesic: true,
+                        strokeColor: '#015249',
+                        strokeOpacity: 0.9,
+                        strokeWeight: 5,
+                        map: mapaTanqueo
+                    });
+
+                    marcadorDestino = new google.maps.Marker({
+                        position: { lat: destinoLat, lng: destinoLng },
+                        map: mapaTanqueo,
+                        title: "Punto de Destino",
+                        icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                    });
+
+                    const bounds = new google.maps.LatLngBounds();
+                    bounds.extend({ lat: origenLat, lng: origenLng });
+                    bounds.extend({ lat: destinoLat, lng: destinoLng });
+                    pathDecodificado.forEach(pt => bounds.extend(pt));
+                    mapaTanqueo.fitBounds(bounds);
+
+                    document.getElementById('valor_distancia').innerText = distanciaCalculadaKm.toFixed(2);
+                    distBox.style.display = 'block';
+                } else {
+                    const errDetalle = (data.error && data.error.message) ? data.error.message : 'Sin rutas disponibles';
+                    alert("No se pudo trazar la ruta en Google Maps: " + errDetalle);
+                    distBox.style.display = 'none';
+                    distanciaCalculadaKm = 0;
+                }
+            } catch (err) {
+                alert("Error de red al consultar la ruta en Google Maps.");
+                distBox.style.display = 'none';
+                distanciaCalculadaKm = 0;
+            }
+        }
+
+        function toggleTanqueoCampos() {
+            const tipo = document.getElementById('tipo_novedad').value;
+            const contOpciones = document.getElementById('contenedor_opciones_tanqueo');
+            const selectTipoViaje = document.getElementById('tipo_viaje_tanqueo');
+            const tipoViaje = selectTipoViaje ? selectTipoViaje.value : 'Urbano';
+            const contDestino = document.getElementById('contenedor_destino_tanqueo');
+            const inputDestino = document.getElementById('destino_tanqueo');
+            const inputKm = document.getElementById('km_actual_tanqueo');
+
+            const contFisico = document.getElementById('contenedor_registro_tanqueo_fisico');
+            const inputCodigoFisico = document.getElementById('codigo_autorizacion_fisico');
+            const inputGalonesFisico = document.getElementById('galones_tanqueados_fisico');
+            const inputValorFisico = document.getElementById('valor_tanqueo_fisico');
+            const inputKmFisico = document.getElementById('km_tanqueo_fisico');
+
+            const contFalla = document.getElementById('contenedor_falla_mecanica');
+            const inputKmFalla = document.getElementById('km_falla');
+            const inputSisFalla = document.getElementById('sistema_afectado');
+
+            const txtDesc = document.getElementById('descripcion_novedad');
+            const fileFoto = document.getElementById('foto_novedad');
+            const contDesc = document.getElementById('contenedor_descripcion_novedad');
+            const contFoto = document.getElementById('contenedor_foto_novedad');
+            const divMapa = document.getElementById('mapa_tanqueo_visual');
+            const distBox = document.getElementById('distancia_calculada_box');
+
+            if (tipo === 'Varada' || tipo === 'Incidente Vial') {
+                if (contFalla) contFalla.style.display = 'block';
+                if (CAPTURA_ODOMETRO_MANUAL && inputKmFalla) inputKmFalla.setAttribute('required', 'required');
+                if (inputSisFalla) inputSisFalla.setAttribute('required', 'required');
+            } else {
+                if (contFalla) contFalla.style.display = 'none';
+                if (inputKmFalla) inputKmFalla.removeAttribute('required');
+                if (inputSisFalla) inputSisFalla.removeAttribute('required');
+            }
+
+            if (tipo === 'Solicitar Autorización Tanqueo') {
+                contOpciones.style.display = 'block';
+                if (CAPTURA_ODOMETRO_MANUAL && inputKm) inputKm.setAttribute('required', 'required');
+
+                contFisico.style.display = 'none';
+                inputCodigoFisico.removeAttribute('required');
+                inputGalonesFisico.removeAttribute('required');
+                inputValorFisico.removeAttribute('required');
+                if (inputKmFisico) inputKmFisico.removeAttribute('required');
+
+                txtDesc.removeAttribute('required');
+                fileFoto.removeAttribute('required');
+                contDesc.style.display = 'none';
+                contFoto.style.display = 'none';
+
+                if (tipoViaje.trim().toLowerCase() === 'entre ciudades') {
+                    contDestino.style.display = 'block';
+                    inputDestino.setAttribute('required', 'required');
+
+                    if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+                        if (!autocompleteDestino) {
+                            autocompleteDestino = new google.maps.places.Autocomplete(inputDestino, {
+                                types: ['geocode', 'establishment'],
+                                componentRestrictions: { country: 'co' }
+                            });
+                            autocompleteDestino.addListener('place_changed', function () {
+                                const place = autocompleteDestino.getPlace();
+                                if (place && place.geometry && place.geometry.location) {
+                                    trazarRutaTanqueo(place.geometry.location);
+                                } else if (place && place.name) {
+                                    const geocoder = new google.maps.Geocoder();
+                                    geocoder.geocode({ address: place.name, region: 'CO' }, function (results, geoStatus) {
+                                        if (geoStatus === 'OK' && results[0]) {
+                                            trazarRutaTanqueo(results[0].geometry.location);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        setTimeout(inicializarMapaTanqueo, 300);
+                    }
+                } else {
+                    contDestino.style.display = 'none';
+                    inputDestino.removeAttribute('required');
+                    if (divMapa) divMapa.style.display = 'none';
+                    if (distBox) distBox.style.display = 'none';
+                    distanciaCalculadaKm = 0;
+                }
+            } else if (tipo === 'Registrar Tanqueo') {
+                contOpciones.style.display = 'none';
+                if (inputKm) inputKm.removeAttribute('required');
+                contDestino.style.display = 'none';
+                inputDestino.removeAttribute('required');
+                if (divMapa) divMapa.style.display = 'none';
+                if (distBox) distBox.style.display = 'none';
+                distanciaCalculadaKm = 0;
+
+                contFisico.style.display = 'block';
+                inputCodigoFisico.setAttribute('required', 'required');
+                inputGalonesFisico.setAttribute('required', 'required');
+                inputValorFisico.setAttribute('required', 'required');
+                if (CAPTURA_ODOMETRO_MANUAL && inputKmFisico) inputKmFisico.setAttribute('required', 'required');
+
+                txtDesc.removeAttribute('required');
+                fileFoto.removeAttribute('required');
+                contDesc.style.display = 'none';
+                contFoto.style.display = 'none';
+            } else {
+                contOpciones.style.display = 'none';
+                if (inputKm) inputKm.removeAttribute('required');
+                contDestino.style.display = 'none';
+                inputDestino.removeAttribute('required');
+                if (divMapa) divMapa.style.display = 'none';
+                if (distBox) distBox.style.display = 'none';
+                distanciaCalculadaKm = 0;
+
+                contFisico.style.display = 'none';
+                inputCodigoFisico.removeAttribute('required');
+                inputGalonesFisico.removeAttribute('required');
+                inputValorFisico.removeAttribute('required');
+                if (inputKmFisico) inputKmFisico.removeAttribute('required');
+
+                txtDesc.setAttribute('required', 'required');
+                fileFoto.setAttribute('required', 'required');
+                contDesc.style.display = 'block';
+                contFoto.style.display = 'block';
+            }
+        }
+
         async function enviarNovedad(e) {
             e.preventDefault();
-            
-            if (!window.ultimaUbicacionGPS) { 
-                alert("Señal GPS débil o aún no disponible. Por favor, espere unos segundos al aire libre."); 
-                return; 
+
+            const tipoNovedad = document.getElementById('tipo_novedad').value;
+            const userName = "{{ usuario_activo }}";
+
+            if (!window.confirm(`¿Está seguro de reportar: ${tipoNovedad}?`)) {
+                return;
             }
-            
-            const btn = document.getElementById('btnEnviarNovedad'); 
-            btn.disabled = true; 
+
+            if (!window.ultimaUbicacionGPS) {
+                alert("Señal GPS débil o aún no disponible. Por favor, espere unos segundos al aire libre.");
+                return;
+            }
+
+            const btn = document.getElementById('btnEnviarNovedad');
+            btn.disabled = true;
             btn.innerText = "Procesando...";
 
+            if (tipoNovedad === 'Solicitar Autorización Tanqueo') {
+                const tipoViaje = document.getElementById('tipo_viaje_tanqueo').value;
+                const kmActual = document.getElementById('km_actual_tanqueo').value;
+                let fotoOdometroB64 = null;
+
+                if (CAPTURA_ODOMETRO_MANUAL) {
+                    if (!kmActual || parseFloat(kmActual) <= 0) {
+                        alert("Por favor, ingrese el kilometraje actual del odómetro.");
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
+                    }
+
+                    if (!window.confirm(`¿${userName}, está seguro de que el kilometraje actual para solicitar tanqueo es ${kmActual}?`)) {
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
+                    }
+
+                    fotoOdometroB64 = await procesarFotoOdometro('foto_odometro_auth_tanqueo');
+                    if (!fotoOdometroB64) {
+                        alert("⚠️ Debe tomar la foto del odómetro.");
+                        btn.disabled = false; btn.innerText = "Subir Reporte"; return;
+                    }
+                }
+
+                const payload = {
+                    origen_lat: window.ultimaUbicacionGPS.lat,
+                    origen_lng: window.ultimaUbicacionGPS.lng,
+                    tipo_viaje: tipoViaje,
+                    km_hora_tanqueo: CAPTURA_ODOMETRO_MANUAL ? parseFloat(kmActual) : null,
+                    foto_odometro_base64: fotoOdometroB64
+                };
+
+                if (tipoViaje === 'Entre Ciudades') {
+                    const destinoTexto = document.getElementById('destino_tanqueo').value.trim();
+                    if (distanciaCalculadaKm <= 0 || !destinoTexto) {
+                        alert("Por favor, seleccione un destino válido de la lista de Google Maps para trazar la ruta y calcular la distancia.");
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
+                    }
+                    payload.distancia_km = distanciaCalculadaKm;
+                    payload.destino_texto = destinoTexto;
+                }
+
+                const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                fetch("{{ url_for('flotacarga.solicitar_autorizacion_tanqueo') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                    body: JSON.stringify(payload)
+                })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.status === 'success') {
+                            alert(`Autorización Aprobada.\n\nTipo de Viaje: ${d.tipo_viaje}\nDistancia Calculada: ${d.distancia_km} km\nGalones Aprobados: ${d.galones_aprobados}\nCódigo de Aprobación: ${d.codigo_autorizacion}\n\nNotificación enviada vía Telegram.`);
+                            cerrarModal('modalNovedad');
+                            document.getElementById('formNovedad').reset();
+                            distanciaCalculadaKm = 0;
+                            toggleTanqueoCampos();
+                        } else {
+                            alert("Error: " + d.message);
+                        }
+                    })
+                    .catch(err => {
+                        alert("Error de conexión al procesar la autorización de tanqueo.");
+                    })
+                    .finally(() => {
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                    });
+
+                return;
+            }
+
+            if (tipoNovedad === 'Registrar Tanqueo') {
+                const codigoFisico = document.getElementById('codigo_autorizacion_fisico').value.trim().toUpperCase();
+                const galonesFisico = parseFloat(document.getElementById('galones_tanqueados_fisico').value);
+                const valorFisico = parseFloat(document.getElementById('valor_tanqueo_fisico').value);
+                const kmFisico = parseFloat(document.getElementById('km_tanqueo_fisico').value);
+                let fotoOdometroB64 = null;
+
+                if (!codigoFisico || isNaN(galonesFisico) || isNaN(valorFisico) || galonesFisico <= 0 || valorFisico <= 0) {
+                    alert("Por favor, diligencie correctamente todos los campos obligatorios del tanqueo.");
+                    btn.disabled = false;
+                    btn.innerText = "Subir Reporte";
+                    return;
+                }
+
+                if (CAPTURA_ODOMETRO_MANUAL) {
+                    if (isNaN(kmFisico) || kmFisico <= 0) {
+                        alert("Por favor, ingrese el kilometraje actual del odómetro.");
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
+                    }
+
+                    if (!window.confirm(`¿${userName}, está seguro de que el kilometraje de tanqueo en surtidor es ${kmFisico}?`)) {
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
+                    }
+
+                    fotoOdometroB64 = await procesarFotoOdometro('foto_odometro_fisico');
+                    if (!fotoOdometroB64) {
+                        alert("⚠️ Debe tomar la foto del odómetro del surtidor/tablero.");
+                        btn.disabled = false; btn.innerText = "Subir Reporte"; return;
+                    }
+                }
+
+                const payloadFisico = {
+                    codigo_autorizacion: codigoFisico,
+                    galones_tanqueados: galonesFisico,
+                    valor_tanqueo: valorFisico,
+                    km_hora_tanqueo: CAPTURA_ODOMETRO_MANUAL ? kmFisico : null,
+                    latitud: window.ultimaUbicacionGPS.lat,
+                    longitud: window.ultimaUbicacionGPS.lng,
+                    foto_odometro_base64: fotoOdometroB64
+                };
+
+                const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                fetch("{{ url_for('flotacarga.registrar_tanqueo_fisico') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                    body: JSON.stringify(payloadFisico)
+                })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.status === 'success') {
+                            let mensaje = `✅ Tanqueo Registrado Exitosamente.\n\n`;
+                            mensaje += `💧 Diferencia de Galones: ${d.diferencia_galones} gal\n`;
+                            mensaje += `📈 Rendimiento Mensual Acumulado: ${d.rendimiento_km_gal} km/gal\n`;
+                            mensaje += `📋 Dictamen Vehículo: ${d.dictamen}\n\n`;
+
+                            if (d.tanqueos_pendientes > 0) {
+                                mensaje += `⚠️ ATENCIÓN: Tienes ${d.tanqueos_pendientes} autorizacion(es) de tanqueo pendiente(s) por redimir este mes.\n`;
+                            }
+
+                            alert(mensaje);
+                            cerrarModal('modalNovedad');
+                            document.getElementById('formNovedad').reset();
+                            toggleTanqueoCampos();
+                        } else {
+                            alert("Error: " + d.message);
+                        }
+                    })
+                    .catch(err => {
+                        alert("Error de conexión al procesar el registro del tanqueo.");
+                    })
+                    .finally(() => {
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                    });
+
+                return;
+            }
+
             const fd = new FormData();
-            fd.append('tipo_novedad', document.getElementById('tipo_novedad').value);
+            fd.append('tipo_novedad', tipoNovedad);
             fd.append('descripcion', document.getElementById('descripcion_novedad').value);
-            fd.append('lat', window.ultimaUbicacionGPS.lat); 
+            fd.append('lat', window.ultimaUbicacionGPS.lat);
             fd.append('lng', window.ultimaUbicacionGPS.lng);
             fd.append('foto', document.getElementById('foto_novedad').files[0]);
-            
-            let dir = "Geolocalización Inversa no disponible";
-            try { 
-                if (typeof google !== 'undefined' && google.maps && google.maps.Geocoder) { 
-                    const g = new google.maps.Geocoder(); 
-                    const r = await g.geocode({ location: { lat: window.ultimaUbicacionGPS.lat, lng: window.ultimaUbicacionGPS.lng } }); 
-                    if (r.results && r.results.length > 0) {
-                        dir = r.results[0].formatted_address; 
+
+            if (tipoNovedad === 'Varada' || tipoNovedad === 'Incidente Vial') {
+                if (CAPTURA_ODOMETRO_MANUAL) {
+                    const kmFalla = document.getElementById('km_falla').value;
+                    if (!window.confirm(`¿${userName}, está seguro de que el kilometraje en el momento de la falla es ${kmFalla}?`)) {
+                        btn.disabled = false;
+                        btn.innerText = "Subir Reporte";
+                        return;
                     }
-                } 
+
+                    const fotoOdometroB64 = await procesarFotoOdometro('foto_odometro_falla');
+                    if (!fotoOdometroB64) {
+                        alert("⚠️ Debe tomar la foto del odómetro.");
+                        btn.disabled = false; btn.innerText = "Subir Reporte"; return;
+                    }
+
+                    fd.append('km_falla', kmFalla);
+                    fd.append('foto_odometro_base64', fotoOdometroB64);
+                }
+                fd.append('sistema_afectado', document.getElementById('sistema_afectado').value);
+            }
+
+            let dir = "Geolocalización Inversa no disponible";
+            try {
+                if (typeof google !== 'undefined' && google.maps && google.maps.Geocoder) {
+                    const g = new google.maps.Geocoder();
+                    const r = await g.geocode({ location: { lat: window.ultimaUbicacionGPS.lat, lng: window.ultimaUbicacionGPS.lng } });
+                    if (r.results && r.results.length > 0) {
+                        dir = r.results[0].formatted_address;
+                    }
+                }
             } catch (e) {
                 console.log("Fallo geocoding:", e);
             }
-            
+
             fd.append('direccion_google', dir);
-            
+
             const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
-            fetch("{{ url_for('flotacarga.registrar_novedad') }}", { 
-                method: 'POST', 
-                headers: { 'X-CSRFToken': tk }, 
-                body: fd 
+
+            fetch("{{ url_for('flotacarga.registrar_novedad') }}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': tk },
+                body: fd
             })
-            .then(r => r.json())
-            .then(d => { 
-                if (d.status === 'success') { 
-                    alert("Novedad reportada exitosamente a la central."); 
-                    cerrarModal('modalNovedad'); 
-                    document.getElementById('formNovedad').reset(); 
-                } else {
-                    alert("Error en el servidor: " + d.message); 
-                }
-            })
-            .catch(e => {
-                alert("Error de conexión al subir la evidencia fotográfica.");
-            })
-            .finally(() => { 
-                btn.disabled = false; 
-                btn.innerText = "Subir Reporte"; 
-            });
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status === 'success') {
+                        alert("Novedad reportada exitosamente a la central.");
+                        cerrarModal('modalNovedad');
+                        document.getElementById('formNovedad').reset();
+                        toggleTanqueoCampos();
+                    } else {
+                        alert("Error en el servidor: " + d.message);
+                    }
+                })
+                .catch(e => {
+                    alert("Error de conexión al subir la evidencia fotográfica.");
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.innerText = "Subir Reporte";
+                });
         }
 
         document.addEventListener("DOMContentLoaded", function () {
-            let uUbi = null; 
-            let lmTime = Date.now(); 
-            let lrTime = 0; 
+            let uUbi = null;
+            let lmTime = Date.now();
+            let lrTime = 0;
             let pAct = null;
-            
+
             let q = JSON.parse(localStorage.getItem('bqa_flota_queue') || '{"ubicaciones":[], "paradas":[]}');
             const iGps = document.getElementById('indicador_gps');
-            
-            // WakeLock: Mantiene el CPU procesando el GPS aunque se apague la pantalla si el SO lo permite
-            async function wl() { 
-                try { 
+
+            async function wl() {
+                try {
                     if ('wakeLock' in navigator) {
                         await navigator.wakeLock.request('screen');
                     }
-                } catch(e){} 
+                } catch (e) { }
             }
-            
-            document.addEventListener('visibilitychange', async () => { 
-                if (document.visibilityState === 'visible') { 
-                    wl(); 
-                    s(); // Forzar sincronización al volver a ver la app
+
+            document.addEventListener('visibilitychange', async () => {
+                if (document.visibilityState === 'visible') {
+                    wl();
+                    s();
                 }
-            }); 
-            
+            });
+
             wl();
             window.addEventListener('online', () => s());
 
-            function gQ() { 
-                localStorage.setItem('bqa_flota_queue', JSON.stringify(q)); 
-            }
-            
-            function gF() { 
-                let d = new Date(); 
-                return { 
-                    f: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), 
-                    h: String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0'), 
-                    full: d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0') 
-                }; 
-            }
-            
-            // Fórmula Haversine para distancias
-            function cD(la1,lo1,la2,lo2) { 
-                const R = 6371e3; 
-                const r1 = la1*Math.PI/180, r2 = la2*Math.PI/180; 
-                const dLa = (la2-la1)*Math.PI/180, dLo = (lo2-lo1)*Math.PI/180; 
-                const a = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(r1)*Math.cos(r2)*Math.sin(dLo/2)*Math.sin(dLo/2); 
-                return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))); 
+            function gQ() {
+                localStorage.setItem('bqa_flota_queue', JSON.stringify(q));
             }
 
-            // EVALUACIÓN CONSTANTE DE PARADA AUTOMÁTICA (> 2 MINUTOS)
+            function gF() {
+                let d = new Date();
+                return {
+                    f: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
+                    h: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'),
+                    full: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0')
+                };
+            }
+
+            function cD(la1, lo1, la2, lo2) {
+                const R = 6371e3;
+                const r1 = la1 * Math.PI / 180, r2 = la2 * Math.PI / 180;
+                const dLa = (la2 - la1) * Math.PI / 180, dLo = (lo2 - lo1) * Math.PI / 180;
+                const a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(r1) * Math.cos(r2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+                return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+            }
+
             setInterval(() => {
                 if (!uUbi || pAct) return;
-                
+
                 if (((Date.now() - lmTime) / 60000) >= 2) {
-                    let m = gF(); 
-                    pAct = { 
-                        temp_id: Date.now().toString(), 
-                        fecha: m.f, 
-                        hora_inicio: m.h, 
-                        hora_fin: null, 
-                        lat: uUbi.lat, 
-                        lng: uUbi.lng, 
-                        tipo_actividad: "Parada Automática (>2 min)", 
-                        nombre_punto: "Ubicación detectada por algoritmo", 
-                        origen_registro: "Automático" 
+                    let m = gF();
+                    pAct = {
+                        temp_id: Date.now().toString(),
+                        fecha: m.f,
+                        hora_inicio: m.h,
+                        hora_fin: null,
+                        lat: uUbi.lat,
+                        lng: uUbi.lng,
+                        tipo_actividad: "Parada Automática (>2 min)",
+                        nombre_punto: "Ubicación detectada por algoritmo",
+                        origen_registro: "Automático"
                     };
-                    q.paradas.push(pAct); 
-                    gQ(); 
+                    q.paradas.push(pAct);
+                    gQ();
                     s();
-                    
-                    if(isTransmitting && iGps) { 
-                        iGps.innerText = '🔴 Detenido (>2m)'; 
-                        iGps.className = 'gps-status paused'; 
+
+                    if (isTransmitting && iGps) {
+                        iGps.innerText = '🔴 Detenido (>2m)';
+                        iGps.className = 'gps-status paused';
                     }
                 }
             }, 60000);
 
-            // TELEMETRÍA GPS ACTIVA
             if (navigator.geolocation) {
                 navigator.geolocation.watchPosition(
                     (p) => {
-                        // Ignorar lecturas de mala precisión (radio mayor a 120 metros de error)
-                        if (p.coords.accuracy > 120) { 
-                            if(isTransmitting && !pAct && iGps) { 
-                                iGps.innerText = '🟠 Señal Débil'; 
-                                iGps.className = 'gps-status offline'; 
-                            } 
-                            return; 
+                        if (p.coords.accuracy > 120) {
+                            if (isTransmitting && !pAct && iGps) {
+                                iGps.innerText = '🟠 Señal Débil';
+                                iGps.className = 'gps-status offline';
+                            }
+                            return;
                         }
-                        
-                        if(isTransmitting && !pAct && iGps) { 
-                            iGps.innerText = '🟢 En Movimiento'; 
-                            iGps.className = 'gps-status active'; 
+
+                        if (isTransmitting && !pAct && iGps) {
+                            iGps.innerText = '🟢 En Movimiento';
+                            iGps.className = 'gps-status active';
                         }
-                        
-                        let lat = p.coords.latitude, lng = p.coords.longitude; 
-                        window.ultimaUbicacionGPS = {lat: lat, lng: lng};
-                        
+
+                        let lat = p.coords.latitude, lng = p.coords.longitude;
+                        window.ultimaUbicacionGPS = { lat: lat, lng: lng };
+
                         let m = gF(), n = Date.now();
                         let d = uUbi ? cD(uUbi.lat, uUbi.lng, lat, lng) : 999;
-                        
-                        // Guardar punto de trazado cada 60s o cada 50 metros de desplazamiento real
-                        if ((n - lrTime) > 60000 || d > 50) { 
-                            q.ubicaciones.push({lat: lat, lng: lng, fecha_hora: m.full}); 
-                            lrTime = n; 
-                            gQ(); 
-                            s(); 
+
+                        if ((n - lrTime) > 60000 || d > 50) {
+                            q.ubicaciones.push({ lat: lat, lng: lng, fecha_hora: m.full });
+                            lrTime = n;
+                            gQ();
+                            s();
                         }
-                        
-                        // Si se mueve más de 30 metros de su último punto fijo
+
                         if (d > 30) {
-                            lmTime = n; 
-                            uUbi = {lat: lat, lng: lng};
-                            
-                            // Si estaba en una parada, cerrarla inmediatamente
-                            if (pAct) { 
-                                pAct.hora_fin = m.h; 
-                                pAct = null; 
-                                s(); 
+                            lmTime = n;
+                            uUbi = { lat: lat, lng: lng };
+
+                            if (pAct) {
+                                pAct.hora_fin = m.h;
+                                pAct = null;
+                                s();
                             }
                         } else if (!uUbi) {
-                            uUbi = {lat: lat, lng: lng};
+                            uUbi = { lat: lat, lng: lng };
                         }
                     },
-                    (e) => { 
-                        if(isTransmitting && iGps) { 
-                            iGps.innerText = '🔴 GPS Apagado'; 
-                            iGps.className = 'gps-status offline'; 
-                        } 
+                    (e) => {
+                        if (isTransmitting && iGps) {
+                            iGps.innerText = '🔴 GPS Apagado';
+                            iGps.className = 'gps-status offline';
+                        }
                     },
                     { enableHighAccuracy: true, timeout: 45000, maximumAge: 10000 }
                 );
             }
 
-            // FUNCIÓN DE SINCRONIZACIÓN OFFLINE-TO-ONLINE
             function s() {
                 if (!navigator.onLine || !isTransmitting) return;
-                
+
                 const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                
-                // 1. Sincronizar Ubicaciones de Trazado de Ruta
+
                 if (q.ubicaciones.length > 0) {
-                    let pu = [...q.ubicaciones]; 
-                    let b = JSON.stringify({ubicaciones: pu});
-                    
-                    fetch('/api/actualizar_ubicacion', { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }, 
-                        body: b 
+                    let pu = [...q.ubicaciones];
+                    let b = JSON.stringify({ ubicaciones: pu });
+
+                    fetch('/api/actualizar_ubicacion', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                        body: b
                     })
-                    .then(r => { 
-                        if(r.ok) { 
-                            addDataUsage(new Blob([b]).size+500); 
-                            q.ubicaciones = q.ubicaciones.filter(u => !pu.includes(u)); 
-                            gQ(); 
-                        } 
-                    })
-                    .catch(e=>{});
+                        .then(r => {
+                            if (r.ok) {
+                                addDataUsage(new Blob([b]).size + 500);
+                                q.ubicaciones = q.ubicaciones.filter(u => !pu.includes(u));
+                                gQ();
+                            }
+                        })
+                        .catch(e => { });
                 }
-                
-                // 2. Sincronizar Inicios de Parada Automática
+
                 let pn = q.paradas.filter(p => !p.db_id);
                 if (pn.length > 0) {
-                    let b = JSON.stringify({paradas: pn});
-                    
-                    fetch('/api/registrar_parada', { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }, 
-                        body: b 
+                    let b = JSON.stringify({ paradas: pn });
+
+                    fetch('/api/registrar_parada', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                        body: b
                     })
-                    .then(r=>r.json())
-                    .then(d => { 
-                        if(d.status==='success') { 
-                            addDataUsage(new Blob([b]).size+500); 
-                            d.ids_mapeados.forEach(m => { 
-                                let px = q.paradas.find(x => x.temp_id === m.temp_id); 
-                                if(px) px.db_id = m.db_id; 
-                            }); 
-                            gQ(); 
-                        } 
-                    })
-                    .catch(e=>{});
+                        .then(r => r.json())
+                        .then(d => {
+                            if (d.status === 'success') {
+                                addDataUsage(new Blob([b]).size + 500);
+                                d.ids_mapeados.forEach(m => {
+                                    let px = q.paradas.find(x => x.temp_id === m.temp_id);
+                                    if (px) px.db_id = m.db_id;
+                                });
+                                gQ();
+                            }
+                        })
+                        .catch(e => { });
                 }
-                
-                // 3. Sincronizar Cierres de Parada Automática
+
                 let pc = q.paradas.filter(p => p.db_id && p.hora_fin && !p.sincronizada);
                 if (pc.length > 0) {
-                    let pf = pc.map(p => ({id: p.db_id, hora_fin: p.hora_fin})); 
-                    let b = JSON.stringify({paradas: pf});
-                    
-                    fetch('/api/actualizar_fin_parada', { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }, 
-                        body: b 
+                    let pf = pc.map(p => ({ id: p.db_id, hora_fin: p.hora_fin }));
+                    let b = JSON.stringify({ paradas: pf });
+
+                    fetch('/api/actualizar_fin_parada', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk },
+                        body: b
                     })
-                    .then(r => { 
-                        if(r.ok) { 
-                            addDataUsage(new Blob([b]).size+500); 
-                            pc.forEach(p => p.sincronizada = true); 
-                            q.paradas = q.paradas.filter(p => !p.sincronizada); 
-                            gQ(); 
-                        } 
-                    })
-                    .catch(e=>{});
+                        .then(r => {
+                            if (r.ok) {
+                                addDataUsage(new Blob([b]).size + 500);
+                                pc.forEach(p => p.sincronizada = true);
+                                q.paradas = q.paradas.filter(p => !p.sincronizada);
+                                gQ();
+                            }
+                        })
+                        .catch(e => { });
                 }
             }
         });
     </script>
     {% endif %}
+
+    <script>
+        function abrirOnboardingTelegram(e) {
+            if (e) e.preventDefault();
+            document.getElementById('modalOnboardingTelegram').style.display = 'flex';
+            document.getElementById('btnDeepLink').style.display = 'block';
+            document.getElementById('btnVerificarEnlace').style.display = 'none';
+        }
+
+        function lanzarDeepLinkTelegram() {
+            const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            fetch("{{ url_for('flotacarga.despertar_webhook_telegram') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }
+            }).catch(e => console.log("Webhook demandado falló", e));
+
+            document.getElementById('btnDeepLink').style.display = 'none';
+            document.getElementById('btnVerificarEnlace').style.display = 'block';
+
+            window.open("https://t.me/BQA_TransporteCargaBot?start=vincular", "_blank");
+        }
+
+        function verificarEnlaceTelegram() {
+            const tk = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const btn = document.getElementById('btnVerificarEnlace');
+            btn.innerText = "Verificando...";
+
+            fetch("{{ url_for('flotacarga.verificar_enlace_telegram') }}", {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': tk }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success' && data.enlazado) {
+                        alert("✅ ¡Éxito! Tu cuenta ha sido enlazada a Telegram correctamente.");
+                        cerrarModal('modalOnboardingTelegram');
+                    } else {
+                        alert("Aún no se ha detectado el enlace. Asegúrate de haber completado los pasos en Telegram.");
+                        btn.innerText = "↻ 2. Verificar Enlace";
+                    }
+                })
+                .catch(e => {
+                    btn.innerText = "↻ 2. Verificar Enlace";
+                });
+        }
+    </script>
 </body>
+
 </html>

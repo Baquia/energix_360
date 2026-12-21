@@ -5,79 +5,223 @@
 <head>
   <meta charset="UTF-8" />
   <title>Hub: Herramientas de Flota | BQA-ONE</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#015249">
-  
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='glp_styles.css') }}">
   <style>
+    :root {
+      --verde: #015249;
+      --verde-osc: #003b35;
+      --verde-med: #026c60;
+      --verde-suave: #eefcf9;
+      --verde-borde: #bcebe1;
+      --bg-canvas: #f4f7f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --topbar-height: 92px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 8px 22px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 22px 36px -8px rgba(1, 82, 73, 0.14), 0 8px 14px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100% !important;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 !important;
+      padding: 0 !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     body {
-      margin: 0;
-      padding: 0;
-      background-color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(1, 82, 73, 0.10) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.05) 0%, transparent 45%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      padding-bottom: 96px !important;
     }
 
-    /* BARRA SUPERIOR */
+    /* ================= BARRA SUPERIOR CORPORATIVA FULL-WIDTH ================= */
     .navbar {
-      background-color: #015249;
-      color: white;
-      padding: 12px 24px;
+      width: 100% !important;
+      max-width: 100% !important;
+      align-self: stretch !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      min-height: var(--topbar-height);
+      background: #ffffff !important;
+      color: var(--text) !important;
+      padding: 0 36px !important;
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 24px;
+      border-bottom: 1px solid var(--border) !important;
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      gap: 22px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
-    .navbar-user { display: flex; align-items: center; gap: 12px; }
-    .navbar-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background-color: rgba(255,255,255,0.2);
-      display: flex; align-items: center; justify-content: center;
+    .logo-bqa,
+    .logo-cliente {
+      height: 64px !important;
+      max-height: 64px !important;
+      width: auto !important;
+      max-width: 220px !important;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+      transition: transform 0.2s ease;
     }
-    .navbar-info { display: flex; flex-direction: column; }
-    .user-name { font-weight: 700; font-size: 14px; }
-    .company-name { font-size: 11px; opacity: 0.85; }
 
-    .btn-logout {
-      background-color: rgba(255,255,255,0.15);
-      color: white; text-decoration: none; padding: 6px 16px;
-      border-radius: 8px; font-size: 13px; font-weight: 600;
-      transition: all 0.2s ease; backdrop-filter: blur(4px);
+    .logo-cliente {
+      flex-shrink: 1;
     }
-    .btn-logout:hover { background-color: rgba(255,255,255,0.3); }
 
-    /* CONTENEDOR PRINCIPAL */
+    .brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding: 8px 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 310px;
+    }
+
+    .user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--verde);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .company-name {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      opacity: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .user-role {
+      font-size: 10px;
+      color: var(--verde-osc);
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borde);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* ================= CONTENEDOR PRINCIPAL ================= */
     .dashboard-container {
-      max-width: 1100px;
-      margin: 50px auto;
-      padding: 0 20px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 50px auto 24px auto;
+      padding: 0 28px;
       text-align: center;
+      flex: 1 0 auto;
+    }
+
+    .hub-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borde);
+      color: var(--verde);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
     }
 
     .dashboard-title {
-      color: #015249;
-      font-size: 28px;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: var(--verde);
+      font-size: clamp(24px, 2.6vw, 31px);
       font-weight: 800;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
     }
 
     .dashboard-subtitle {
-      color: #64748b;
+      color: var(--text-muted);
       font-size: 15px;
-      margin-top: 0;
-      margin-bottom: 45px;
+      margin: 0 auto 44px auto;
       font-weight: 500;
+      max-width: 560px;
+      line-height: 1.5;
     }
 
-    /* DISTRIBUCIÓN HORIZONTAL ESTRICTA PARA ESCRITORIO Y PORTÁTILES */
+    /* ================= DISTRIBUCIÓN HORIZONTAL SIMÉTRICA ================= */
     .cards-grid {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: wrap !important;
       justify-content: center !important;
       align-items: stretch !important;
-      gap: 30px !important;
+      gap: 28px !important;
       margin: 0 auto;
     }
 
@@ -85,24 +229,30 @@
       text-decoration: none;
       color: inherit;
       display: flex;
-      flex: 0 1 340px !important;
+      flex: 0 1 345px !important;
+      max-width: 365px;
       min-width: 280px !important;
     }
 
-    /* DISEÑO CREATIVO DE TARJETAS */
+    .card-link.is-disabled {
+      cursor: not-allowed;
+    }
+
+    /* ================= DISEÑO UNIFICADO DE TARJETAS ================= */
     .card {
-      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-      border-radius: 22px;
-      padding: 35px 25px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-      border: 1px solid #e2e8f0;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: linear-gradient(165deg, #ffffff 0%, #fafcfd 100%);
+      border-radius: 18px;
+      padding: 38px 28px 34px 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.28s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       cursor: pointer;
       width: 100%;
+      min-height: 274px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -111,137 +261,350 @@
     .card::before {
       content: '';
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 4px;
-      background: #015249;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--verde) 0%, var(--verde-med) 100%);
       transform: scaleX(0);
-      transition: transform 0.3s ease;
+      transition: transform 0.28s ease;
       transform-origin: left;
     }
 
     .card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 20px 25px -5px rgba(1, 82, 73, 0.12), 0 10px 10px -5px rgba(1, 82, 73, 0.04);
-      border-color: #cbd5e1;
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--verde-borde);
     }
-    .card:hover::before { transform: scaleX(1); }
 
-    .icon-wrapper {
-      width: 85px;
-      height: 85px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #eefcf9 0%, #d7f2ec 100%);
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .icon-wrapper,
+    .card-icon {
+      width: 86px;
+      height: 86px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--verde-suave) 0%, #d7f2ec 100%);
+      border: 1px solid var(--verde-borde);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 42px;
       margin-bottom: 22px;
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02), 0 4px 10px rgba(1, 82, 73, 0.1);
-      transform: rotate(-3deg);
-      transition: transform 0.3s ease;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), 0 8px 16px -4px rgba(1, 82, 73, 0.12);
+      transform: rotate(-2deg);
+      transition: transform 0.28s ease;
+      color: var(--verde);
     }
 
-    .card:hover .icon-wrapper {
+    .card:hover .icon-wrapper,
+    .card:hover .card-icon {
       transform: rotate(0deg) scale(1.06);
     }
 
     .card-title {
-      font-size: 17px;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 17.5px;
       font-weight: 800;
-      color: #1e293b;
+      color: var(--text);
       margin-bottom: 10px;
       line-height: 1.3;
+      letter-spacing: -0.01em;
     }
 
     .card-desc {
-      font-size: 13px;
-      color: #64748b;
-      line-height: 1.5;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 300px;
     }
 
-    /* ESTADO DESHABILITADO (EN CONSTRUCCIÓN) */
+    /* ================= ESTADO DESHABILITADO (EN CONSTRUCCIÓN) ================= */
     .card.disabled {
-      background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
-      border-color: #cbd5e1;
-      opacity: 0.85;
+      background: linear-gradient(165deg, #f8fafc 0%, #eef2f6 100%);
+      border: 1px dashed var(--border-strong);
+      opacity: 0.88;
+      cursor: not-allowed;
     }
+
     .card.disabled:hover {
       transform: none;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+      border-color: var(--border-strong);
     }
-    .card.disabled::before { display: none; }
-    
+
+    .card.disabled::before {
+      display: none;
+    }
+
     .card.disabled .icon-wrapper {
-      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.6);
       filter: grayscale(100%);
       transform: none;
     }
 
-    .card.disabled .card-title { color: #475569; }
-    .card.disabled .card-desc { color: #64748b; font-weight: 500; }
-
-    .badge-dev {
-      display: inline-block;
-      background-color: #cbd5e1;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-top: 15px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .card.disabled .card-title {
+      color: #475569;
     }
 
-    .footer {
-      text-align: center;
-      padding: 20px;
-      font-size: 13px;
-      color: #94a3b8;
-      margin-top: 70px;
+    .card.disabled .card-desc {
+      color: #64748b;
       font-weight: 500;
     }
 
-    @media (max-width: 768px) {
-      .cards-grid { flex-direction: column !important; align-items: center !important; }
-      .card-link { flex: 1 1 auto !important; width: 100% !important; max-width: 400px !important; }
+    .badge-dev {
+      display: inline-block;
+      background-color: #e2e8f0;
+      color: #334155;
+      border: 1px solid var(--border-strong);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-top: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ================= FOOTER Y DOCK FLOTANTE INFERIOR ================= */
+    .footer {
+      text-align: center;
+      padding: 28px 20px 12px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 54px;
+      font-weight: 600;
+    }
+
+    .bqa-bottom-dock {
+      position: fixed;
+      bottom: 22px;
+      right: 28px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn-back {
+      background: #334155;
+      color: #ffffff !important;
+    }
+
+    .dock-btn-back:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    .dock-btn-exit {
+      background: #ef4444;
+      color: #ffffff !important;
+    }
+
+    .dock-btn-exit:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    /* ================= RESPONSIVE DESIGN (3 NIVELES) ================= */
+    /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (max-width: 1023px) {
+      :root {
+        --topbar-height: 78px;
+      }
+
+      .navbar {
+        padding: 0 24px !important;
+      }
+
+      .logo-bqa,
+      .logo-cliente {
+        height: 50px !important;
+        max-height: 50px !important;
+        max-width: 170px !important;
+      }
+
+      .brand-divider {
+        height: 36px;
+      }
+
+      .dashboard-container {
+        margin-top: 38px;
+        padding: 0 22px;
+      }
+
+      .cards-grid {
+        gap: 20px !important;
+      }
+
+      .card-link {
+        flex: 0 1 calc(50% - 14px) !important;
+        max-width: 360px;
+        min-width: 260px !important;
+      }
+    }
+
+    /* Nivel 3: Smartphones / Móviles (<= 767px) */
+    @media (max-width: 767px) {
+      :root {
+        --topbar-height: 66px;
+      }
+
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      .navbar {
+        padding: 8px 14px !important;
+        gap: 10px;
+      }
+
+      .topbar-left {
+        gap: 10px;
+      }
+
+      .logo-bqa,
+      .logo-cliente {
+        height: 40px !important;
+        max-height: 40px !important;
+        max-width: 112px !important;
+      }
+
+      .brand-divider {
+        height: 26px;
+      }
+
+      .user-info {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 155px;
+      }
+
+      .user-name {
+        font-size: 12.5px;
+      }
+
+      .company-name {
+        font-size: 10px;
+      }
+
+      .user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .dashboard-container {
+        margin-top: 26px;
+        padding: 0 16px;
+      }
+
+      .dashboard-subtitle {
+        font-size: 13.5px;
+        margin-bottom: 30px;
+      }
+
+      .cards-grid {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 16px !important;
+      }
+
+      .card-link {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        max-width: 420px !important;
+        min-width: 0 !important;
+      }
+
+      .card {
+        padding: 28px 22px;
+        min-height: auto;
+      }
+
+      .icon-wrapper,
+      .card-icon {
+        width: 72px;
+        height: 72px;
+        font-size: 34px;
+        margin-bottom: 16px;
+      }
+
+      .badge-dev {
+        margin-top: 14px;
+      }
+
+      .bqa-bottom-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .dock-btn {
+        padding: 8px 13px;
+        font-size: 12px;
+        min-height: 38px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- BARRA SUPERIOR -->
-  <!-- ARCHIVO: C_hub_herramientas_flotacarga.html -->
-  <!-- UBICACIÓN: Buscar la etiqueta <div class="navbar"> (aproximadamente en la línea 133 bajo el comentario "BARRA SUPERIOR") y reemplazar todo ese bloque <div class="navbar">...</div> exactamente con el siguiente código. Nota: Al igual que en el hub principal, se ajusta el fondo a blanco y se actualizan los estilos de los botones para mantener la cohesión del diseño. -->
+  {% set nit_activo = nit if (nit is defined and nit) else session.get('nit', session.get('empresa_id', '')) %}
+  {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+  {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
 
-  <!-- BARRA SUPERIOR -->
-  <div class="navbar" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #ffffff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-      <div class="topbar-left" style="display: flex; align-items: center; gap: 15px; flex-shrink: 1; overflow: hidden;">
-          <img src="{{ url_for('static', filename='BQA_ONE_512.PNG') }}" alt="BQA-ONE" style="max-height: 35px; width: auto; object-fit: contain; flex-shrink: 0;" onerror="this.style.display='none'">
-          <span style="width: 1px; height: 28px; background-color: #cbd5e1; display: block; flex-shrink: 0;"></span>
-          <img src="{{ url_for('static', filename='logo_' ~ session.get('nit') ~ '.png') }}" class="logo-cliente" alt="Empresa" style="max-height: 40px; width: auto; object-fit: contain; flex-shrink: 1;" onerror="this.style.display='none'">
+  <!-- BARRA SUPERIOR CORPORATIVA FULL-WIDTH -->
+  <div class="navbar">
+    <div class="topbar-left">
+      <img src="{{ url_for('static', filename='logo_energix360.png') }}" class="logo-bqa" alt="BQA-ONE" onerror="this.style.display='none'">
+      <span class="brand-divider" id="bqaBrandDividerHubHerr"></span>
+      <img src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}" class="logo-cliente" alt="Empresa" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerHubHerr'); if(d) d.style.display='none';">
+    </div>
+    <div class="topbar-right">
+      <div class="user-info">
+        <span class="user-name">Hola {{ usuario_activo }}</span>
+        <span class="company-name">{{ empresa_activa }}</span>
+        <span class="user-role">Controlador de Flota</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 20px; flex-shrink: 0;">
-          <div class="user-info" style="display: flex; flex-direction: column; align-items: flex-end;">
-              <span class="user-name" style="font-weight: 800; font-size: 14px; color: #015249;">Hola {{ usuario }}</span>
-              <span class="company-name" style="font-size: 11px; color: #64748b; font-weight: 600;">{{ empresa }}</span>
-          </div>
-          <div style="display: flex; gap: 10px;">
-              <a href="/gestor_flota/dashboard" class="btn-logout" style="background-color: #475569; color: #ffffff; text-decoration: none; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;">⬅ Volver al Controlador</a>
-              <a href="/logout" class="btn-logout" style="background-color: #ef4444; color: #ffffff; text-decoration: none; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;">Salir</a>
-          </div>
-      </div>
+    </div>
   </div>
 
   <!-- CONTENIDO PRINCIPAL -->
   <div class="dashboard-container">
+    <div class="hub-eyebrow">Gestión de Flota</div>
     <h1 class="dashboard-title">Herramientas de Flota</h1>
     <p class="dashboard-subtitle">Hub Operativo - Transporte de Carga</p>
 
-    <!-- GRID HORIZONTAL PARA PC Y PORTÁTILES -->
+    <!-- GRID HORIZONTAL SIMÉTRICO PARA PC Y PORTÁTILES -->
     <div class="cards-grid">
-      
+
       <!-- 1. GESTIÓN DE VEHÍCULOS Y CONDUCTORES (TIPO 1 - OBLIGATORIO) -->
       <a href="/gestor_flota/flota_bp/" class="card-link">
         <div class="card">
@@ -253,21 +616,20 @@
         </div>
       </a>
 
-      <!-- 2. MANTENIMIENTO DE FLOTA (TIPO 1 - EN DESARROLLO) -->
-      <a href="#" class="card-link" style="cursor: not-allowed;" onclick="return false;">
-        <div class="card disabled">
+      <!-- 2. MANTENIMIENTO DE FLOTA (TIPO 1) -->
+      <a href="/mantenimiento_flota/dashboard" class="card-link">
+        <div class="card">
           <div class="icon-wrapper">🔧</div>
           <div class="card-title">Mantenimiento de flota</div>
           <div class="card-desc">
             Control de revisiones preventivas, mantenimiento correctivo, hojas de vida de talleres y control de repuestos.
           </div>
-          <span class="badge-dev">En Construcción</span>
         </div>
       </a>
 
       <!-- 3. COMBUSTIBLE (TIPO 2 - OPCIONAL PLUG & PLAY) -->
       {% if 'combustible' in session.get('submodulos_activos', []) %}
-      <a href="#" class="card-link" style="cursor: not-allowed;" onclick="return false;">
+      <a href="#" class="card-link is-disabled" onclick="return false;">
         <div class="card disabled">
           <div class="icon-wrapper">⛽</div>
           <div class="card-title">Combustible</div>
@@ -283,8 +645,14 @@
   </div>
 
   <div class="footer">
-    BQA-ONE © 2026 | Sub-Hub Herramientas - Transporte de Carga
+    BQA-ONE © 2026 |
   </div>
+
+  <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+  <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+    <a href="/gestor_flota/dashboard" class="dock-btn dock-btn-back">⬅ Volver al Controlador</a>
+    <a href="/logout" class="dock-btn dock-btn-exit">Salir</a>
+  </nav>
 
 </body>
 </html>

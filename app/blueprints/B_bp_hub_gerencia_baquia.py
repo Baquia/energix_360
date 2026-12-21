@@ -1,13 +1,16 @@
 # MÓDULO: GERENCIA | SUBMÓDULO: HUB_BAQUIA | CONDICIÓN: OBLIGATORIO | TIPO: 1
+# app/blueprints/B_bp_hub_gerencia_baquia.py
 from flask import Blueprint, render_template, session, redirect, url_for, flash
 from app.utils import login_required_custom
 
 B_bp_hub_gerencia_baquia = Blueprint('B_bp_hub_gerencia_baquia', __name__)
 
+
 def _obtener_matriz_unidades_negocio():
     """
     Arquitectura Data-Driven: Centraliza la estructura de Unidades de Negocio (UN)
-    para Baquía-ems SAS. Resuelve endpoints canónicos registrados en Flask.
+    para Baquía-ems SAS. Resuelve únicamente endpoints canónicos registrados en Flask
+    y marca como 'proximamente' los módulos administrativos retirados para evitar BuildError.
     """
     return [
         {
@@ -19,7 +22,7 @@ def _obtener_matriz_unidades_negocio():
                     "nombre": "GESTIÓN CLIENTES BQA-ONE",
                     "endpoint": "bp_901811727_main.panel_admin",
                     "icono": "🏢",
-                    "descripcion": "Administración central de empresas clientes, asignación de módulos y gestión de usuarios.",
+                    "descripcion": "Administración central de empresas clientes, asignación de paquetes y gestión de usuarios.",
                     "estado": "activo"
                 },
                 {
@@ -66,31 +69,31 @@ def _obtener_matriz_unidades_negocio():
             "submodulos": [
                 {
                     "nombre": "Nómina y RRHH",
-                    "endpoint": "controlador_recurso_humano.dashboard",
+                    "endpoint": None,
                     "icono": "👥",
                     "descripcion": "Gestión de personal, control de asistencia y nómina interna.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 },
                 {
                     "nombre": "Contabilidad y Finanzas",
-                    "endpoint": "controlador_contabilidad.dashboard",
+                    "endpoint": None,
                     "icono": "📊",
                     "descripcion": "Balances, registros contables y estados financieros.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 },
                 {
                     "nombre": "Facturación y Cartera",
-                    "endpoint": "controlador_facturacion.dashboard",
+                    "endpoint": None,
                     "icono": "🧾",
                     "descripcion": "Emisión de facturas electrónicas y control de cuentas por cobrar.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 },
                 {
                     "nombre": "Gestión de Ventas",
-                    "endpoint": "controlador_ventas.dashboard",
+                    "endpoint": None,
                     "icono": "📈",
                     "descripcion": "Gestión comercial corporativa, cotizaciones y CRM de clientes.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 }
             ]
         },
@@ -101,24 +104,24 @@ def _obtener_matriz_unidades_negocio():
             "submodulos": [
                 {
                     "nombre": "Operador Contable",
-                    "endpoint": "operador_contable.dashboard_operador",
+                    "endpoint": None,
                     "icono": "📉",
                     "descripcion": "Ingreso de registros diarios y causaciones contables.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 },
                 {
                     "nombre": "Operador de Facturación",
-                    "endpoint": "operador_facturacion.dashboard_operador",
+                    "endpoint": None,
                     "icono": "🖨️",
                     "descripcion": "Generación operativa de pre-facturas y notas.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 },
                 {
                     "nombre": "Operador de Ventas",
-                    "endpoint": "operador_ventas.dashboard_operador",
+                    "endpoint": None,
                     "icono": "🛒",
                     "descripcion": "Ejecución comercial y registro de cotizaciones en piso.",
-                    "estado": "activo"
+                    "estado": "proximamente"
                 }
             ]
         },
@@ -145,24 +148,36 @@ def _obtener_matriz_unidades_negocio():
         }
     ]
 
+
 @B_bp_hub_gerencia_baquia.route('/hub_gerencia_baquia.html')
 @login_required_custom
 def hub_gerencia():
-    perfil = str(session.get('perfil', '')).strip().lower()
-    empresa_id = str(session.get('empresa_id', '')).strip()
+    perfil = str(session.get('nombre_perfil') or session.get('perfil') or '').strip().lower()
+    empresa_id = str(session.get('empresa_id') or session.get('nit') or '').strip()
 
-    perfiles_autorizados = ['gerente_bqa', 'webmaster', 'webmaster_admin', 'admin_general']
-    if perfil not in perfiles_autorizados and empresa_id != '901811727':
+    perfiles_autorizados = {'gerente_bqa', 'webmaster', 'webmaster_admin', 'admin_general'}
+    if empresa_id != '901811727' or perfil not in perfiles_autorizados:
         flash("Acceso denegado: No posees privilegios gerenciales corporativos.", "danger")
         return redirect(url_for('index'))
 
     unidades_negocio = _obtener_matriz_unidades_negocio()
+    nombre_usr = session.get('nombre', 'Gerente General')
 
     return render_template(
         'B_hub_gerencia_baquia.html',
-        nombre=session.get('nombre', 'Gerente General'),
-        usuario=session.get('nombre', 'Usuario'),
+        nombre=nombre_usr,
+        usuario=nombre_usr,
         empresa=session.get('empresa', 'Baquía-ems SAS'),
         nit=empresa_id,
         unidades_negocio=unidades_negocio
     )
+
+
+@B_bp_hub_gerencia_baquia.after_request
+def aplicar_cabeceras_anticache_hub_gerencia(response):
+    content_type = response.headers.get('Content-Type', '')
+    if 'text/html' in content_type:
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+    return response

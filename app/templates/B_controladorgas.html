@@ -1,86 +1,227 @@
+<!-- MÓDULO: GAS | SUBMÓDULO: CONTROLADOR_GLP | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- app/templates/B_controladorgas.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
-  <title>Supervisor GLP | {{ empresa }}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <link rel="manifest" href="/static/manifest.json">
   <meta name="theme-color" content="#015249">
+  <title>Controlador Gestión Energética GLP | {{ empresa | default('BQA-ONE') }}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
-    /* ========================================= */
-    /* VARIABLES Y DISEÑO HÍBRIDO                */
-    /* ========================================= */
+    /* ========================================================================= */
+    /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE 3 NIVELES (LEY 6)      */
+    /* ========================================================================= */
     :root {
       --color-primary: #015249;
-      --color-primary-dark: #003832;
-      --header-height: 60px;
-      --bg-light: #f6f7f8;
+      --color-primary-dark: #003b35;
+      --color-primary-med: #026c60;
+      --color-accent-soft: #eefcf9;
+      --color-accent-border: #bcebe1;
+      --bg-light: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-surface-soft: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748b;
+      --header-height: 92px;
+      --radius-card: 18px;
+      --radius-input: 10px;
+      --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg-light);
-      color: #1f2937;
-      padding-top: var(--header-height);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-light);
+      background-image:
+        radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+      color: var(--color-text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
+      padding-bottom: 96px;
     }
 
+    /* ========================================================================= */
+    /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE                                 */
+    /* ========================================================================= */
     .header {
-      position: fixed;
+      position: sticky;
       top: 0;
       left: 0;
       width: 100%;
-      height: var(--header-height);
-      background: white;
+      max-width: 100% !important;
+      min-height: var(--header-height);
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
       z-index: 1040;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 15px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      padding: 0 36px;
+      gap: 20px;
+    }
+
+    .bqa-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .btn-hamburguesa {
       display: none;
-      background: none;
-      border: none;
-      font-size: 1.6rem;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      font-size: 1.35rem;
+      line-height: 1;
       color: var(--color-primary);
       cursor: pointer;
-      padding: 5px;
-      margin-right: 10px;
+      padding: 8px 11px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
     }
 
+    .btn-hamburguesa:hover {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent-border);
+    }
+
+    .bqa-logo {
+      height: 64px;
+      max-width: 220px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+    }
+
+    .bqa-logo-cliente {
+      flex-shrink: 1;
+    }
+
+    .bqa-brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bqa-user-card {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      max-width: 320px;
+    }
+
+    .bqa-user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--color-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-company-name {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-user-role {
+      font-size: 10px;
+      color: var(--color-primary-dark);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* ========================================================================= */
+    /* LAYOUT PRINCIPAL Y SIDEBAR OPERATIVO                                      */
+    /* ========================================================================= */
     .layout {
       display: flex;
+      width: 100%;
       max-width: 1600px;
       margin: 0 auto;
-      padding: 20px;
-      gap: 20px;
+      padding: 24px 28px;
+      gap: 24px;
       position: relative;
+      flex: 1 0 auto;
     }
 
     .sidebar-left {
-      flex: 0 0 260px;
-      width: 260px;
-      background: linear-gradient(180deg, var(--color-primary) 0%, #002521 100%);
-      color: white;
-      border-radius: 12px;
-      height: calc(100vh - 90px);
+      flex: 0 0 272px;
+      width: 272px;
+      background: linear-gradient(180deg, var(--color-primary) 0%, #002a25 100%);
+      color: #ffffff;
+      border-radius: var(--radius-card);
+      height: calc(100vh - 140px);
       position: sticky;
-      top: 80px;
+      top: 112px;
       overflow-y: auto;
-      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-sm);
       z-index: 1000;
       transition: transform 0.3s ease;
+      padding-bottom: 20px;
     }
 
     .main-content {
@@ -89,12 +230,12 @@
     }
 
     .sidebar-section-title {
-      padding: 20px 20px 10px 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.7);
+      padding: 18px 20px 10px 20px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.58);
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.08em;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -102,26 +243,29 @@
       display: flex;
       align-items: center;
       width: 100%;
-      padding: 14px 20px;
+      padding: 12px 20px;
       color: #e2e8f0;
       background: transparent;
       border: none;
       text-align: left;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      font-weight: 600;
       border-left: 4px solid transparent;
       cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
     }
 
     .nav-item:hover {
       background: rgba(255, 255, 255, 0.1);
-      color: white;
+      color: #ffffff;
     }
 
     .nav-item.active {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       border-left-color: #34d399;
-      color: white;
-      font-weight: 600;
+      color: #ffffff;
+      font-weight: 700;
     }
 
     .icon-spacer {
@@ -129,20 +273,517 @@
       width: 25px;
       justify-content: center;
       margin-right: 10px;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 992px) {
-      .btn-hamburguesa {
-        display: block;
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1999;
+      display: none;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .sidebar-overlay.show {
+      display: block;
+    }
+
+    /* ========================================================================= */
+    /* TARJETAS, CONTROLES, TABLAS Y MODALES                                     */
+    /* ========================================================================= */
+    .form-section {
+      display: none;
+      background: var(--color-surface);
+      border-radius: var(--radius-card) !important;
+      border: 1px solid var(--color-border);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card {
+      border-radius: var(--radius-card) !important;
+      border: 1px solid var(--color-border);
+    }
+
+    .welcome-client-logo {
+      height: 88px;
+      max-width: 240px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .btn {
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .btn-custom,
+    .btn-primary {
+      background-color: var(--color-primary) !important;
+      border-color: var(--color-primary) !important;
+      color: #ffffff !important;
+    }
+
+    .btn-custom:hover,
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background-color: var(--color-primary-dark) !important;
+      border-color: var(--color-primary-dark) !important;
+      color: #ffffff !important;
+    }
+
+    .btn-outline-primary {
+      color: var(--color-primary) !important;
+      border-color: var(--color-primary) !important;
+    }
+
+    .btn-outline-primary:hover,
+    .btn-outline-primary.active {
+      background-color: var(--color-primary) !important;
+      border-color: var(--color-primary) !important;
+      color: #ffffff !important;
+    }
+
+    .text-primary {
+      color: var(--color-primary) !important;
+    }
+
+    .border-primary {
+      border-color: var(--color-primary) !important;
+    }
+
+    .form-control,
+    .form-select,
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      border-radius: var(--radius-input) !important;
+      border: 1.5px solid var(--color-border-strong);
+      color: var(--color-text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--color-primary) !important;
+      box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+      outline: none;
+    }
+
+    /* KPI CARDS */
+    .kpi-card-box {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 16px;
+      text-align: center;
+      border-top: 5px solid #cbd5e1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--color-text);
+      margin-top: 6px;
+    }
+
+    .border-kpi-1 { border-top-color: #2563eb; }
+    .text-kpi-1 { color: #2563eb; }
+    .border-kpi-2 { border-top-color: #059669; }
+    .text-kpi-2 { color: #059669; }
+    .border-kpi-3 { border-top-color: #d97706; }
+    .text-kpi-3 { color: #d97706; }
+    .border-kpi-4 { border-top-color: #0284c7; }
+    .text-kpi-4 { color: #0284c7; }
+    .border-kpi-5 { border-top-color: #16a34a; }
+    .text-kpi-5 { color: #16a34a; }
+    .border-kpi-6 { border-top-color: #dc2626; }
+    .text-kpi-6 { color: #dc2626; }
+
+    /* TABLAS Y BADGES */
+    .table-responsive {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    .table {
+      margin-bottom: 0;
+      vertical-align: middle;
+    }
+
+    .table thead.table-dark th {
+      background-color: var(--color-primary) !important;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 10px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-weight: 700;
+    }
+
+    /* OVERLAYS DE SELECCIÓN DE PARÁMETROS */
+    .pregunta-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .pregunta-card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .tanqueo-card {
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tanqueo-header {
+      background: var(--color-primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thumb-val {
+      width: 62px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--color-border-strong);
+      cursor: zoom-in;
+    }
+
+    .modal {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header.bg-primary {
+      background-color: var(--color-primary) !important;
+    }
+
+    /* ========================================================================= */
+    /* CONTENEDOR FANTASMA PARA EXPORTACIÓN PDF                                  */
+    /* ========================================================================= */
+    #contenedorFantasma {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1060px;
+      z-index: -9999;
+      background: #ffffff;
+      display: none;
+    }
+
+    #reporteImpresion {
+      width: 100%;
+      padding: 32px;
+      background: #ffffff;
+      font-family: 'Inter', Arial, sans-serif;
+      color: #1e293b;
+    }
+
+    .rep-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #015249;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .rep-logo {
+      height: 56px;
+      max-width: 190px;
+      object-fit: contain;
+    }
+
+    .rep-grid-info {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .rep-item label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .rep-item span {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .rep-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #015249;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-bottom: 12px;
+    }
+
+    .rep-kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .rep-card {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #015249;
+      padding: 12px 10px;
+      text-align: center;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .rep-card-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .rep-card-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #015249;
+      margin-top: 5px;
+    }
+
+    .rep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin-bottom: 20px;
+    }
+
+    .rep-table th {
+      background-color: #015249;
+      color: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .rep-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px;
+      text-align: center;
+    }
+
+    #repGraficoImg {
+      width: 100%;
+      height: 260px;
+      object-fit: contain;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 20px auto;
+      padding: 8px;
+    }
+
+    /* ========================================================================= */
+    /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)                 */
+    /* ========================================================================= */
+    .bqa-footer {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .bqa-bottom-dock {
+      position: fixed;
+      bottom: 22px;
+      right: 28px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .bqa-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .bqa-dock-btn-back {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-back:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .bqa-dock-btn-exit {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-exit:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================================= */
+    /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS - LEY 6)                */
+    /* ========================================================================= */
+
+    /* Nivel 1 — PC / Escritorio (>= 1024px) */
+    @media (min-width: 1024px) {
+      .header {
+        min-height: 92px;
+        padding: 0 36px;
       }
 
-      .header h4 {
-        font-size: 1.1rem;
+      .bqa-logo {
+        height: 64px;
+        max-width: 220px;
+      }
+
+      .bqa-brand-divider {
+        height: 46px;
+      }
+    }
+
+    /* Nivel 2 — Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      :root {
+        --header-height: 78px;
+      }
+
+      .header {
+        min-height: 78px;
+        padding: 0 24px;
+      }
+
+      .bqa-logo {
+        height: 50px;
+        max-width: 170px;
+      }
+
+      .bqa-brand-divider {
+        height: 36px;
+      }
+
+      .layout {
+        padding: 20px;
+        gap: 20px;
+      }
+
+      .form-section {
+        padding: 22px;
+      }
+    }
+
+    /* Colapso del sidebar a cajón off-canvas bajo 960px */
+    @media (max-width: 960px) {
+      .btn-hamburguesa {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .layout {
         display: block;
-        padding: 10px;
+        padding: 16px;
       }
 
       .sidebar-left {
@@ -150,8 +791,9 @@
         top: 0;
         left: 0;
         height: 100vh;
+        height: 100dvh;
         width: 280px;
-        border-radius: 0;
+        border-radius: 0 18px 18px 0;
         transform: translateX(-105%);
         z-index: 2000;
       }
@@ -160,356 +802,228 @@
         transform: translateX(0);
       }
 
-      .sidebar-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.6);
-        z-index: 1999;
-        display: none;
-        backdrop-filter: blur(2px);
+      .sidebar-close-mobile {
+        display: block !important;
+      }
+    }
+
+    /* Nivel 3 — Móviles / Smartphones (<= 767px) */
+    @media (max-width: 767px) {
+      :root {
+        --header-height: 66px;
       }
 
-      .sidebar-overlay.show {
-        display: block;
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .header {
+        min-height: 66px;
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      .bqa-brand-group {
+        gap: 10px;
+      }
+
+      .bqa-logo {
+        height: 40px;
+        max-width: 112px;
+      }
+
+      .bqa-brand-divider {
+        height: 26px;
+      }
+
+      .bqa-user-card {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 160px;
+      }
+
+      .bqa-user-name {
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-company-name {
+        font-size: 10px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .layout {
+        padding: 12px;
       }
 
       .form-section {
-        padding: 15px;
+        padding: 18px 14px;
       }
-    }
 
-    /* KPI CARDS */
-    .kpi-card-box {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-      padding: 20px;
-      text-align: center;
-      border-top: 5px solid #ccc;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+      .form-row,
+      .filter-bar,
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        flex-direction: column !important;
+        width: 100% !important;
+      }
 
-    .kpi-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #111;
-    }
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea,
+      .form-control,
+      .form-select {
+        font-size: 16px !important;
+      }
 
-    .border-kpi-1 {
-      border-color: #3b82f6;
-    }
+      .modal-dialog {
+        margin: 10px;
+      }
 
-    .text-kpi-1 {
-      color: #3b82f6;
-    }
+      .modal-content,
+      .modal-dialog-scrollable .modal-content {
+        max-height: 88dvh;
+      }
 
-    .border-kpi-2 {
-      border-color: #10b981;
-    }
+      .modal-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
 
-    .text-kpi-2 {
-      color: #10b981;
-    }
+      .bqa-bottom-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
 
-    .border-kpi-3 {
-      border-color: #f59e0b;
-    }
-
-    .text-kpi-3 {
-      color: #f59e0b;
-    }
-
-    .border-kpi-4 {
-      border-color: #6366f1;
-    }
-
-    .text-kpi-4 {
-      color: #6366f1;
-    }
-
-    .border-kpi-5 {
-      border-color: #64748b;
-    }
-
-    .border-kpi-6 {
-      border-color: #ec4899;
-    }
-
-    .text-kpi-6 {
-      color: #ec4899;
-    }
-
-    /* PDF FANTASMA */
-    #contenedorFantasma {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-    }
-
-    #reporteImpresion {
-      width: 750px;
-      padding: 40px;
-      background: white;
-      font-family: Arial, sans-serif;
-      display: none;
-    }
-
-    .modo-impresion #reporteImpresion {
-      display: block !important;
-    }
-
-    .rep-header {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 2px solid #015249;
-      padding-bottom: 10px;
-      margin-bottom: 20px;
-    }
-
-    .rep-logo {
-      height: 60px;
-      object-fit: contain;
-    }
-
-    .rep-grid-info {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 30px;
-      border: 1px solid #ddd;
-      padding: 15px;
-      background: #f9f9f9;
-    }
-
-    .rep-item label {
-      font-size: 10px;
-      font-weight: bold;
-      color: #555;
-      text-transform: uppercase;
-      display: block;
-    }
-
-    .rep-item span {
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .rep-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-
-    .rep-card {
-      border: 1px solid #000;
-      padding: 15px;
-      text-align: center;
-      border-radius: 4px;
-    }
-
-    .rep-card-label {
-      font-size: 10px;
-      font-weight: bold;
-      color: #555;
-      text-transform: uppercase;
-    }
-
-    .rep-card-value {
-      font-size: 18px;
-      font-weight: bold;
-      color: #015249;
-    }
-
-    .rep-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-      margin-bottom: 20px;
-    }
-
-    .rep-table th,
-    .rep-table td {
-      border: 1px solid #000;
-      padding: 5px;
-      text-align: center;
-    }
-
-    #repGraficoImg {
-      width: 100%;
-      height: 250px;
-      object-fit: contain;
-      border: 1px solid #eee;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .form-section {
-      display: none;
-      background: white;
-      border-radius: 10px;
-      padding: 25px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-      margin-bottom: 20px;
-    }
-
-    .btn-custom {
-      background-color: var(--color-primary);
-      color: white;
-      border: none;
-    }
-
-    .btn-custom:hover {
-      background-color: var(--color-primary-dark);
-      color: white;
-    }
-
-    /* OVERLAYS */
-    .pregunta-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 50, 40, 0.7);
-      backdrop-filter: blur(3px);
-      z-index: 9999;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .pregunta-card {
-      background: white;
-      padding: 30px;
-      border-radius: 15px;
-      width: 90%;
-      max-width: 400px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .tanqueo-card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-    }
-
-    .tanqueo-header {
-      background: var(--color-primary);
-      color: white;
-      padding: 10px 15px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .thumb-val {
-      width: 60px;
-      height: 60px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #ddd;
-      cursor: zoom-in;
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 3px;
+      .bqa-dock-btn {
+        padding: 8px 13px;
+        font-size: 12px;
+        min-height: 38px;
+      }
     }
   </style>
 </head>
 
 <body>
+  {% set nit_activo = nit if (nit is defined and nit) else (empresa_id if (empresa_id is defined and empresa_id) else session.get('empresa_id', session.get('nit', ''))) %}
+  {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Controlador GLP')) %}
+  {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+  {% set retorno_hub = url_volver_hub if (url_volver_hub is defined and url_volver_hub) else '/hub_administracion/dashboard' %}
+
+  <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}">
   <div id="mobileOverlay" class="sidebar-overlay" onclick="toggleMenu()"></div>
 
-  <div class="header">
-    <div class="d-flex align-items-center">
-      <button class="btn-hamburguesa" onclick="toggleMenu()">☰</button>
-      <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo" height="35" class="me-2">
-      <h5 class="m-0 fw-bold d-none d-md-block" style="color: var(--color-primary);">Supervisor GLP</h5>
+  <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+  <header class="header">
+    <div class="bqa-brand-group">
+      <button type="button" class="btn-hamburguesa" onclick="toggleMenu()" aria-label="Abrir menú">☰</button>
+      <img
+        src="{{ url_for('static', filename='logo_energix360.png') }}"
+        alt="Logo Energix360"
+        class="bqa-logo"
+        onerror="this.style.display='none'"
+      >
+      <span class="bqa-brand-divider" id="bqaBrandDividerCtrlGlp"></span>
+      <img
+        src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+        alt="Logo Cliente"
+        class="bqa-logo bqa-logo-cliente"
+        onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerCtrlGlp'); if(d) d.style.display='none';"
+      >
     </div>
-    <div class="text-center fw-bold">
-      <span class="d-none d-sm-inline">{{ nombre }} | </span><span class="text-primary">{{ empresa }}</span>
+    <div class="bqa-user-card">
+      <span class="bqa-user-name">{{ usuario_activo }}</span>
+      <span class="bqa-company-name">{{ empresa_activa }}</span>
+      <span class="bqa-user-role">Controlador Gestión Energética GLP</span>
     </div>
-    <div>
-      <a href="/logout" class="btn btn-outline-danger btn-sm">Salir</a>
-    </div>
-  </div>
+  </header>
 
   <div class="layout">
-    <div class="sidebar-left" id="sidebarMenu">
-      <div class="d-lg-none p-3 border-bottom border-secondary mb-2 text-end">
-        <button class="btn btn-sm btn-light w-100" onclick="toggleMenu()">✕ Cerrar Menú</button>
+    <!-- BARRA LATERAL OPERATIVA -->
+    <aside class="sidebar-left" id="sidebarMenu">
+      <div class="sidebar-close-mobile p-3 border-bottom border-secondary mb-2 text-end" style="display: none;">
+        <button type="button" class="btn btn-sm btn-light w-100 fw-bold" onclick="toggleMenu()">✕ Cerrar Menú</button>
       </div>
 
       <div class="sidebar-section-title">CONTROL DE OPERACIONES</div>
-      <div class="mt-2">
-        <button class="nav-item" onclick="mostrarAprobaciones()">
+      <div class="mt-1">
+        <button type="button" class="nav-item" onclick="mostrarAprobaciones()">
           <span class="icon-spacer">✅</span> Aprobar Pedidos
         </button>
-        <button class="nav-item" onclick="cargarValidaciones()">
+        <button type="button" class="nav-item" onclick="cargarValidaciones()">
           <span class="icon-spacer">🧐</span> Validar Tanqueos
         </button>
-        <button class="nav-item" onclick="abrirModalLotesVencidos(EMPRESA_ID)">
-          <span class="icon-spacer">🚨</span> Lotes sin Cerrar Calefacción
+        <a href="/glp/facturas" class="nav-item">
+          <span class="icon-spacer">🧾</span> Validar Facturas GLP
+        </a>
+        <button type="button" class="nav-item" onclick="abrirModalLotesVencidos(EMPRESA_ID)">
+          <span class="icon-spacer">🚨</span> Lotes sin Cerrar (&gt;15d)
         </button>
       </div>
 
-      <div class="sidebar-section-title mt-4">ESTADÍSTICAS Y SALDOS</div>
-      <div class="mt-2">
-        <button class="nav-item" onclick="pregPeriodo('general', null)">
+      <div class="sidebar-section-title mt-3">ESTADÍSTICAS Y SALDOS</div>
+      <div class="mt-1">
+        <button type="button" class="nav-item" onclick="pregPeriodo('general', null)">
           <span class="icon-spacer">📊</span> Informe General
         </button>
-        <button class="nav-item" onclick="pregOpcionGranja()">
+        <button type="button" class="nav-item" onclick="pregOpcionGranja()">
           <span class="icon-spacer">🏠</span> Informe por Granja
         </button>
-        <button class="nav-item" onclick="pregOpcionZona()">
+        <button type="button" class="nav-item" onclick="pregOpcionZona()">
           <span class="icon-spacer">🗺️</span> Informe por Zona
         </button>
-        <button class="nav-item" onclick="generarSaldos()">
+        <button type="button" class="nav-item" onclick="generarSaldos()">
           <span class="icon-spacer">💰</span> Saldos al Cierre
         </button>
       </div>
 
-      <div class="sidebar-section-title mt-4">CONFIGURACIÓN Y AUDITORÍA</div>
-      <div class="mt-2">
-        <button class="nav-item" onclick="seleccionarGranjaYEjecutar('qr')">
+      <div class="sidebar-section-title mt-3">CONFIGURACIÓN Y AUDITORÍA</div>
+      <div class="mt-1">
+        <button type="button" class="nav-item" onclick="abrirSelectorModalidadQR()">
           <span class="icon-spacer">🔲</span> Generar QR-Granja
         </button>
-        <button class="nav-item" onclick="seleccionarGranjaYEjecutar('editar')">
+        <button type="button" class="nav-item" onclick="seleccionarGranjaYEjecutar('editar')">
           <span class="icon-spacer">⚙️</span> Editar Tanques / Prov.
         </button>
-        <button class="nav-item" onclick="iniciarAuditoriaActivos(EMPRESA_ID)">
+        <button type="button" class="nav-item" onclick="iniciarAuditoriaActivos(EMPRESA_ID)">
           <span class="icon-spacer">👁️</span> Auditoría Lotes Activos
         </button>
       </div>
-    </div>
+    </aside>
 
-    <div class="main-content">
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
 
-      <div id="pantallaBienvenida" class="form-section active text-center py-5" style="display: block;">
-
-        <img src="{{ url_for('static', filename='logo_' ~ session.get('empresa_id', '') ~ '.png') }}" alt="Logo Empresa"
-          height="100" onerror="this.style.display='none'">
-        <h2 class="mt-4 text-primary fw-bold">Bienvenido, {{ nombre }}</h2>
-        <p class="text-muted">Seleccione una opción del menú lateral para gestionar la operación de gas de su empresa.
+      <!-- BIENVENIDA -->
+      <div id="pantallaBienvenida" class="form-section text-center py-5" style="display: block;">
+        <img
+          src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+          alt="Logo Empresa"
+          class="welcome-client-logo mb-3"
+          onerror="this.style.display='none'"
+        >
+        <h3 class="mt-2 text-primary fw-bold">Control Operativo y Analítico GLP — {{ empresa_activa }}</h3>
+        <p class="text-muted mb-0 mx-auto" style="max-width: 620px;">
+          Seleccione una herramienta en el menú lateral para aprobar pedidos de suministro con simulación térmica, validar tanqueos con evidencia fotográfica, auditar lotes activos o descargar informes financieros y códigos QR.
         </p>
       </div>
 
+      <!-- 1. APROBACIONES DE SOLICITUDES GLP -->
       <div id="seccionAprobacionesGLP" class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h4 class="text-primary m-0">Aprobación de Solicitudes</h4>
-          <button class="btn btn-outline-secondary btn-sm" onclick="cerrarVistas()">❌ Cerrar</button>
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h4 class="text-primary fw-bold m-0">Aprobación de Solicitudes GLP</h4>
+            <small class="text-muted">Evalúe la autonomía proyectada del lote y autorice la orden de suministro al proveedor.</small>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="cerrarVistas()">❌ Cerrar</button>
         </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover align-middle">
@@ -518,7 +1032,7 @@
                 <th>Fecha</th>
                 <th>Sede</th>
                 <th>Lote</th>
-                <th>Tanques</th>
+                <th>Tanques (Nivel Actual)</th>
                 <th>Solicita</th>
                 <th>Acción</th>
               </tr>
@@ -526,92 +1040,100 @@
             <tbody id="tablaAprobacionesGLP"></tbody>
           </table>
         </div>
-        <div id="msgSinAprobaciones" class="alert alert-info text-center" style="display:none;">No hay solicitudes
-          pendientes.</div>
+        <div id="msgSinAprobaciones" class="alert alert-info text-center fw-bold mt-3 mb-0" style="display:none;">
+          ✅ No hay solicitudes de suministro pendientes de aprobación.
+        </div>
       </div>
 
+      <!-- 2. VALIDACIÓN DE TANQUEOS -->
       <div id="seccionValidacionTanqueos" class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-          <h4 style="color: var(--color-primary); font-weight:700;">Validación Tanqueos</h4>
-          <button class="btn btn-secondary btn-sm" onclick="cerrarVistas()">&times; Cerrar</button>
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 flex-wrap gap-2">
+          <div>
+            <h4 class="text-primary fw-bold m-0">Validación Fotográfica de Tanqueos</h4>
+            <small class="text-muted">Verifique las fotografías antes/después y el voucher másico antes de aprobar el ingreso en Kárdex.</small>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="cerrarVistas()">❌ Cerrar</button>
         </div>
-        <div id="loadingTanqueos" style="display:none; text-align:center; color:#666; padding: 20px;">
+        <div id="loadingTanqueos" style="display:none; text-align:center; color:#64748b; padding: 24px;">
           <div class="spinner-border text-primary" role="status"></div>
-          <div class="mt-2">Cargando...</div>
+          <div class="mt-2 fw-bold">Consultando tanqueos pendientes...</div>
         </div>
         <div id="gridTanqueos" class="d-flex flex-column gap-3"></div>
-        <div id="emptyTanqueos" style="display:none; text-align:center; padding:40px; color:#999;">✅ Todo al día.</div>
+        <div id="emptyTanqueos" style="display:none; text-align:center; padding:40px; color:#64748b; font-weight:700;">
+          ✅ Todo al día. No hay tanqueos pendientes de validación.
+        </div>
       </div>
 
+      <!-- 3. INFORMES, KPIs Y SALDOS -->
       <div id="seccionInforme" class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 flex-wrap gap-2">
           <div>
-            <h4 id="tituloInforme" class="text-primary fw-bold mb-0">Informe GLP</h4>
+            <h4 id="tituloInforme" class="text-primary fw-bold mb-0 text-uppercase">Informe GLP</h4>
             <small id="subtituloPeriodo" class="text-muted fw-bold">Periodo...</small>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-custom btn-sm" id="btnDescargarPdf" onclick="descargarPDF()">Descargar PDF</button>
-            <button class="btn btn-danger btn-sm" onclick="cerrarVistas()">Cerrar</button>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-custom btn-sm fw-bold" id="btnDescargarPdf" onclick="descargarPDF()">📄 Descargar PDF</button>
+            <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="cerrarVistas()">Cerrar</button>
           </div>
         </div>
 
         <div class="row g-3 mb-4" id="kpiContainer">
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-1">
-              <div class="kpi-label">Saldo Inicial</div>
+              <div class="kpi-label" id="kpi1Label">Saldo Inicial (kg)</div>
               <div class="kpi-value text-kpi-1" id="kpi1Value">0</div>
             </div>
           </div>
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-2">
-              <div class="kpi-label">Pedidos Gas</div>
+              <div class="kpi-label" id="kpi2Label">Pedidos Gas (kg)</div>
               <div class="kpi-value text-kpi-2" id="kpi2Value">0</div>
             </div>
           </div>
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-3">
-              <div class="kpi-label">Consumos</div>
+              <div class="kpi-label" id="kpi3Label">Consumo Real (kg)</div>
               <div class="kpi-value text-kpi-3" id="kpi3Value">0</div>
             </div>
           </div>
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-5">
-              <div class="kpi-label">Pollitos</div>
-              <div class="kpi-value" id="kpi5Value">0</div>
+              <div class="kpi-label" id="kpi5Label">Ahorro Financiero ($)</div>
+              <div class="kpi-value text-kpi-5" id="kpi5Value">$ 0</div>
             </div>
           </div>
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-6">
-              <div class="kpi-label">Inversión ($)</div>
-              <div class="kpi-value text-kpi-6" id="kpi6Value">0</div>
+              <div class="kpi-label" id="kpi6Label">Sobrecosto Inef. ($)</div>
+              <div class="kpi-value text-kpi-6" id="kpi6Value">$ 0</div>
             </div>
           </div>
           <div class="col-md-4 col-6">
             <div class="kpi-card-box border-kpi-4">
-              <div class="kpi-label">Eficiencia</div>
+              <div class="kpi-label" id="kpi4Label">Eficiencia (kg/ave)</div>
               <div class="kpi-value text-kpi-4" id="kpi4Value">0</div>
             </div>
           </div>
         </div>
 
-        <div class="card p-3 mb-4 shadow-sm border-0" id="cardGrafico">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="card-title m-0 fs-6 text-primary">Análisis Gráfico</h5>
-            <div class="btn-group">
-              <button type="button" class="btn btn-outline-primary btn-sm active"
-                onclick="cambiarVistaGrafico('rendimiento')">Rendimiento</button>
-              <button type="button" class="btn btn-outline-primary btn-sm"
-                onclick="cambiarVistaGrafico('saldos')">Saldos</button>
+        <div class="card p-4 mb-4 shadow-sm border-0 bg-light" id="cardGrafico">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="card-title m-0 fs-6 text-primary fw-bold">Análisis Gráfico por Ciclos</h5>
+            <div class="btn-group shadow-sm">
+              <button type="button" class="btn btn-outline-primary btn-sm fw-bold active" onclick="cambiarVistaGrafico('rendimiento')">Rendimiento</button>
+              <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="cambiarVistaGrafico('saldos')">Saldos</button>
             </div>
           </div>
-          <div style="height: 320px; width: 100%;"><canvas id="graficoConsumo"></canvas></div>
+          <div style="height: 330px; width: 100%; position: relative;">
+            <canvas id="graficoConsumo"></canvas>
+          </div>
         </div>
 
-        <div class="card p-3 shadow-sm border-0">
-          <h5 class="card-title mb-3 fs-6 text-primary">Detalle</h5>
+        <div class="card p-4 shadow-sm border-0">
+          <h5 class="card-title mb-3 fs-6 text-primary fw-bold border-bottom pb-2">Resumen Operativo y Financiero</h5>
           <div class="table-responsive">
-            <table id="tablaConsumo" class="table table-hover table-bordered table-sm text-center mb-0">
-              <thead class="table-light">
+            <table id="tablaConsumo" class="table table-hover table-bordered table-sm text-center mb-0 align-middle">
+              <thead class="table-dark">
                 <tr></tr>
               </thead>
               <tbody></tbody>
@@ -620,63 +1142,49 @@
         </div>
       </div>
 
-    </div>
+    </main>
   </div>
 
-  <div class="modal fade" id="modalDecisionTanqueo" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title">Validar Tanqueo</h5><button type="button" class="btn-close btn-close-white"
-            data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body text-center p-4">
-          <h4 class="mb-3">¿Información correcta?</h4>
-          <p class="text-muted mb-4 small"><strong>SI:</strong> Aprueba y borra fotos.<br><strong>NO:</strong> Alerta a
-            Gerencia y borra fotos.</p>
-          <div class="d-flex gap-3 justify-content-center">
-            <button class="btn btn-danger px-4" onclick="confirmarDecisionTanqueo('NO')">NO</button>
-            <button class="btn btn-success px-4" onclick="confirmarDecisionTanqueo('SI')">SI</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- MODAL COPILOTO DE SIMULACIÓN Y PROYECCIÓN GLP -->
   <div class="modal fade" id="modalProyeccion" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title">📉 Copiloto GLP: Simulación de Cierre</h5>
+          <h5 class="modal-title fw-bold">📉 Copiloto GLP: Simulación y Aprobación de Despacho</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body bg-light">
-          <div class="row g-3">
+        <div class="modal-body bg-light p-4">
+          <div class="row g-4">
             <div class="col-md-4">
               <div class="card shadow-sm h-100 border-0">
                 <div class="card-body">
-                  <h6 class="fw-bold text-primary mb-3">Estado Actual</h6>
+                  <h6 class="fw-bold text-primary mb-3 text-uppercase border-bottom pb-2">Estado Actual</h6>
                   <div class="d-flex justify-content-between border-bottom py-2">
-                    <span class="text-muted">Nivel Real:</span>
-                    <span id="sim_nivel_actual" class="fw-bold text-dark">--%</span>
+                    <span class="text-muted fw-bold">Nivel Real:</span>
+                    <span id="sim_nivel_actual" class="fw-bold text-dark fs-5">--%</span>
                   </div>
                   <div class="d-flex justify-content-between border-bottom py-2">
-                    <span class="text-muted">Tasa Descenso:</span>
-                    <span id="sim_tasa" class="fw-bold text-danger">--</span>
+                    <span class="text-muted fw-bold">Tasa Descenso:</span>
+                    <span id="sim_tasa" class="fw-bold text-danger fs-5">--</span>
                   </div>
 
-                  <h6 class="fw-bold text-success mt-4 mb-3">Simulación de Carga</h6>
-                  <div class="p-3 bg-success bg-opacity-10 rounded border border-success">
-                    <label class="small fw-bold">Aprobar despacho hasta (%):</label>
-                    <input type="number" id="sim_input_solicita"
-                      class="form-control form-control-lg fw-bold text-center mt-2 border-success"
-                      oninput="actualizarGraficaSimulacion()">
-                    <p class="text-muted small mt-2 mb-0">Ajuste el valor para ver la autonomía proyectada.</p>
+                  <h6 class="fw-bold text-success mt-4 mb-3 text-uppercase border-bottom pb-2">Simulación de Carga</h6>
+                  <div class="p-3 bg-success bg-opacity-10 rounded border border-success text-center">
+                    <label class="small fw-bold text-success">Nivel objetivo en manómetro (%):</label>
+                    <input
+                      type="number"
+                      id="sim_input_solicita"
+                      class="form-control form-control-lg fw-bold text-center mt-2 text-success border-success"
+                      min="1"
+                      max="85"
+                      oninput="actualizarGraficaSimulacion()"
+                    >
+                    <p class="text-muted small mt-2 mb-0">Ajuste el porcentaje objetivo para simular la autonomía restante del lote.</p>
                   </div>
 
                   <div class="d-grid mt-4">
-                    <button class="btn btn-success btn-lg fw-bold shadow-sm" onclick="confirmarAprobacionSimulada()">
-                      ✅ APROBAR AHORA
+                    <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm" onclick="confirmarAprobacionSimulada()">
+                      ✅ APROBAR SOLICITUD
                     </button>
                   </div>
                 </div>
@@ -685,8 +1193,8 @@
             <div class="col-md-8">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-body">
-                  <h6 class="fw-bold text-muted mb-3">Proyección Dinámica del Ciclo</h6>
-                  <div style="height: 400px; position: relative;">
+                  <h6 class="fw-bold text-muted mb-3 text-uppercase border-bottom pb-2">Proyección Dinámica del Ciclo</h6>
+                  <div style="height: 390px; position: relative;">
                     <canvas id="chartProyeccion"></canvas>
                   </div>
                 </div>
@@ -698,97 +1206,62 @@
     </div>
   </div>
 
-  <div id="lightboxSimple"
-    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:10000; justify-content:center; align-items:center;"
-    onclick="this.style.display='none'"><img id="lbImg" src=""
-      style="max-width:90%; max-height:90%; border:2px solid white; border-radius:4px;"></div>
-
-  <div id="contenedorFantasma">
-    <div id="reporteImpresion">
-      <div class="rep-header">
-        <img id="repLogoCliente" src="{{ url_for('static', filename='logo_' ~ empresa_id ~ '.PNG') }}" class="rep-logo"
-          onerror="this.style.display='none'">
-        <div class="rep-title text-center">
-          <h2 id="repTituloPrincipal">Informe GLP</h2>
-          <p id="repSubtituloPrincipal">BQA-ONE</p>
-        </div>
-        <img src="/static/logo_energix360.png" class="rep-logo">
-      </div>
-      <div class="rep-grid-info">
-        <div class="rep-item"><label>Cliente</label><span id="repCliente">{{ empresa }}</span></div>
-        <div class="rep-item"><label>Ubicación</label><span id="repUbicacion">---</span></div>
-        <div class="rep-item"><label>Periodo</label><span id="repPeriodo">---</span></div>
-        <div class="rep-item"><label>Fecha Reporte</label><span id="repFecha">---</span></div>
-        <div class="rep-item"><label>Responsable</label><span id="repUsuario">{{ nombre }}</span></div>
-      </div>
-      <div id="repSectionKPIs">
-        <div class="rep-section-title">KPIs</div>
-        <div class="rep-kpis">
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi1"></div>
-            <div class="rep-card-value" id="valKpi1"></div>
-          </div>
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi2"></div>
-            <div class="rep-card-value" id="valKpi2"></div>
-          </div>
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi3"></div>
-            <div class="rep-card-value" id="valKpi3"></div>
-          </div>
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi4"></div>
-            <div class="rep-card-value" id="valKpi4"></div>
-          </div>
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi5"></div>
-            <div class="rep-card-value" id="valKpi5"></div>
-          </div>
-          <div class="rep-card">
-            <div class="rep-card-label" id="lblKpi6"></div>
-            <div class="rep-card-value" id="valKpi6"></div>
-          </div>
-        </div>
-      </div>
-      <div id="repSectionGraph">
-        <div class="rep-section-title">Gráfica</div><img id="repGraficoImg" src="">
-      </div>
-      <div class="rep-section-title" style="margin-top:20px;">Detalle</div>
-      <table class="rep-table" id="repTablaMain">
-        <thead></thead>
-        <tbody id="repTablaBody"></tbody>
-      </table>
-      <div
-        style="margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; font-size: 10px; color: #888; text-align: center;">
-        Generado automáticamente por BQA ONE.</div>
-    </div>
-  </div>
-
+  <!-- MODAL EDICIÓN DE TANQUES, PARÁMETROS Y PROVEEDOR DE LA GRANJA -->
   <div class="modal fade" id="modalEditarTanques" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
           <h5 class="modal-title fw-bold">⚙️ Editar Configuración: <span id="edUbicacionTitulo"></span></h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body bg-light">
+        <div class="modal-body bg-light p-4">
           <input type="hidden" id="edUbicacion">
-          <div class="row mb-3">
+          <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label class="fw-bold small text-primary">Proveedor GLP</label>
-              <input type="text" id="edProveedor" class="form-control fw-bold" placeholder="Ej: Gas Union">
+              <label class="fw-bold small text-primary">Proveedor GLP <span class="text-danger">*</span></label>
+              <input type="text" id="edProveedor" class="form-control fw-bold" placeholder="Ej: Gas Unión">
             </div>
             <div class="col-md-6">
-              <label class="fw-bold small text-primary">Email del Proveedor</label>
-              <input type="email" id="edEmail" class="form-control" placeholder="correo@proveedor.com">
+              <label class="fw-bold small text-primary">Email del Proveedor <span class="text-danger">*</span></label>
+              <input type="email" id="edEmail" class="form-control" placeholder="pedidos@proveedor.com">
+            </div>
+            <div class="col-md-4">
+              <label class="fw-bold small">Zona Geográfica</label>
+              <input type="text" id="edZona" class="form-control" placeholder="Ej: Norte">
+            </div>
+            <div class="col-md-4">
+              <label class="fw-bold small">Clima</label>
+              <select id="edClima" class="form-select">
+                <option value="Cálido">Cálido</option>
+                <option value="Caliente">Caliente</option>
+                <option value="Templado">Templado</option>
+                <option value="Frío">Frío</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="fw-bold small">Tecnología Galpón</label>
+              <select id="edTecnologia" class="form-select">
+                <option value="Convencional">Convencional</option>
+                <option value="Semicontrolado">Semicontrolado</option>
+                <option value="Ambiente Controlado">Ambiente Controlado</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="fw-bold small text-success">Límite Inferior Ahorro (kg/ave)</label>
+              <input type="number" step="0.0001" id="edLimInf" class="form-control fw-bold text-success" placeholder="Ej: 0.0200">
+            </div>
+            <div class="col-md-6">
+              <label class="fw-bold small text-danger">Límite Superior Sobrecosto (kg/ave)</label>
+              <input type="number" step="0.0001" id="edLimSup" class="form-control fw-bold text-danger" placeholder="Ej: 0.0600">
             </div>
           </div>
-          <h6 class="fw-bold mt-4 mb-2 text-dark border-bottom pb-2">Tanques de la Sede</h6>
+
+          <h6 class="fw-bold mt-3 mb-2 text-dark border-bottom pb-2">Tanques Instalados en la Sede</h6>
           <div class="table-responsive">
             <table class="table table-sm table-bordered text-center align-middle bg-white shadow-sm">
               <thead class="table-dark">
                 <tr>
-                  <th>Nombre (Ej. tk-1)</th>
+                  <th>Identificador (Ej. TK-1)</th>
                   <th>Capacidad (Galones)</th>
                   <th>Acción</th>
                 </tr>
@@ -796,18 +1269,19 @@
               <tbody id="edTablaTanquesBody"></tbody>
             </table>
           </div>
-          <button class="btn btn-outline-success btn-sm fw-bold w-100 mt-2" onclick="agregarFilaTanque('', '')">+
-            Agregar Otro Tanque</button>
+          <button type="button" class="btn btn-outline-success btn-sm fw-bold w-100 mt-2" onclick="agregarFilaTanque('', '')">
+            + Agregar Otro Tanque
+          </button>
         </div>
         <div class="modal-footer bg-white">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-success fw-bold px-4" onclick="iniciarGuardadoTanques()">💾 Guardar
-            Cambios</button>
+          <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-success fw-bold px-4" onclick="iniciarGuardadoTanques()">💾 Guardar Cambios</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- MODAL AUDITORÍA DE LOTES ACTIVOS -->
   <div class="modal fade" id="modalAuditoriaActivos" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content bg-light">
@@ -815,12 +1289,11 @@
           <h5 class="modal-title fw-bold">👁️ Tablero de Auditoría (Lotes en Calefacción)</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body p-4">
           <div class="row mb-4">
-            <div class="col-md-4">
-              <label class="fw-bold small text-muted">Filtrar por Granja Activa:</label>
-              <select id="filtroGranjaAuditoria" class="form-select form-select-lg shadow-sm fw-bold text-primary"
-                onchange="renderizarDashboardAuditoria()"></select>
+            <div class="col-md-5">
+              <label class="fw-bold small text-muted text-uppercase mb-1">Filtrar por Granja Activa:</label>
+              <select id="filtroGranjaAuditoria" class="form-select shadow-sm fw-bold text-primary border-primary" onchange="renderizarDashboardAuditoria()"></select>
             </div>
           </div>
           <div class="row mb-4" id="tarjetasKpiAuditoria"></div>
@@ -838,7 +1311,7 @@
                     <th>Evidencia</th>
                   </tr>
                 </thead>
-                <tbody id="tablaAuditoriaBody"></tbody>
+                <tbody id="tablaAuditoriaBody" class="bg-white"></tbody>
               </table>
             </div>
           </div>
@@ -847,22 +1320,214 @@
     </div>
   </div>
 
+  <!-- MODAL LOTES ACTIVOS SIN FINALIZAR (>15 DÍAS) -->
+  <div class="modal fade" id="modalLotesVencidos" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold">🚨 Lotes Activos sin Finalizar (&gt;15 días)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-light p-4">
+          <p class="text-muted small mb-3 fw-bold">
+            Granjas que superaron los 15 días operativos sin registrar el evento "Finalizar Calefacción".
+          </p>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered text-center align-middle bg-white shadow-sm">
+              <thead class="table-dark">
+                <tr>
+                  <th>Ubicación</th>
+                  <th>Lote</th>
+                  <th>Fecha Inicio</th>
+                  <th>Última Actividad</th>
+                  <th>Días Abierto</th>
+                </tr>
+              </thead>
+              <tbody id="tablaLotesVencidosBody"></tbody>
+            </table>
+          </div>
+          <div id="msgSinLotesVencidos" class="alert alert-success text-center mt-3 mb-0 fw-bold" style="display:none;">
+            ✅ Todo en orden. No hay lotes abandonados.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DIAGNÓSTICO INTELIGENTE BQA -->
+  <div class="modal fade" id="modalDiagnosticoInteligente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">🧠 Diagnóstico Inteligente BQA</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body bg-light p-4">
+          <div class="alert alert-info py-2 small mb-3 border-info">
+            <strong>Tramo Evaluado:</strong> <span id="diagTramoFechas"></span><br>
+            <strong>Gas Consumido (Real):</strong> <span id="diagTramoKg" class="fw-bold text-danger fs-6"></span> kg
+          </div>
+
+          <form id="formDiagnostico" onsubmit="return false;">
+            <label class="fw-bold small text-muted">Tecnología de Calefacción</label>
+            <select id="diagTecnologia" class="form-select fw-bold text-dark mb-2">
+              <option value="infrarroja">Criadora Infrarroja</option>
+              <option value="tradicional">Criadora Tradicional</option>
+              <option value="turbo">Turbocalefactor (Aire Forzado)</option>
+            </select>
+
+            <label class="fw-bold small text-muted">Clima Predominante (Turno)</label>
+            <select id="diagClima" class="form-select fw-bold mb-2">
+              <option value="calido">☀️ Cálido</option>
+              <option value="frio">❄️ Frío</option>
+            </select>
+
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="fw-bold small text-muted">Equipos Prendidos</label>
+                <input type="number" id="diagEquipos" class="form-control fw-bold" placeholder="Ej: 15">
+              </div>
+              <div class="col-6">
+                <label class="fw-bold small text-muted">Horas de Operación</label>
+                <input type="number" id="diagHoras" class="form-control fw-bold" placeholder="Ej: 10">
+              </div>
+            </div>
+          </form>
+
+          <button type="button" class="btn btn-primary w-100 fw-bold mt-3 shadow-sm" onclick="ejecutarDiagnostico()">
+            🔎 Generar Diagnóstico
+          </button>
+
+          <div id="diagResultado" class="mt-3" style="display:none;">
+            <div id="diagVeredicto" class="small"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISOR LIGHTBOX DE EVIDENCIAS FOTOGRÁFICAS -->
+  <div
+    id="lightboxSimple"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:10000; justify-content:center; align-items:center; backdrop-filter: blur(5px);"
+    onclick="this.style.display='none'"
+  >
+    <img id="lbImg" src="" alt="Evidencia" style="max-width:90%; max-height:90%; border:3px solid #ffffff; border-radius:10px;">
+  </div>
+
+  <!-- CONTENEDOR FANTASMA DE IMPRESIÓN PDF -->
+  <div id="contenedorFantasma">
+    <div id="reporteImpresion">
+      <div class="rep-header">
+        <img
+          id="repLogoCliente"
+          src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+          class="rep-logo"
+          alt="Logo Cliente"
+          onerror="this.style.display='none'"
+        >
+        <div class="rep-title text-center">
+          <h2 id="repTituloPrincipal" style="margin:0; color:#015249; font-weight:800; font-size:22px;">INFORME DE GESTIÓN GLP</h2>
+          <p id="repSubtituloPrincipal" style="margin:4px 0 0 0; font-size:12px; color:#64748b;">Control Operativo y Eficiencia Térmica | BQA-ONE</p>
+        </div>
+        <img src="/static/logo_energix360.png" class="rep-logo" alt="Logo Energix360">
+      </div>
+
+      <div class="rep-grid-info">
+        <div class="rep-item"><label>Cliente</label><span id="repCliente">{{ empresa_activa }}</span></div>
+        <div class="rep-item"><label>Ubicación</label><span id="repUbicacion">---</span></div>
+        <div class="rep-item"><label>Periodo</label><span id="repPeriodo">---</span></div>
+        <div class="rep-item"><label>Responsable</label><span id="repUsuario">{{ usuario_activo }}</span></div>
+        <div class="rep-item"><label>Fecha Reporte</label><span id="repFecha">---</span></div>
+      </div>
+
+      <div id="repSectionKPIs">
+        <div class="rep-section-title">Indicadores Clave del Periodo</div>
+        <div class="rep-kpis">
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi1"></div><div class="rep-card-value" id="valKpi1"></div></div>
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi2"></div><div class="rep-card-value" id="valKpi2"></div></div>
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi3"></div><div class="rep-card-value" id="valKpi3"></div></div>
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi5"></div><div class="rep-card-value" id="valKpi5"></div></div>
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi6"></div><div class="rep-card-value" id="valKpi6"></div></div>
+          <div class="rep-card"><div class="rep-card-label" id="lblKpi4"></div><div class="rep-card-value" id="valKpi4"></div></div>
+        </div>
+      </div>
+
+      <div id="repSectionGraph">
+        <div class="rep-section-title">Análisis Gráfico</div>
+        <img id="repGraficoImg" src="" alt="Gráfica GLP">
+      </div>
+
+      <div class="rep-section-title">Detalle Operativo</div>
+      <table class="rep-table" id="repTablaMain">
+        <thead></thead>
+        <tbody id="repTablaBody"></tbody>
+      </table>
+
+      <div style="margin-top: 28px; border-top: 1px solid #cbd5e1; padding-top: 10px; font-size: 10px; color: #64748b; text-align: center;">
+        Documento generado automáticamente por BQA-ONE © 2026 | Servicio de Gestión Energética GLP
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+  <footer class="bqa-footer">BQA-ONE © 2026 |</footer>
+
+  <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+  <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+    <a href="{{ retorno_hub }}" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+    <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+  </nav>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    // ==============================================
-    // VARIABLES GLOBALES Y LÓGICA SINGLE-TENANT
-    // ==============================================
-    const EMPRESA_ID = "{{ empresa_id }}";
-    let chartInstancia = null, datosGlobales = null, chartSimulador = null, datosSimulacion = null, idPedidoEnAnalisis = null, idTanqueoSeleccionado = null;
+    // =========================================================================
+    // CONTEXTO MULTI-TENANT Y CABECERAS CSRF OBLIGATORIAS (LEYES 1 Y 4)
+    // =========================================================================
+    const EMPRESA_ID = "{{ nit_activo }}";
+    let chartInstancia = null;
+    let datosGlobales = null;
+    let chartSimulador = null;
+    let datosSimulacion = null;
+    let idPedidoEnAnalisis = null;
+    let idTanqueoSeleccionado = null;
+    let datosAuditoriaGlobal = null;
+    let diagDataTemporal = {};
 
-    function toggleMenu() { document.getElementById('sidebarMenu').classList.toggle('show'); document.getElementById('mobileOverlay').classList.toggle('show'); }
+    function obtenerCsrfToken() {
+      const el = document.getElementById('csrf_token');
+      return el ? el.value : '';
+    }
 
-    document.querySelectorAll('.nav-item').forEach(btn => {
+    function construirHeadersJson() {
+      return {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': obtenerCsrfToken()
+      };
+    }
+
+    function escaparHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleMenu() {
+      document.getElementById('sidebarMenu').classList.toggle('show');
+      document.getElementById('mobileOverlay').classList.toggle('show');
+    }
+
+    document.querySelectorAll('#sidebarMenu button.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#sidebarMenu .nav-item').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        if (window.innerWidth < 992) toggleMenu();
+        if (window.innerWidth <= 960 && document.getElementById('sidebarMenu').classList.contains('show')) {
+          toggleMenu();
+        }
       });
     });
 
@@ -871,104 +1536,277 @@
       document.getElementById('pantallaBienvenida').style.display = 'block';
     }
 
-    // ==============================================
-    // 1. INFORMES (ADAPTADOS A SINGLE-TENANT)
-    // ==============================================
-    function pregOpcionGranja() {
-      fetch('/obtener_ubicaciones', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo: 'granja', empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(d => {
-        if (d.success && d.ubicaciones.length > 0) mostrarPregunta("Seleccione Granja", d.ubicaciones.map(u => ({ value: u, text: u })), (u) => pregPeriodo('granja', u));
-        else alert("No hay granjas.");
-      });
+    // Tooltip flotante para KPI Operador
+    function showCustomTooltip(event, contentHTML) {
+      let tooltip = document.getElementById('bqa-custom-tooltip');
+      if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.id = 'bqa-custom-tooltip';
+        tooltip.style.position = 'fixed';
+        tooltip.style.background = '#ffffff';
+        tooltip.style.border = '1px solid #015249';
+        tooltip.style.padding = '14px';
+        tooltip.style.borderRadius = '10px';
+        tooltip.style.boxShadow = '0 10px 25px rgba(15,23,42,0.18)';
+        tooltip.style.zIndex = '999999';
+        tooltip.style.width = '300px';
+        tooltip.style.fontSize = '12px';
+        tooltip.style.color = '#334155';
+        tooltip.style.textAlign = 'left';
+        document.body.appendChild(tooltip);
+      }
+      tooltip.innerHTML = contentHTML;
+      tooltip.style.display = 'block';
+
+      const rect = event.target.getBoundingClientRect();
+      let leftPos = rect.left - 310;
+      if (leftPos < 10) leftPos = rect.right + 10;
+      tooltip.style.left = leftPos + 'px';
+      tooltip.style.top = Math.max(12, rect.top - 10) + 'px';
     }
 
-    // NUEVA FUNCIÓN PARA ZONAS
+    function hideCustomTooltip() {
+      const tooltip = document.getElementById('bqa-custom-tooltip');
+      if (tooltip) tooltip.style.display = 'none';
+    }
+
+    // =========================================================================
+    // 1. INFORMES ANALÍTICOS Y FINANCIEROS (CONFINADOS AL INQUILINO ACTIVO)
+    // =========================================================================
+    function pregOpcionGranja() {
+      fetch('/obtener_ubicaciones', {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ tipo: 'granja', empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.ubicaciones && d.ubicaciones.length > 0) {
+          mostrarPregunta("Seleccione Granja", d.ubicaciones.map(u => ({ value: u, text: u })), (u) => pregPeriodo('granja', u));
+        } else {
+          alert(d.message || "No hay granjas registradas.");
+        }
+      })
+      .catch(() => alert("Error de conexión consultando granjas."));
+    }
+
     function pregOpcionZona() {
       fetch('/obtener_ubicaciones', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: construirHeadersJson(),
         body: JSON.stringify({ tipo: 'zona', empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(d => {
-        if (d.success && d.ubicaciones.length > 0) {
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.ubicaciones && d.ubicaciones.length > 0) {
           mostrarPregunta("Seleccione Zona", d.ubicaciones.map(u => ({ value: u, text: u })), (u) => pregPeriodo('zona', u));
         } else {
-          alert("No hay zonas registradas o asignadas.");
+          alert(d.message || "No hay zonas registradas o asignadas.");
         }
-      });
+      })
+      .catch(() => alert("Error de conexión consultando zonas."));
     }
 
     function pregPeriodo(tipo, ubicacion) {
-      mostrarPregunta("Periodo", [{ value: "Actual", text: "Lote Actual" }, { value: "Personalizado", text: "Histórico" }], (p) => {
-        if (p === "Personalizado") mostrarSelectorFechas((ini, fin) => generarInformeFinal(tipo, ubicacion, p, ini, fin));
-        else generarInformeFinal(tipo, ubicacion, p, null, null);
-      });
+      mostrarPregunta(
+        "Seleccione el Periodo",
+        [
+          { value: "Actual", text: "Actual (Lotes Activos)" },
+          { value: "Personalizado", text: "Histórico (Por Fechas)" }
+        ],
+        (p) => {
+          if (p === "Personalizado") {
+            mostrarSelectorFechas((ini, fin) => generarInformeFinal(tipo, ubicacion, p, ini, fin));
+          } else {
+            generarInformeFinal(tipo, ubicacion, p, null, null);
+          }
+        }
+      );
     }
 
     function mostrarPregunta(txt, opts, cb) {
-      const ov = document.createElement("div"); ov.className = "pregunta-overlay";
-      const card = document.createElement("div"); card.className = "pregunta-card";
-      card.innerHTML = `<h5 class="text-center mb-3 text-primary">${txt}</h5>`;
-      const sel = document.createElement("select"); sel.className = "form-select mb-3";
-      sel.innerHTML = '<option value="">Seleccione...</option>';
-      opts.forEach(o => sel.innerHTML += `<option value="${o.value}">${o.text}</option>`);
-      card.appendChild(sel);
-      const row = document.createElement("div"); row.className = "d-flex gap-2";
-      row.innerHTML = `<button class="btn btn-secondary flex-fill" onclick="this.closest('.pregunta-overlay').remove()">Cancelar</button>`;
-      const b2 = document.createElement("button"); b2.className = "btn btn-custom flex-fill"; b2.innerText = "Continuar";
-      b2.onclick = () => { if (sel.value) { ov.remove(); cb(sel.value); } };
+      const ov = document.createElement("div");
+      ov.className = "pregunta-overlay";
+      const card = document.createElement("div");
+      card.className = "pregunta-card";
+      card.innerHTML = `<h5 class="text-center mb-3 text-primary fw-bold">${escaparHtml(txt)}</h5>`;
 
-      row.appendChild(b2); card.appendChild(row); ov.appendChild(card);
+      const sel = document.createElement("select");
+      sel.className = "form-select mb-3 fw-bold";
+      sel.innerHTML = '<option value="">Seleccione...</option>';
+      opts.forEach(o => {
+        sel.innerHTML += `<option value="${escaparHtml(o.value)}">${escaparHtml(o.text)}</option>`;
+      });
+      card.appendChild(sel);
+
+      const row = document.createElement("div");
+      row.className = "d-flex gap-2";
+      row.innerHTML = `<button type="button" class="btn btn-secondary flex-fill fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cancelar</button>`;
+      const b2 = document.createElement("button");
+      b2.type = "button";
+      b2.className = "btn btn-custom flex-fill fw-bold";
+      b2.innerText = "Continuar";
+      b2.onclick = () => {
+        if (sel.value) {
+          ov.remove();
+          cb(sel.value);
+        }
+      };
+
+      row.appendChild(b2);
+      card.appendChild(row);
+      ov.appendChild(card);
       document.body.appendChild(ov);
     }
 
     function mostrarSelectorFechas(cb) {
-      const ov = document.createElement("div"); ov.className = "pregunta-overlay";
-      ov.innerHTML = `<div class="pregunta-card"><h5 class="text-center mb-3 text-primary">Rango Fechas</h5><label class="small">Inicio</label><input type="date" id="tIni" class="form-control mb-2"><label class="small">Fin</label><input type="date" id="tFin" class="form-control mb-4"><div class="d-flex gap-2"><button class="btn btn-secondary flex-fill" onclick="this.closest('.pregunta-overlay').remove()">Cancelar</button><button class="btn btn-custom flex-fill" id="btnOkF">Generar</button></div></div>`;
+      const ov = document.createElement("div");
+      ov.className = "pregunta-overlay";
+      ov.innerHTML = `
+        <div class="pregunta-card">
+          <h5 class="text-center mb-3 text-primary fw-bold">Seleccione Rango de Fechas</h5>
+          <label class="small fw-bold mb-1">Fecha Inicio</label>
+          <input type="date" id="tIni" class="form-control mb-2">
+          <label class="small fw-bold mb-1">Fecha Fin</label>
+          <input type="date" id="tFin" class="form-control mb-4">
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary flex-fill fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cancelar</button>
+            <button type="button" class="btn btn-custom flex-fill fw-bold" id="btnOkF">Generar</button>
+          </div>
+        </div>`;
       document.body.appendChild(ov);
-      document.getElementById('btnOkF').onclick = () => { const i = document.getElementById('tIni').value, f = document.getElementById('tFin').value; if (i && f) { ov.remove(); cb(i, f); } else alert("Faltan fechas"); };
+      document.getElementById('btnOkF').onclick = () => {
+        const i = document.getElementById('tIni').value;
+        const f = document.getElementById('tFin').value;
+        if (i && f) {
+          ov.remove();
+          cb(i, f);
+        } else {
+          alert("Complete ambas fechas para generar el informe.");
+        }
+      };
     }
 
     function generarInformeFinal(tipo, ubi, per, ini, fin) {
-      let tit = "Informe General"; if (tipo === 'granja') tit = `Granja: ${ubi}`; else if (tipo === 'zona') tit = `Zona: ${ubi}`;
+      let tit = "Informe General GLP";
+      if (tipo === 'granja') tit = `Informe Granja: ${ubi}`;
+      else if (tipo === 'zona') tit = `Informe Zona: ${ubi}`;
+
       document.getElementById('tituloInforme').textContent = tit;
-      document.getElementById('subtituloPeriodo').textContent = `Periodo: ${per} ${ini ? '(' + ini + ' al ' + fin + ')' : ''}`;
+      document.getElementById('subtituloPeriodo').textContent = `Periodo: ${per}${ini ? ' (' + ini + ' al ' + fin + ')' : ''}`;
+      document.getElementById('repUbicacion').textContent = ubi || 'Consolidado General';
 
       fetch('/generar_informe', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo_informe: tipo, periodo: per, fecha_inicio: ini, fecha_fin: fin, ubicacion: ubi, empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(resp => {
-        if (resp.success) { datosGlobales = resp.data; renderizarInforme(resp.data); }
-        else alert(resp.message);
-      });
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({
+          tipo_informe: tipo,
+          periodo: per,
+          fecha_inicio: ini,
+          fecha_fin: fin,
+          ubicacion: ubi,
+          empresa_id: EMPRESA_ID
+        })
+      })
+      .then(r => r.json())
+      .then(resp => {
+        if (resp.success) {
+          datosGlobales = resp.data;
+          renderizarInforme(resp.data);
+        } else {
+          alert(resp.message || "No hay datos operativos válidos para mostrar.");
+        }
+      })
+      .catch(() => alert("Error de red generando el informe."));
     }
 
     function renderizarInforme(data) {
       document.querySelectorAll('.form-section').forEach(el => el.style.display = 'none');
       document.getElementById('seccionInforme').style.display = 'block';
       document.getElementById('kpiContainer').style.display = 'flex';
-      document.getElementById('cardGrafico').style.display = 'block';
+      document.getElementById('cardGrafico').style.display =
+        (data.grafico_ciclos && data.grafico_ciclos.labels && data.grafico_ciclos.labels.length > 0) ? 'block' : 'none';
 
       const thead = document.getElementById('tablaConsumo').querySelector('thead tr');
-      thead.innerHTML = '<th>Granja</th><th>Consumo (kg)</th><th>Población</th><th>Eficiencia</th>';
+      thead.innerHTML = `
+        <th>Granja</th>
+        <th>Clima</th>
+        <th>Tecnología</th>
+        <th>Rango Esp.</th>
+        <th>Consumo (kg)</th>
+        <th>Población</th>
+        <th>Eficiencia</th>
+        <th>Ahorro / Sobrecosto ($)</th>
+        <th>Proveedor</th>
+        <th>Desv. Media</th>
+        <th>
+          KPI Op.
+          <span
+            onmouseenter="showCustomTooltip(event, this.nextElementSibling.innerHTML)"
+            onmouseleave="hideCustomTooltip()"
+            style="cursor: help;"
+          >ℹ️</span>
+          <div style="display:none;">
+            <strong style="color:#015249;display:block;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:6px;">KPI Operador de Campo</strong>
+            50% puntualidad en reporte del tanqueo (base ≤ 28h) + 50% registros en horario diurno de campo (Lun–Sáb, 06:00 a 18:00).
+          </div>
+        </th>
+      `;
 
-      const k = data.kpis;
-      document.getElementById('kpi1Value').textContent = Number(k.card1_value).toLocaleString();
-      document.getElementById('kpi2Value').textContent = Number(k.card2_value).toLocaleString();
-      document.getElementById('kpi3Value').textContent = Number(k.card3_value).toLocaleString();
-      document.getElementById('kpi4Value').textContent = Number(k.card4_value).toFixed(4);
-      document.getElementById('kpi5Value').textContent = Number(k.card5_value).toLocaleString();
-      document.getElementById('kpi6Value').textContent = "$ " + Number(k.card6_value).toLocaleString();
+      const k = data.kpis || {};
+      document.getElementById('kpi1Label').textContent = k.card1_label || 'Saldo Inicial (kg)';
+      document.getElementById('kpi1Value').textContent = Number(k.card1_value || 0).toLocaleString('es-CO');
 
-      const tb = document.getElementById('tablaConsumo').querySelector('tbody'); tb.innerHTML = '';
-      data.tabla_resumen.forEach(r => { tb.innerHTML += `<tr><td class="text-start fw-bold">${r.granja}</td><td>${Number(r.total_kg).toLocaleString()}</td><td>${Number(r.pollitos).toLocaleString()}</td><td>${Number(r.kg_pollito).toFixed(4)}</td></tr>`; });
+      document.getElementById('kpi2Label').textContent = k.card2_label || 'Pedidos Gas (kg)';
+      document.getElementById('kpi2Value').textContent = Number(k.card2_value || 0).toLocaleString('es-CO');
+
+      document.getElementById('kpi3Label').textContent = k.card3_label || 'Consumo Real (kg)';
+      document.getElementById('kpi3Value').textContent = Number(k.card3_value || 0).toLocaleString('es-CO');
+
+      document.getElementById('kpi4Label').textContent = k.card4_label || 'Eficiencia (kg/ave)';
+      document.getElementById('kpi4Value').textContent = Number(k.card4_value || 0).toFixed(4);
+
+      document.getElementById('kpi5Label').textContent = k.card5_label || 'Ahorro Financiero ($)';
+      document.getElementById('kpi5Value').textContent = "$ " + Number(k.card5_value || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 });
+
+      document.getElementById('kpi6Label').textContent = k.card6_label || 'Sobrecosto Inef. ($)';
+      document.getElementById('kpi6Value').textContent = "$ " + Number(k.card6_value || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 });
+
+      const tb = document.getElementById('tablaConsumo').querySelector('tbody');
+      tb.innerHTML = '';
+
+      (data.tabla_resumen || []).forEach(r => {
+        let financieroHtml = '<span class="text-muted fw-bold">$ 0 (Conforme)</span>';
+        if (Number(r.ahorro || 0) > 0) {
+          financieroHtml = `<span class="text-success fw-bold">+$ ${Number(r.ahorro).toLocaleString('es-CO', { maximumFractionDigits: 0 })}</span>`;
+        } else if (Number(r.sobrecosto || 0) > 0) {
+          financieroHtml = `<span class="text-danger fw-bold">-$ ${Number(r.sobrecosto).toLocaleString('es-CO', { maximumFractionDigits: 0 })}</span>`;
+        }
+
+        tb.innerHTML += `
+          <tr>
+            <td class="text-start fw-bold">${escaparHtml(r.granja)}</td>
+            <td>${escaparHtml(r.clima || 'Sin Definir')}</td>
+            <td>${escaparHtml(r.tecnologia || 'Sin Definir')}</td>
+            <td>${escaparHtml(r.rango_esperado || '0.0 - 0.0')}</td>
+            <td>${Number(r.total_kg || 0).toLocaleString('es-CO')}</td>
+            <td>${Number(r.pollitos || 0).toLocaleString('es-CO')}</td>
+            <td class="fw-bold">${Number(r.kg_pollito || 0).toFixed(4)}</td>
+            <td>${financieroHtml}</td>
+            <td>${escaparHtml(r.proveedor || 'N/A')}</td>
+            <td>${Number(r.media_desviacion || 0).toFixed(2)}%</td>
+            <td class="fw-bold">${Number(r.kpi_operador || 0).toFixed(1)}%</td>
+          </tr>`;
+      });
+
       cambiarVistaGrafico('rendimiento');
     }
 
     function cambiarVistaGrafico(vista) {
-      if (!datosGlobales || !datosGlobales.grafico_ciclos) return;
+      if (!datosGlobales || !datosGlobales.grafico_ciclos || !datosGlobales.grafico_ciclos.labels || datosGlobales.grafico_ciclos.labels.length === 0) {
+        return;
+      }
 
-      // Control de estilos en los botones del grupo
       const btnGroup = document.querySelector('#graficoConsumo').closest('.card').querySelector('.btn-group');
       if (btnGroup) {
         btnGroup.querySelectorAll('button').forEach(b => b.classList.remove('active'));
@@ -991,16 +1829,16 @@
                 label: 'Consumo Total (kg)',
                 data: ciclos.consumos,
                 type: 'bar',
-                backgroundColor: 'rgba(1, 82, 73, 0.75)', // Verde BQA
-                borderRadius: 4,
+                backgroundColor: 'rgba(1, 82, 73, 0.78)',
+                borderRadius: 5,
                 yAxisID: 'y'
               },
               {
                 label: 'Eficiencia (Kg/Ave)',
                 data: ciclos.eficiencias,
                 type: 'line',
-                borderColor: '#dc3545',
-                backgroundColor: '#dc3545',
+                borderColor: '#dc2626',
+                backgroundColor: '#dc2626',
                 borderWidth: 3,
                 pointRadius: 5,
                 tension: 0.2,
@@ -1009,33 +1847,22 @@
             ]
           },
           options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-              y: {
-                type: 'linear',
-                position: 'left',
-                title: { display: true, text: 'KG Totales' }
-              },
-              y1: {
-                type: 'linear',
-                position: 'right',
-                title: { display: true, text: 'Indicador Kg/Ave' },
-                grid: { drawOnChartArea: false }
-              }
+              y: { type: 'linear', position: 'left', title: { display: true, text: 'KG Totales' } },
+              y1: { type: 'linear', position: 'right', title: { display: true, text: 'Indicador Kg/Ave' }, grid: { drawOnChartArea: false } }
             },
             plugins: {
               tooltip: {
                 callbacks: {
                   label: function (context) {
                     let label = context.dataset.label || '';
-                    if (label) { label += ': '; }
+                    if (label) label += ': ';
                     if (context.parsed.y !== null) {
-                      if (context.datasetIndex === 0) {
-                        label += new Intl.NumberFormat('es-CO').format(context.parsed.y) + ' kg';
-                      } else {
-                        label += context.parsed.y.toFixed(4);
-                      }
+                      if (context.datasetIndex === 0) label += new Intl.NumberFormat('es-CO').format(context.parsed.y) + ' kg';
+                      else label += context.parsed.y.toFixed(4);
                     }
                     return label;
                   }
@@ -1052,20 +1879,18 @@
             datasets: [{
               label: 'Saldos al Cierre del Ciclo (kg)',
               data: ciclos.saldos,
-              backgroundColor: 'rgba(59, 130, 246, 0.75)', // Azul Bootstrap
-              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(37, 99, 235, 0.75)',
+              borderColor: '#2563eb',
               borderWidth: 1,
-              borderRadius: 4
+              borderRadius: 5
             }]
           },
           options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-              y: {
-                beginAtZero: true,
-                title: { display: true, text: 'Remanente Físico (KG)' }
-              }
+              y: { beginAtZero: true, title: { display: true, text: 'Remanente Físico (KG)' } }
             },
             plugins: {
               tooltip: {
@@ -1081,28 +1906,35 @@
       }
     }
 
-    // ==============================================
-    // 2. SALDOS
-    // ==============================================
+    // =========================================================================
+    // 2. INFORME DE SALDOS AL CIERRE
+    // =========================================================================
     function generarSaldos() {
       document.querySelectorAll('.form-section').forEach(el => el.style.display = 'none');
       document.getElementById('seccionInforme').style.display = 'block';
       document.getElementById('kpiContainer').style.display = 'none';
       document.getElementById('cardGrafico').style.display = 'none';
-      document.getElementById('tituloInforme').textContent = "Saldos al Cierre";
-      document.getElementById('subtituloPeriodo').textContent = "Último lote inactivo";
+      document.getElementById('tituloInforme').textContent = "Informe de Saldos al Cierre";
+      document.getElementById('subtituloPeriodo').textContent = "Remanente en último lote inactivo";
 
       const tbody = document.getElementById('tablaConsumo').querySelector('tbody');
       const thead = document.getElementById('tablaConsumo').querySelector('thead tr');
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center p-5"><div class="spinner-border text-primary"></div><p class="mt-2">Consultando cierres...</p></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center p-5"><div class="spinner-border text-primary"></div><p class="mt-2 mb-0">Consultando cierres...</p></td></tr>';
 
       fetch('/generar_informe_saldos', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(resp => {
-        if (!resp.success) { tbody.innerHTML = `<tr><td colspan="5" class="text-danger text-center p-3">${resp.error || 'Error del servidor'}</td></tr>`; return; }
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(resp => {
+        if (!resp.success) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-danger text-center p-3">${escaparHtml(resp.error || resp.message || 'Error del servidor')}</td></tr>`;
+          return;
+        }
 
         datosGlobales = { tipo: 'saldos', data: resp.data || [] };
-        thead.innerHTML = '<th class="bg-dark text-white">Ubicación / Lote</th><th class="bg-dark text-white">Fecha Cierre</th><th class="bg-dark text-white">Tanque</th><th class="bg-dark text-white">Nivel Final</th><th class="bg-dark text-white">Saldo (kg)</th>';
+        thead.innerHTML = '<th>Ubicación / Lote</th><th>Fecha Cierre</th><th>Tanque</th><th>Nivel Final</th><th>Saldo (kg)</th>';
 
         if (!resp.data || resp.data.length === 0) {
           tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted p-5">No se encontraron lotes inactivos con saldos registrados.</td></tr>';
@@ -1111,97 +1943,127 @@
 
         let html = '';
         resp.data.forEach(g => {
-          html += `<tr class="table-primary"><td colspan="5" class="fw-bold text-dark text-start ps-3 align-middle">🏠 ${g.ubicacion} <span class="badge bg-secondary ms-2" style="font-weight:normal">Lote: ${g.lote_cerrado}</span></td></tr>`;
+          html += `<tr class="table-primary"><td colspan="5" class="fw-bold text-dark text-start ps-3 align-middle">🏠 ${escaparHtml(g.ubicacion)} <span class="badge bg-secondary ms-2">Lote: ${escaparHtml(g.lote_cerrado)}</span></td></tr>`;
           g.tanques.forEach(tk => {
-            let estiloNivel = tk.nivel < 10 ? 'text-danger fw-bold' : '';
-            html += `<tr><td></td><td class="small text-muted align-middle">${g.fecha_cierre}</td><td class="align-middle">${tk.tanque} <span class="text-muted small">(${tk.capacidad_gl} gl)</span></td><td class="${estiloNivel} align-middle">${tk.nivel.toFixed(1)}%</td><td class="fw-bold text-success align-middle">${tk.saldo_kg.toFixed(2)}</td></tr>`;
+            const estiloNivel = tk.nivel < 10 ? 'text-danger fw-bold' : '';
+            html += `<tr><td></td><td class="small text-muted align-middle">${escaparHtml(g.fecha_cierre)}</td><td class="align-middle">${escaparHtml(tk.tanque)} <span class="text-muted small">(${tk.capacidad_gl} gl)</span></td><td class="${estiloNivel} align-middle">${tk.nivel.toFixed(1)}%</td><td class="fw-bold text-success align-middle">${tk.saldo_kg.toFixed(2)}</td></tr>`;
           });
-          html += `<tr style="border-top: 2px solid #dee2e6;"><td colspan="4" class="text-end small text-uppercase fw-bold align-middle">Total Remanente Granja:</td><td class="fw-bold bg-light fs-6 align-middle">${g.total_kg_granja.toFixed(2)}</td></tr>`;
+          html += `<tr style="border-top: 2px solid #cbd5e1;"><td colspan="4" class="text-end small text-uppercase fw-bold align-middle">Total Remanente Granja:</td><td class="fw-bold bg-light fs-6 align-middle">${g.total_kg_granja.toFixed(2)}</td></tr>`;
         });
         tbody.innerHTML = html;
-      }).catch(err => {
+      })
+      .catch(() => {
         tbody.innerHTML = '<tr><td colspan="5" class="text-danger text-center p-3">Error de conexión al cargar el informe.</td></tr>';
       });
     }
 
-    // ==============================================
-    // 3. APROBACIONES
-    // ==============================================
-
+    // =========================================================================
+    // 3. APROBACIÓN Y SIMULACIÓN DE PEDIDOS GLP (CON window.confirm() LEY 7)
+    // =========================================================================
     function mostrarAprobaciones() {
       document.querySelectorAll('.form-section').forEach(el => el.style.display = 'none');
       document.getElementById('seccionAprobacionesGLP').style.display = 'block';
       const tbody = document.getElementById('tablaAprobacionesGLP');
-      tbody.innerHTML = '<tr><td colspan="6">Cargando...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando solicitudes...</td></tr>';
 
       fetch('/glp/admin/obtener_solicitudes_pendientes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: construirHeadersJson(),
         body: JSON.stringify({ empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(data => {
+      })
+      .then(r => r.json())
+      .then(data => {
         tbody.innerHTML = '';
-        if (!data.success || data.items.length === 0) { document.getElementById('msgSinAprobaciones').style.display = 'block'; return; }
+        if (!data.success || !data.items || data.items.length === 0) {
+          document.getElementById('msgSinAprobaciones').style.display = 'block';
+          return;
+        }
         document.getElementById('msgSinAprobaciones').style.display = 'none';
 
         data.items.forEach(i => {
-          let maxNivel = 0; // NUEVO
-          let tks = '<div class="d-flex gap-2">';
-          i.tanques.forEach(t => {
-            if (t.nivel > maxNivel) maxNivel = t.nivel; // NUEVO
-            tks += `<div class="border p-1 rounded text-center"><div class="small fw-bold">${t.numero}</div><div class="${t.nivel <= 25 ? 'text-danger' : ''}">${t.nivel}%</div></div>`;
-          });
+          let maxNivel = 0;
+          let tks = '<div class="d-flex gap-2 flex-wrap">';
+          if (i.tanques && i.tanques.length > 0) {
+            i.tanques.forEach(t => {
+              if (Number(t.nivel) > maxNivel) maxNivel = Number(t.nivel);
+              tks += `<div class="border p-1 px-2 rounded text-center bg-light"><div class="small fw-bold">${escaparHtml(t.numero)}</div><div class="${t.nivel <= 25 ? 'text-danger fw-bold' : ''}">${t.nivel}%</div></div>`;
+            });
+          } else {
+            tks += '<span class="small text-muted">Evaluar Proyección</span>';
+          }
           tks += '</div>';
 
-          tbody.innerHTML += `<tr>
-            <td>${i.fecha.substring(0, 16)}</td>
-            <td><b>${i.ubicacion}</b></td>
-            <td>${i.lote} <span class="badge bg-info text-dark">Día ${i.dias_operacion}</span></td>
-            <td>${tks}</td>
-            <td><h5 class="text-success m-0">${i.nivel_solicitado}%</h5></td>
-            <td class="text-center">
-                <div class="d-flex justify-content-center gap-2">
-                    <button class="btn btn-success btn-sm" title="Aprobar" onclick="aprobarSolicitudGLP(${i.id}, this, ${i.nivel_solicitado}, ${maxNivel})">👍</button>
-                    <button class="btn btn-danger btn-sm" title="Anular/Rechazar" onclick="rechazarSolicitudGLP(${i.id}, this)">❌</button>
-                    <button class="btn btn-primary btn-sm" onclick="abrirSimuladorProyeccion(${i.id})">📈 Analizar</button>
+          tbody.innerHTML += `
+            <tr>
+              <td class="small">${escaparHtml(String(i.fecha || '').substring(0, 16))}</td>
+              <td class="fw-bold text-primary">${escaparHtml(i.ubicacion)}</td>
+              <td>${escaparHtml(i.lote)} <span class="badge bg-info text-dark ms-1">Día ${Number(i.dias_operacion || 0)}</span></td>
+              <td>${tks}</td>
+              <td class="text-center"><h5 class="text-success fw-bold m-0">${i.nivel_solicitado}%</h5><small class="text-muted">Llenar hasta</small></td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                  <button type="button" class="btn btn-success btn-sm fw-bold" title="Aprobar despacho" onclick="aprobarSolicitudGLP(${i.id}, this, ${i.nivel_solicitado}, ${maxNivel})">✅ Aprobar</button>
+                  <button type="button" class="btn btn-danger btn-sm fw-bold" title="Anular solicitud" onclick="rechazarSolicitudGLP(${i.id}, this)">❌ Rechazar</button>
+                  <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="abrirSimuladorProyeccion(${i.id}, this)">📈 Simular</button>
                 </div>
-            </td>
-          </tr>`;
+              </td>
+            </tr>`;
         });
+      })
+      .catch(() => {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">Error cargando solicitudes pendientes.</td></tr>';
       });
     }
 
     function aprobarSolicitudGLP(id, btn, solicitado, actual) {
-      if (solicitado !== undefined && actual !== undefined) {
-        if (solicitado <= actual) {
-          alert("⚠️ ERROR DE LÓGICA:\nEl nivel solicitado (" + solicitado + "%) es igual o menor al nivel actual (" + actual + "%).\n\nEl sistema no procesará un despacho de 0%. Por favor, use el botón rojo (❌) para RECHAZARLA.");
-          return;
-        }
+      if (solicitado !== undefined && actual !== undefined && actual > 0 && solicitado <= actual) {
+        alert("⚠️ ERROR DE LÓGICA:\nEl nivel objetivo solicitado (" + solicitado + "%) es igual o menor al nivel actual (" + actual + "%).\n\nUse el botón de simulación para ajustar el objetivo o rechace la solicitud.");
+        return;
       }
-      if (!confirm("¿Aprobar solicitud?")) return;
+      if (!window.confirm("¿Está seguro de aprobar esta solicitud de suministro GLP por " + solicitado + "% y enviar la orden al proveedor?")) {
+        return;
+      }
       btn.disabled = true;
       fetch('/glp/admin/aprobar_solicitud', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id })
-      }).then(r => r.json()).then(d => {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ id: id, nivel_aprobado: solicitado, empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(d => {
         if (d.success) {
-          alert("Aprobada");
+          alert(d.message || "Solicitud aprobada correctamente.");
           const fila = btn.closest('tr');
           if (fila) fila.remove();
           if (document.getElementById('tablaAprobacionesGLP').children.length === 0) {
             document.getElementById('msgSinAprobaciones').style.display = 'block';
           }
         } else {
-          alert(d.message); btn.disabled = false;
+          alert(d.message || "Error aprobando solicitud.");
+          btn.disabled = false;
         }
-      }).catch(e => { alert("Error"); btn.disabled = false; });
+      })
+      .catch(() => {
+        alert("Error de conexión al aprobar solicitud.");
+        btn.disabled = false;
+      });
     }
 
     function rechazarSolicitudGLP(id, btn) {
-      if (!confirm("¿Está seguro de anular esta solicitud? Desaparecerá de esta lista.")) return;
+      if (!window.confirm("¿Está seguro de rechazar y anular esta solicitud de suministro GLP?")) {
+        return;
+      }
       btn.disabled = true;
+      const txtPrev = btn.textContent;
       btn.textContent = "⏳";
+
       fetch('/glp/admin/rechazar_solicitud', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id })
-      }).then(r => r.json()).then(data => {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ id: id, empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(data => {
         if (data.success) {
           alert("Solicitud anulada correctamente.");
           const fila = btn.closest('tr');
@@ -1210,50 +2072,92 @@
             document.getElementById('msgSinAprobaciones').style.display = 'block';
           }
         } else {
-          alert("Error: " + data.message);
+          alert("Error: " + (data.message || "No fue posible anular la solicitud."));
           btn.disabled = false;
-          btn.textContent = "❌";
+          btn.textContent = txtPrev;
         }
-      }).catch(e => {
+      })
+      .catch(() => {
         alert("Error de red al intentar anular.");
         btn.disabled = false;
-        btn.textContent = "❌";
+        btn.textContent = txtPrev;
       });
     }
 
-    function abrirSimuladorProyeccion(id) {
-      idPedidoEnAnalisis = id; new bootstrap.Modal(document.getElementById('modalProyeccion')).show();
+    function abrirSimuladorProyeccion(id, btnEl) {
+      idPedidoEnAnalisis = id;
+      const originalHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+      }
+
       fetch('/glp/admin/analizar_proyeccion', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id })
-      }).then(r => r.json()).then(d => {
-        if (!d.success) { alert(d.message); return; }
-        datosSimulacion = d; document.getElementById('sim_nivel_actual').innerText = d.nivel_actual + "%"; document.getElementById('sim_tasa').innerText = "-" + d.tasa_descenso_diaria + "%"; document.getElementById('sim_input_solicita').value = d.solicitado_original; renderizarGraficaProyeccion();
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ id: id, empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalHtml;
+        }
+        if (!d.success) {
+          alert(d.message || "No se pudo analizar la proyección.");
+          return;
+        }
+        datosSimulacion = d;
+        document.getElementById('sim_nivel_actual').innerText = Number(d.nivel_actual || 0).toFixed(1) + "%";
+        document.getElementById('sim_tasa').innerText = "-" + Number(d.tasa_descenso_diaria || 0).toFixed(2) + " %/día";
+        document.getElementById('sim_input_solicita').value = d.solicitado_original;
+        renderizarGraficaProyeccion();
+        new bootstrap.Modal(document.getElementById('modalProyeccion')).show();
+      })
+      .catch(() => {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalHtml;
+        }
+        alert("Error de conexión con el simulador térmico.");
       });
     }
 
-    function actualizarGraficaSimulacion() { if (chartSimulador) renderizarGraficaProyeccion(); }
+    function actualizarGraficaSimulacion() {
+      if (datosSimulacion) renderizarGraficaProyeccion();
+    }
 
     function renderizarGraficaProyeccion() {
+      if (!datosSimulacion) return;
       const ctx = document.getElementById('chartProyeccion').getContext('2d');
-      let solicita = parseFloat(document.getElementById('sim_input_solicita').value) || 0;
+      let nivelObjetivo = parseFloat(document.getElementById('sim_input_solicita').value) || 0;
+      if (nivelObjetivo > 100) nivelObjetivo = 100;
 
-      const labels = [], dataProyeccion = [], dataSeguridad = [];
+      const tasa = Number(datosSimulacion.tasa_descenso_diaria || 0);
+      const labels = [];
+      const dataProyeccion = [];
+      const dataSeguridad = [];
 
-      // Nivel inicial simulado (Real + Carga solicitada)
-      let nivelSimulado = datosSimulacion.nivel_actual + solicita;
-      if (nivelSimulado > 100) nivelSimulado = 100;
+      let nivelSim = nivelObjetivo;
+      const puntos = Array.isArray(datosSimulacion.proyeccion_inteligente) ? datosSimulacion.proyeccion_inteligente : [];
 
-      let diaInicio = datosSimulacion.dia_actual;
-      // Lógica dinámica: proyectar al menos 4 días más si ya estamos al final del ciclo
-      let diaFin = Math.max(16, diaInicio + 4);
-
-      for (let d = diaInicio; d <= diaFin; d++) {
-        labels.push("Día " + d);
-        dataProyeccion.push(nivelSimulado.toFixed(1));
-        dataSeguridad.push(20); // Piso de seguridad del 20%
-
-        nivelSimulado -= datosSimulacion.tasa_descenso_diaria;
-        if (nivelSimulado < 0) nivelSimulado = 0;
+      if (puntos.length > 0) {
+        puntos.forEach(pt => {
+          labels.push(`${pt.fecha_str} (Día ${pt.dia_ciclo})`);
+          nivelSim -= (pt.es_festivo ? (tasa * 0.2) : tasa);
+          if (nivelSim < 0) nivelSim = 0;
+          dataProyeccion.push(nivelSim.toFixed(1));
+          dataSeguridad.push(30);
+        });
+      } else {
+        const diaIni = Number(datosSimulacion.dia_actual || 1);
+        const diaFin = Math.max(16, diaIni + 4);
+        for (let d = diaIni; d <= diaFin; d++) {
+          labels.push("Día " + d);
+          dataProyeccion.push(nivelSim.toFixed(1));
+          dataSeguridad.push(30);
+          nivelSim = Math.max(0, nivelSim - tasa);
+        }
       }
 
       if (chartSimulador) chartSimulador.destroy();
@@ -1264,19 +2168,21 @@
           labels: labels,
           datasets: [
             {
-              label: 'Proyección de Inventario (%)',
+              label: 'Proyección Nivel (%)',
               data: dataProyeccion,
               borderColor: '#015249',
-              backgroundColor: 'rgba(1, 82, 73, 0.1)',
+              backgroundColor: 'rgba(1, 82, 73, 0.12)',
+              borderWidth: 3,
               fill: true,
               tension: 0.3,
-              pointRadius: 5,
+              pointRadius: 4,
               pointBackgroundColor: '#015249'
             },
             {
-              label: 'Mínimo Seguro (20%)',
+              label: 'Límite Crítico (30%)',
               data: dataSeguridad,
-              borderColor: '#dc3545',
+              borderColor: '#dc2626',
+              borderWidth: 2,
               borderDash: [5, 5],
               pointRadius: 0,
               fill: false
@@ -1293,269 +2199,423 @@
     }
 
     function confirmarAprobacionSimulada() {
+      const nivelFinal = parseFloat(document.getElementById('sim_input_solicita').value);
+      if (isNaN(nivelFinal) || nivelFinal <= 0) {
+        alert("Ingrese un porcentaje de aprobación válido.");
+        return;
+      }
+      if (!window.confirm("¿Está seguro de aprobar la solicitud por " + nivelFinal + "% y enviar la orden de suministro al proveedor?")) {
+        return;
+      }
+
       fetch('/glp/admin/aprobar_solicitud', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idPedidoEnAnalisis, nivel_aprobado: document.getElementById('sim_input_solicita').value })
-      }).then(r => r.json()).then(d => {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({
+          id: idPedidoEnAnalisis,
+          nivel_aprobado: nivelFinal,
+          empresa_id: EMPRESA_ID
+        })
+      })
+      .then(r => r.json())
+      .then(d => {
         if (d.success) {
-          alert("Aprobado");
-          bootstrap.Modal.getInstance(document.getElementById('modalProyeccion')).hide();
-          const botonAprobar = document.querySelector(`button[onclick*="aprobarSolicitudGLP(${idPedidoEnAnalisis}"]`);
-          if (botonAprobar) {
-            const fila = botonAprobar.closest('tr');
+          alert(d.message || "Solicitud aprobada exitosamente.");
+          const inst = bootstrap.Modal.getInstance(document.getElementById('modalProyeccion'));
+          if (inst) inst.hide();
+
+          const botonFila = document.querySelector(`button[onclick*="rechazarSolicitudGLP(${idPedidoEnAnalisis}"]`);
+          if (botonFila) {
+            const fila = botonFila.closest('tr');
             if (fila) fila.remove();
           }
           if (document.getElementById('tablaAprobacionesGLP').children.length === 0) {
             document.getElementById('msgSinAprobaciones').style.display = 'block';
           }
+        } else {
+          alert("Error: " + (d.message || "No se pudo aprobar la solicitud."));
         }
-      });
+      })
+      .catch(() => alert("Error de red intentando aprobar."));
     }
 
-    // ==============================================
-    // 4. VALIDACIONES Y PENDIENTES
-    // ==============================================
+    // =========================================================================
+    // 4. VALIDACIÓN DE TANQUEOS (CON window.confirm() NATIVO - LEY 7)
+    // =========================================================================
     function cargarValidaciones() {
       document.querySelectorAll('.form-section').forEach(el => el.style.display = 'none');
       document.getElementById('seccionValidacionTanqueos').style.display = 'block';
-      const grid = document.getElementById('gridTanqueos'); grid.innerHTML = '';
+      const grid = document.getElementById('gridTanqueos');
+      const loading = document.getElementById('loadingTanqueos');
+      const empty = document.getElementById('emptyTanqueos');
+
+      grid.innerHTML = '';
+      loading.style.display = 'block';
+      empty.style.display = 'none';
+
       fetch('/obtener_tanqueos_validacion', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(d => {
-        if (d.success && d.items.length > 0) {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(d => {
+        loading.style.display = 'none';
+        if (d.success && d.items && d.items.length > 0) {
           d.items.forEach(i => {
             let trs = '';
-            i.subfilas.forEach(t => { trs += `<tr><td>TK-${t.numero}</td><td>Antes: ${t.pct_antes}% ${t.foto_antes ? `<br><img src="${t.foto_antes}" class="thumb-val" onclick="verFoto(this.src)">` : ''}</td><td>Desp: ${t.pct_despues}% ${t.foto_despues ? `<br><img src="${t.foto_despues}" class="thumb-val" onclick="verFoto(this.src)">` : ''}</td><td>Voucher: ${t.foto_voucher ? `<br><img src="${t.foto_voucher}" class="thumb-val" onclick="verFoto(this.src)">` : ''}</td><td><input type="checkbox" class="chk-pre form-check-input"></td></tr>`; });
-            grid.innerHTML += `<div class="tanqueo-card mb-3" id="card-t-${i.id}"><div class="tanqueo-header"><span>${i.fecha}</span><span>${i.ubicacion}</span></div><div class="row g-0"><div class="col-md-9 p-2"><table class="table table-sm">${trs}</table></div><div class="col-md-3 p-3 text-center"><button class="btn btn-success w-100 mb-2" onclick="validarChecks(${i.id})">✅ VALIDAR</button><button class="btn btn-outline-danger w-100" onclick="abrirModalDecision(${i.id}, 'NO')">❌ RECHAZAR</button></div></div></div>`;
+            i.subfilas.forEach(t => {
+              const imgAntes = t.foto_antes
+                ? `<img src="${escaparHtml(t.foto_antes)}" class="thumb-val mt-1" onclick="verFoto(this.src)">`
+                : '<span class="badge bg-light text-dark border mt-1">Sin foto</span>';
+              const imgDesp = t.foto_despues
+                ? `<img src="${escaparHtml(t.foto_despues)}" class="thumb-val mt-1" onclick="verFoto(this.src)">`
+                : '<span class="badge bg-light text-dark border mt-1">Sin foto</span>';
+              const imgVoucher = t.foto_voucher
+                ? `<img src="${escaparHtml(t.foto_voucher)}" class="thumb-val mt-1" onclick="verFoto(this.src)">`
+                : '<span class="badge bg-warning text-dark mt-1">Pendiente</span>';
+
+              trs += `
+                <tr>
+                  <td class="fw-bold text-primary">TK-${escaparHtml(t.numero)}</td>
+                  <td class="text-center"><div class="small text-muted">Antes</div><strong>${escaparHtml(t.pct_antes)}%</strong><br>${imgAntes}</td>
+                  <td class="text-center"><div class="small text-muted">Después</div><strong>${escaparHtml(t.pct_despues)}%</strong><br>${imgDesp}</td>
+                  <td class="text-center"><div class="small text-muted">Voucher</div>${imgVoucher}</td>
+                  <td class="text-center"><input type="checkbox" class="chk-pre form-check-input" style="width:20px; height:20px;"></td>
+                </tr>`;
+            });
+
+            grid.innerHTML += `
+              <div class="tanqueo-card" id="card-t-${i.id}">
+                <div class="tanqueo-header">
+                  <span>📅 ${escaparHtml(i.fecha)} — Lote: ${escaparHtml(i.lote)}</span>
+                  <span>📍 ${escaparHtml(i.ubicacion)} (${escaparHtml(i.usuario)})</span>
+                </div>
+                <div class="row g-0">
+                  <div class="col-md-9 p-2">
+                    <div class="table-responsive">
+                      <table class="table table-sm align-middle mb-0">${trs}</table>
+                    </div>
+                  </div>
+                  <div class="col-md-3 p-3 border-start d-flex flex-column justify-content-center gap-2">
+                    <button type="button" class="btn btn-success fw-bold w-100" onclick="validarChecks(${i.id})">✅ VALIDAR</button>
+                    <button type="button" class="btn btn-outline-danger fw-bold w-100" onclick="rechazarTanqueoConfirmado(${i.id})">❌ RECHAZAR</button>
+                  </div>
+                </div>
+              </div>`;
           });
-        } else { document.getElementById('emptyTanqueos').style.display = 'block'; }
+        } else {
+          empty.style.display = 'block';
+        }
+      })
+      .catch(() => {
+        loading.style.display = 'none';
+        alert("Error de conexión consultando tanqueos pendientes.");
       });
     }
 
     function validarChecks(id) {
-      let ok = true; document.getElementById(`card-t-${id}`).querySelectorAll('.chk-pre').forEach(c => { if (!c.checked) ok = false; });
-      if (!ok) { alert("Marca todas las casillas."); return; }
-      idTanqueoSeleccionado = id; confirmarDecisionTanqueo('SI');
-    }
-    function abrirModalDecision(id, tipo) {
-      idTanqueoSeleccionado = id;
-      if (tipo === 'NO') { if (confirm("¿Rechazar?")) confirmarDecisionTanqueo('NO'); } else { new bootstrap.Modal(document.getElementById('modalDecisionTanqueo')).show(); }
-    }
-    function confirmarDecisionTanqueo(dec) {
-      fetch('/procesar_validacion_tanqueo', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idTanqueoSeleccionado, decision: dec })
-      }).then(r => r.json()).then(d => { if (d.success) { document.getElementById(`card-t-${idTanqueoSeleccionado}`).remove(); bootstrap.Modal.getInstance(document.getElementById('modalDecisionTanqueo'))?.hide(); } });
-    }
-    function verFoto(src) { document.getElementById('lbImg').src = src; document.getElementById('lightboxSimple').style.display = 'flex'; }
-
-    // ==============================================
-    // PDF Y LIMPIEZA INICIAL
-    // ==============================================
-    function descargarPDF() {
-      const btn = document.getElementById('btnDescargarPdf'); btn.disabled = true; btn.textContent = "Generando...";
-      const phantom = document.getElementById('reporteImpresion'); phantom.style.display = 'block';
-      document.getElementById("repUbicacion").textContent = document.getElementById("tituloInforme").textContent;
-      document.getElementById("repPeriodo").textContent = document.getElementById("subtituloPeriodo").textContent;
-
-      if (datosGlobales && datosGlobales.tipo === 'saldos') {
-        document.getElementById('repSectionKPIs').style.display = 'none';
-        document.getElementById('repSectionGraph').style.display = 'none';
-        document.getElementById('repTablaMain').querySelector('thead').innerHTML = `<tr style="background:#015249;color:white;"><th>Granja</th><th>Fecha</th><th>Tanque</th><th>Nivel</th><th>Saldo</th></tr>`;
-        document.getElementById('repTablaMain').querySelector('tbody').innerHTML = document.getElementById('tablaConsumo').querySelector('tbody').innerHTML;
-      } else {
-        document.getElementById('repSectionKPIs').style.display = 'grid';
-        document.getElementById('repSectionGraph').style.display = 'block';
-        for (let i = 1; i <= 6; i++) { document.getElementById(`lblKpi${i}`).textContent = document.getElementById(`kpi${i}Label`).textContent; document.getElementById(`valKpi${i}`).textContent = document.getElementById(`kpi${i}Value`).textContent; }
-        document.getElementById("repGraficoImg").src = document.getElementById('graficoConsumo').toDataURL("image/jpeg", 1.0);
-        document.getElementById('repTablaMain').querySelector('thead').innerHTML = `<tr style="background:#eee;"><th>Granja</th><th>Consumo</th><th>Población</th><th>Eficiencia</th></tr>`;
-        document.getElementById('repTablaMain').querySelector('tbody').innerHTML = document.getElementById('tablaConsumo').querySelector('tbody').innerHTML;
-      }
-
-      html2pdf().set({ margin: 0.5, filename: 'Informe_GLP.pdf', html2canvas: { scale: 2 }, jsPDF: { format: 'letter', orientation: 'portrait' } })
-        .from(phantom).save().then(() => { phantom.style.display = 'none'; btn.textContent = "Descargar PDF"; btn.disabled = false; });
-    }
-  </script>
-
-  <div class="modal fade" id="modalLotesVencidos" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title fw-bold">🚨 Lotes Activos sin Finalizar (>15 días)</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body bg-light">
-          <p class="text-muted small mb-3">
-            Granjas que llevan más de 15 días operando y no han registrado "Finalizar Calefacción".
-          </p>
-          <div class="table-responsive">
-            <table class="table table-hover table-bordered text-center align-middle bg-white shadow-sm">
-              <thead class="table-dark">
-                <tr>
-                  <th>Ubicación</th>
-                  <th>Lote</th>
-                  <th>Fecha Inicio</th>
-                  <th>Última Actividad</th>
-                  <th>Días Abierto</th>
-                </tr>
-              </thead>
-              <tbody id="tablaLotesVencidosBody">
-              </tbody>
-            </table>
-          </div>
-          <div id="msgSinLotesVencidos" class="alert alert-success text-center mt-3"
-            style="display:none; font-weight: bold;">
-            ✅ Todo en orden. No hay lotes abandonados.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function abrirModalLotesVencidos(empresaId) {
-      const modalEl = document.getElementById('modalLotesVencidos');
-      if (!modalEl) {
-        alert("Error: No se encontró el HTML del modal.");
+      let ok = true;
+      const card = document.getElementById(`card-t-${id}`);
+      if (!card) return;
+      card.querySelectorAll('.chk-pre').forEach(c => { if (!c.checked) ok = false; });
+      if (!ok) {
+        alert("⚠️ Marque todas las casillas de verificación fotográfica antes de validar.");
         return;
       }
+      if (!window.confirm("¿Está seguro de validar y aprobar este registro de tanqueo?")) {
+        return;
+      }
+      idTanqueoSeleccionado = id;
+      confirmarDecisionTanqueo('SI');
+    }
 
+    function rechazarTanqueoConfirmado(id) {
+      if (!window.confirm("¿Está seguro de rechazar este tanqueo, enviar alerta a Gerencia con las evidencias y eliminar el registro?")) {
+        return;
+      }
+      idTanqueoSeleccionado = id;
+      confirmarDecisionTanqueo('NO');
+    }
+
+    function confirmarDecisionTanqueo(dec) {
+      if (!idTanqueoSeleccionado) return;
+      const card = document.getElementById(`card-t-${idTanqueoSeleccionado}`);
+      if (card) card.style.opacity = '0.5';
+
+      fetch('/procesar_validacion_tanqueo', {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({
+          id: idTanqueoSeleccionado,
+          decision: dec,
+          empresa_id: EMPRESA_ID
+        })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          if (card) card.remove();
+          if (document.getElementById('gridTanqueos').children.length === 0) {
+            document.getElementById('emptyTanqueos').style.display = 'block';
+          }
+          alert(d.message || (dec === 'SI' ? "✅ Tanqueo validado." : "📩 Tanqueo rechazado."));
+        } else {
+          if (card) card.style.opacity = '1';
+          alert(d.message || "No fue posible procesar la decisión.");
+        }
+      })
+      .catch(() => {
+        if (card) card.style.opacity = '1';
+        alert("Error de red procesando validación.");
+      });
+    }
+
+    function verFoto(src) {
+      document.getElementById('lbImg').src = src;
+      document.getElementById('lightboxSimple').style.display = 'flex';
+    }
+
+    // =========================================================================
+    // 5. EXPORTACIÓN PDF DE INFORMES Y SALDOS
+    // =========================================================================
+    function descargarPDF() {
+      const btn = document.getElementById('btnDescargarPdf');
+      const txtOrig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Generando...";
+
+      const contenedor = document.getElementById('contenedorFantasma');
+      const phantom = document.getElementById('reporteImpresion');
+      contenedor.style.display = 'block';
+
+      const ahora = new Date();
+      document.getElementById("repUbicacion").textContent = document.getElementById("tituloInforme").textContent;
+      document.getElementById("repPeriodo").textContent = document.getElementById("subtituloPeriodo").textContent.replace('Periodo: ', '');
+      document.getElementById("repFecha").textContent = ahora.toLocaleDateString('es-CO') + ' ' + ahora.toLocaleTimeString('es-CO');
+
+      if (datosGlobales && datosGlobales.tipo === 'saldos') {
+        document.getElementById('repTituloPrincipal').textContent = "INFORME DE SALDOS AL CIERRE";
+        document.getElementById('repSectionKPIs').style.display = 'none';
+        document.getElementById('repSectionGraph').style.display = 'none';
+        document.getElementById('repTablaMain').querySelector('thead').innerHTML =
+          `<tr><th>Ubicación / Lote</th><th>Fecha Cierre</th><th>Tanque</th><th>Nivel Final</th><th>Saldo (kg)</th></tr>`;
+        document.getElementById('repTablaMain').querySelector('tbody').innerHTML =
+          document.getElementById('tablaConsumo').querySelector('tbody').innerHTML;
+      } else {
+        document.getElementById('repTituloPrincipal').textContent = "INFORME DE GESTIÓN GLP";
+        document.getElementById('repSectionKPIs').style.display = 'block';
+        const tieneGraf = document.getElementById('cardGrafico').style.display !== 'none';
+        document.getElementById('repSectionGraph').style.display = tieneGraf ? 'block' : 'none';
+
+        for (let i = 1; i <= 6; i++) {
+          const lblEl = document.getElementById(`kpi${i}Label`);
+          const valEl = document.getElementById(`kpi${i}Value`);
+          if (lblEl) document.getElementById(`lblKpi${i}`).textContent = lblEl.textContent;
+          if (valEl) document.getElementById(`valKpi${i}`).textContent = valEl.textContent;
+        }
+
+        if (tieneGraf) {
+          const canvas = document.getElementById('graficoConsumo');
+          if (canvas) {
+            document.getElementById("repGraficoImg").src = canvas.toDataURL("image/png", 1.0);
+          }
+        }
+
+        document.getElementById('repTablaMain').querySelector('thead').innerHTML =
+          `<tr><th>Granja</th><th>Clima</th><th>Tecnología</th><th>Rango Esp.</th><th>Consumo (kg)</th><th>Población</th><th>Eficiencia</th><th>Ahorro/Sobrecosto</th><th>Proveedor</th><th>Desv. Media</th><th>KPI Op.</th></tr>`;
+        document.getElementById('repTablaMain').querySelector('tbody').innerHTML =
+          document.getElementById('tablaConsumo').querySelector('tbody').innerHTML;
+      }
+
+      const nombreArchivo = `Informe_${datosGlobales && datosGlobales.tipo === 'saldos' ? 'Saldos' : 'Gestion'}_GLP.pdf`;
+
+      html2pdf().set({
+        margin: 0.4,
+        filename: nombreArchivo,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, windowWidth: 1120 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+      })
+      .from(phantom)
+      .save()
+      .then(() => {
+        contenedor.style.display = 'none';
+        btn.textContent = txtOrig;
+        btn.disabled = false;
+      })
+      .catch(() => {
+        contenedor.style.display = 'none';
+        btn.textContent = txtOrig;
+        btn.disabled = false;
+        alert("Error generando el archivo PDF.");
+      });
+    }
+
+    // =========================================================================
+    // 6. LOTES VENCIDOS (>15 DÍAS), QR, EDICIÓN DE TANQUES Y AUDITORÍA ACTIVOS
+    // =========================================================================
+    function abrirModalLotesVencidos(empresaId) {
+      const modalEl = document.getElementById('modalLotesVencidos');
       const modal = new bootstrap.Modal(modalEl);
       const tbody = document.getElementById('tablaLotesVencidosBody');
       const msg = document.getElementById('msgSinLotesVencidos');
 
-      tbody.innerHTML = '<tr><td colspan="5">Cargando datos...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="py-3"><div class="spinner-border spinner-border-sm text-danger me-2"></div>Cargando datos...</td></tr>';
       msg.style.display = 'none';
       modal.show();
 
       fetch('/obtener_lotes_vencidos', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: construirHeadersJson(),
         body: JSON.stringify({ empresa_id: empresaId })
       })
-        .then(r => r.json())
-        .then(data => {
-          tbody.innerHTML = '';
-          if (!data.success || data.items.length === 0) {
-            msg.style.display = 'block';
-            return;
-          }
-          data.items.forEach(item => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-            <td class="fw-bold text-primary">${item.ubicacion}</td>
-            <td><code class="text-dark">${item.lote}</code></td>
-            <td>${item.fecha_inicio}</td>
-            <td class="text-muted small">${item.ultima_actividad}</td>
-            <td><div class="badge bg-danger fs-6">${item.dias} Días</div></td>
+      .then(r => r.json())
+      .then(data => {
+        tbody.innerHTML = '';
+        if (!data.success || !data.items || data.items.length === 0) {
+          msg.style.display = 'block';
+          return;
+        }
+        data.items.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="fw-bold text-primary">${escaparHtml(item.ubicacion)}</td>
+            <td><code class="text-dark">${escaparHtml(item.lote)}</code></td>
+            <td>${escaparHtml(item.fecha_inicio)}</td>
+            <td class="text-muted small">${escaparHtml(item.ultima_actividad)}</td>
+            <td><div class="badge bg-danger fs-6">${Number(item.dias || 0)} Días</div></td>
           `;
-            tbody.appendChild(tr);
-          });
-        })
-        .catch(e => {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Error de conexión</td></tr>';
-          console.error("Error al consultar:", e);
+          tbody.appendChild(tr);
         });
+      })
+      .catch(() => {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Error de conexión</td></tr>';
+      });
     }
-  </script>
 
-  <script>
-    // ==========================================
-    // NUEVAS FUNCIONES: QR, EDICIÓN Y AUDITORÍA
-    // ==========================================
+    function abrirSelectorModalidadQR() {
+      mostrarPregunta(
+        "Seleccione Modalidad de Código QR",
+        [
+          { value: "individual", text: "📄 QR Individual (Seleccionar Granja)" },
+          { value: "masivo", text: "📚 QRs Masivos (Todas las Granjas en 1 PDF)" }
+        ],
+        (modo) => {
+          if (modo === "individual") {
+            seleccionarGranjaYEjecutar('qr');
+          } else {
+            descargarQRGranja(null);
+          }
+        }
+      );
+    }
 
-    // 1. Selector de Granja genérico (Para QR y Edición)
     function seleccionarGranjaYEjecutar(accion) {
       fetch('/obtener_ubicaciones', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: construirHeadersJson(),
         body: JSON.stringify({ tipo: 'granja', empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(d => {
-        if (d.success && d.ubicaciones.length > 0) {
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.ubicaciones && d.ubicaciones.length > 0) {
           mostrarPregunta("Seleccione Granja", d.ubicaciones.map(u => ({ value: u, text: u })), (ubi) => {
             if (accion === 'qr') descargarQRGranja(ubi);
             if (accion === 'editar') abrirModalEdicionTanques(ubi);
           });
-        } else { alert("No hay granjas configuradas."); }
-      });
+        } else {
+          alert(d.message || "No hay granjas configuradas.");
+        }
+      })
+      .catch(() => alert("Error de red consultando granjas."));
     }
 
-    // 2. Lógica Generar QR (Ruta corregida: /generar_qrs_pdf)
     function descargarQRGranja(ubicacion) {
       const loader = document.createElement('div');
       loader.className = 'pregunta-overlay';
       loader.style.zIndex = '99999';
-      loader.innerHTML = `<div class="pregunta-card text-center"><div class="spinner-border text-primary mb-3"></div><h5 class="fw-bold">Generando Código QR...</h5></div>`;
+      loader.innerHTML = `<div class="pregunta-card text-center"><div class="spinner-border text-primary mb-3"></div><h5 class="fw-bold mb-0">Generando PDF de Códigos QR...</h5></div>`;
       document.body.appendChild(loader);
 
-      // 👇 AQUÍ ESTÁ EL CAMBIO IMPORTANTE 👇
       fetch('/generar_qrs_pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ empresa_id: EMPRESA_ID, ubicacion: ubicacion })
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ empresa_id: EMPRESA_ID, ubicacion: ubicacion || null })
       })
-        .then(async (res) => {
-          const contentType = res.headers.get("content-type") || "";
-
-          // 1. Si Python manda un error estructurado (JSON)
-          if (contentType.includes("application/json")) {
-            const data = await res.json();
-            throw new Error(data.message || "El servidor reportó un error al intentar crear el QR.");
-          }
-          // 2. Si Python colapsó y manda una página de error (HTML)
-          else if (contentType.includes("text/html")) {
-            const htmlError = await res.text();
-            console.error("Error del servidor Flask:", htmlError);
-            throw new Error("Error interno en el servidor de Python (Error 500). Revisa la consola.");
-          }
-
-          // 3. Si todo salió bien, leemos el archivo crudo y pasamos su tipo
-          return { blob: await res.blob(), contentType: contentType };
-        })
-        .then(({ blob, contentType }) => {
-          loader.remove();
-
-          // Asignamos la extensión correcta según lo que mandó Python realmente
-          let extension = "pdf";
-          if (contentType.includes("image/png")) extension = "png";
-          else if (contentType.includes("image/jpeg")) extension = "jpg";
-
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `QR_Tanques_${ubicacion.replace(/\s+/g, '_')}.${extension}`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          window.URL.revokeObjectURL(url); // Limpiamos la memoria
-        })
-        .catch((err) => {
-          loader.remove();
-          alert("❌ Ocurrió un problema:\n" + err.message);
-        });
+      .then(async (res) => {
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const data = await res.json();
+          throw new Error(data.message || "El servidor reportó un error generando el QR.");
+        } else if (!res.ok) {
+          throw new Error("Error interno del servidor generando el PDF.");
+        }
+        return { blob: await res.blob(), contentType: contentType };
+      })
+      .then(({ blob }) => {
+        loader.remove();
+        const sufijo = ubicacion ? ubicacion.replace(/\s+/g, '_') : 'General';
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QR_Tanques_${sufijo}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+      })
+      .catch((err) => {
+        loader.remove();
+        alert("⚠️ " + err.message);
+      });
     }
-    // 3. Lógica Edición de Tanques
+
     function abrirModalEdicionTanques(ubicacion) {
       document.getElementById('edUbicacion').value = ubicacion;
       document.getElementById('edUbicacionTitulo').textContent = ubicacion;
       const tbody = document.getElementById('edTablaTanquesBody');
-      tbody.innerHTML = '<tr><td colspan="3"><div class="spinner-border text-primary"></div> Cargando...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Cargando...</td></tr>';
 
       new bootstrap.Modal(document.getElementById('modalEditarTanques')).show();
 
       fetch('/obtener_tanques_granja', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: construirHeadersJson(),
         body: JSON.stringify({ empresa_id: EMPRESA_ID, ubicacion: ubicacion })
-      }).then(r => r.json()).then(data => {
+      })
+      .then(r => r.json())
+      .then(data => {
         tbody.innerHTML = '';
         if (data.success) {
-          document.getElementById('edProveedor').value = data.general.proveedor;
-          document.getElementById('edEmail').value = data.general.email;
+          document.getElementById('edProveedor').value = data.general.proveedor || '';
+          document.getElementById('edEmail').value = data.general.email || '';
+          document.getElementById('edZona').value = data.general.zona || '';
+          document.getElementById('edClima').value = data.general.clima || 'Cálido';
+          document.getElementById('edTecnologia').value = data.general.tecnologia || 'Convencional';
+          document.getElementById('edLimInf').value = data.general.limite_inferior ?? '';
+          document.getElementById('edLimSup').value = data.general.limite_superior ?? '';
           data.tanques.forEach(tk => agregarFilaTanque(tk.nombre_tanque, tk.capacidad));
-        } else { tbody.innerHTML = `<tr><td colspan="3" class="text-danger">${data.message}</td></tr>`; }
+        } else {
+          document.getElementById('edProveedor').value = '';
+          document.getElementById('edEmail').value = '';
+          document.getElementById('edZona').value = '';
+          document.getElementById('edLimInf').value = '';
+          document.getElementById('edLimSup').value = '';
+          agregarFilaTanque('TK-1', 250);
+        }
+      })
+      .catch(() => {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-danger">Error de red consultando configuración.</td></tr>';
       });
     }
 
     function agregarFilaTanque(nombre, capacidad) {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td><input type="text" class="form-control form-control-sm text-center in-tk-nombre fw-bold" value="${nombre}" placeholder="tk-X"></td><td><input type="number" class="form-control form-control-sm text-center in-tk-capacidad" value="${capacidad}" placeholder="Galones"></td><td><button class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove()">🗑️</button></td>`;
+      tr.innerHTML = `
+        <td><input type="text" class="form-control form-control-sm text-center in-tk-nombre fw-bold" value="${escaparHtml(nombre)}" placeholder="TK-1"></td>
+        <td><input type="number" class="form-control form-control-sm text-center in-tk-capacidad" value="${escaparHtml(capacidad)}" placeholder="Galones"></td>
+        <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove()">🗑️</button></td>`;
       document.getElementById('edTablaTanquesBody').appendChild(tr);
     }
 
@@ -1563,165 +2623,199 @@
       const ubicacion = document.getElementById('edUbicacion').value;
       const proveedor = document.getElementById('edProveedor').value.trim();
       const email = document.getElementById('edEmail').value.trim();
-      if (!proveedor || !email) { alert("Proveedor y Email obligatorios."); return; }
+      const zona = document.getElementById('edZona').value.trim() || 'N/D';
+      const clima = document.getElementById('edClima').value;
+      const tecnologia = document.getElementById('edTecnologia').value;
+      const limInf = parseFloat(document.getElementById('edLimInf').value) || 0;
+      const limSup = parseFloat(document.getElementById('edLimSup').value) || 0;
 
-      let tanques = [], error = false;
+      if (!proveedor || !email) {
+        alert("Proveedor y Email del proveedor son obligatorios.");
+        return;
+      }
+
+      const tanques = [];
+      let error = false;
       document.getElementById('edTablaTanquesBody').querySelectorAll('tr').forEach(f => {
-        const nombre = f.querySelector('.in-tk-nombre').value.trim();
-        const capacidad = parseInt(f.querySelector('.in-tk-capacidad').value);
+        const inNom = f.querySelector('.in-tk-nombre');
+        const inCap = f.querySelector('.in-tk-capacidad');
+        if (!inNom || !inCap) return;
+        const nombre = inNom.value.trim();
+        const capacidad = parseInt(inCap.value, 10);
         if (!nombre || isNaN(capacidad) || capacidad <= 0) error = true;
         else tanques.push({ nombre, capacidad });
       });
 
-      if (error) { alert("Revisa la tabla: datos inválidos."); return; }
-      if (tanques.length === 0) { alert("Debe haber al menos un tanque."); return; }
+      if (error) {
+        alert("Revise la tabla de tanques: todos los tanques deben tener nombre y capacidad mayor a cero.");
+        return;
+      }
+      if (tanques.length === 0) {
+        alert("Debe registrar al menos un tanque.");
+        return;
+      }
 
-      // Overlay Confirmación
-      const ov = document.createElement("div");
-      ov.className = "pregunta-overlay"; ov.style.zIndex = "99999";
-      ov.innerHTML = `<div class="pregunta-card"><div class="alert alert-warning text-center small"><strong>⚠️ ATENCIÓN</strong><br>Vas a sobrescribir la configuración de <b>${ubicacion}</b>.<br><span class="text-danger fw-bold">DEBERÁS generar un nuevo código QR</span>.</div><div class="text-center fw-bold mb-3">¿Guardar cambios?</div><div class="d-flex gap-2"><button class="btn btn-secondary flex-fill" onclick="this.closest('.pregunta-overlay').remove()">Cancelar</button><button class="btn btn-success flex-fill fw-bold" id="btnConfGuardar">Sí, Guardar</button></div></div>`;
-      document.body.appendChild(ov);
+      if (!window.confirm("¿Está seguro de guardar la configuración de tanques, parámetros térmicos y proveedor para " + ubicacion + "?\n\nNota: Si modificó la lista o capacidad de tanques, recuerde generar un nuevo código QR para la granja.")) {
+        return;
+      }
 
-      document.getElementById('btnConfGuardar').onclick = () => {
-        ov.remove();
-        fetch('/guardar_tanques_granja', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ empresa_id: EMPRESA_ID, ubicacion, proveedor, email, tanques })
-        }).then(r => r.json()).then(d => {
-          if (d.success) { alert("✅ " + d.message); bootstrap.Modal.getInstance(document.getElementById('modalEditarTanques')).hide(); }
-          else alert("❌ Error: " + d.message);
-        });
-      };
+      fetch('/guardar_tanques_granja', {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({
+          empresa_id: EMPRESA_ID,
+          ubicacion: ubicacion,
+          proveedor: proveedor,
+          email: email,
+          zona: zona,
+          clima: clima,
+          tecnologia: tecnologia,
+          limite_inferior: limInf,
+          limite_superior: limSup,
+          tanques: tanques
+        })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          alert("✅ " + d.message);
+          const inst = bootstrap.Modal.getInstance(document.getElementById('modalEditarTanques'));
+          if (inst) inst.hide();
+        } else {
+          alert("❌ Error: " + (d.message || "No fue posible guardar."));
+        }
+      })
+      .catch(() => alert("Error de red al guardar configuración."));
     }
 
-    // 4. Lógica Auditoría de Activos
-    let datosAuditoriaGlobal = null;
     function iniciarAuditoriaActivos() {
       const loader = document.createElement('div');
-      loader.className = 'pregunta-overlay'; loader.style.zIndex = '99999';
-      loader.innerHTML = `<div class="pregunta-card text-center"><div class="spinner-border text-primary mb-3"></div><h5 class="fw-bold">Analizando...</h5></div>`;
+      loader.className = 'pregunta-overlay';
+      loader.style.zIndex = '99999';
+      loader.innerHTML = `<div class="pregunta-card text-center"><div class="spinner-border text-primary mb-3"></div><h5 class="fw-bold mb-0">Consultando Lotes Activos...</h5></div>`;
       document.body.appendChild(loader);
 
       fetch('/obtener_auditoria_activos', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresa_id: EMPRESA_ID })
-      }).then(r => r.json()).then(data => {
+        method: 'POST',
+        headers: construirHeadersJson(),
+        body: JSON.stringify({ empresa_id: EMPRESA_ID })
+      })
+      .then(r => r.json())
+      .then(data => {
         loader.remove();
         if (data.success) {
           datosAuditoriaGlobal = data;
           const sel = document.getElementById('filtroGranjaAuditoria');
           sel.innerHTML = '<option value="TODAS">Ver Todas las Granjas</option>';
-          Object.keys(data.resumen).forEach(g => sel.innerHTML += `<option value="${g}">${g}</option>`);
+          Object.keys(data.resumen || {}).forEach(g => {
+            sel.innerHTML += `<option value="${escaparHtml(g)}">${escaparHtml(g)}</option>`;
+          });
           new bootstrap.Modal(document.getElementById('modalAuditoriaActivos')).show();
           renderizarDashboardAuditoria();
-        } else { alert("No se pudo cargar: " + data.message); }
-      }).catch(() => { loader.remove(); alert("Error de red."); });
+        } else {
+          alert("Aviso: " + (data.message || "No hay lotes activos en este momento."));
+        }
+      })
+      .catch(() => {
+        loader.remove();
+        alert("Error de red consultando auditoría.");
+      });
     }
 
     function renderizarDashboardAuditoria() {
       if (!datosAuditoriaGlobal) return;
       const filtro = document.getElementById('filtroGranjaAuditoria').value;
-      const hist = datosAuditoriaGlobal.historial, res = datosAuditoriaGlobal.resumen;
-      let tConsumos = 0, tTanqueos = 0, calHTML = "";
+      const hist = datosAuditoriaGlobal.historial || [];
+      const res = datosAuditoriaGlobal.resumen || {};
+      let tConsumos = 0;
+      let tTanqueos = 0;
+      let calHTML = "";
 
       if (filtro === "TODAS") {
         tConsumos = hist.filter(h => h.operacion === 'consumo').length;
         tTanqueos = hist.filter(h => h.operacion === 'tanqueo').length;
-        calHTML = `<div class="card bg-secondary text-white shadow h-100"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Lotes Activos</h6><h2 class="fw-bold mb-0">${Object.keys(res).length}</h2></div></div>`;
+        calHTML = `<div class="card bg-secondary text-white shadow-sm h-100 border-0"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Lotes Activos</h6><h2 class="fw-bold mb-0">${Object.keys(res).length}</h2></div></div>`;
       } else {
-        const r = res[filtro]; tConsumos = r.cant_consumos; tTanqueos = r.cant_tanqueos;
-        let p = Math.round((tConsumos / Math.max(r.dias_maximos, 1)) * 100), color = "bg-success", ico = "✅";
+        const r = res[filtro] || { cant_consumos: 0, cant_tanqueos: 0, dias_maximos: 1 };
+        tConsumos = r.cant_consumos;
+        tTanqueos = r.cant_tanqueos;
+        const p = Math.round((tConsumos / Math.max(r.dias_maximos, 1)) * 100);
+        let color = "bg-success text-white";
+        let ico = "✅";
         if (p < 85) { color = "bg-warning text-dark"; ico = "⚠️"; }
-        if (p < 60) { color = "bg-danger"; ico = "🛑"; }
-        calHTML = `<div class="card ${color} text-white shadow h-100"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Calidad de Reporte</h6><h2 class="fw-bold mb-0">${p}% ${ico}</h2><small class="opacity-75">(${tConsumos} reg / ${r.dias_maximos} días)</small></div></div>`;
+        if (p < 60) { color = "bg-danger text-white"; ico = "🛑"; }
+        calHTML = `<div class="card ${color} shadow-sm h-100 border-0"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Disciplina de Reporte</h6><h2 class="fw-bold mb-0">${p}% ${ico}</h2><small class="opacity-75">(${tConsumos} reg / ${r.dias_maximos} días)</small></div></div>`;
       }
 
       document.getElementById('tarjetasKpiAuditoria').innerHTML = `
-        <div class="col-md-4 mb-2"><div class="card bg-info text-white shadow h-100"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Reportes Consumo</h6><h2 class="fw-bold mb-0">🔵 ${tConsumos}</h2></div></div></div>
-        <div class="col-md-4 mb-2"><div class="card bg-success text-white shadow h-100"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Tanqueos</h6><h2 class="fw-bold mb-0">🟢 ${tTanqueos}</h2></div></div></div>
+        <div class="col-md-4 mb-2"><div class="card bg-info text-dark shadow-sm h-100 border-0"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Reportes Consumo</h6><h2 class="fw-bold mb-0">🔵 ${tConsumos}</h2></div></div></div>
+        <div class="col-md-4 mb-2"><div class="card bg-success text-white shadow-sm h-100 border-0"><div class="card-body text-center"><h6 class="fw-bold opacity-75">Tanqueos</h6><h2 class="fw-bold mb-0">🟢 ${tTanqueos}</h2></div></div></div>
         <div class="col-md-4 mb-2">${calHTML}</div>`;
 
-      const tbody = document.getElementById('tablaAuditoriaBody'); tbody.innerHTML = '';
+      const tbody = document.getElementById('tablaAuditoriaBody');
+      tbody.innerHTML = '';
       const filas = filtro === "TODAS" ? hist : hist.filter(h => h.ubicacion === filtro);
 
       filas.forEach(f => {
-        let bOp = `<span class="badge bg-secondary">${f.operacion}</span>`;
+        let bOp = `<span class="badge bg-secondary">${escaparHtml(f.operacion)}</span>`;
         if (f.operacion === 'consumo') bOp = `<span class="badge bg-info text-dark">🔵 Consumo</span>`;
         if (f.operacion === 'tanqueo') bOp = `<span class="badge bg-success">🟢 Tanqueo</span>`;
 
-        let extra = `<span class="fw-bold text-muted">${f.neto_gastado} gl/kg</span>`;
-        if (f.operacion === 'tanqueo') extra = `<span class="fw-bold ${f.diferencia < -5 || f.diferencia > 5 ? 'text-danger' : 'text-success'}">${f.diferencia < -5 || f.diferencia > 5 ? '⚠️ ' : ''}Dif: ${f.diferencia}%</span>`;
+        let extra = `<span class="fw-bold text-muted">${f.neto_gastado} kg</span>`;
+        if (f.operacion === 'tanqueo') {
+          const alertaDesv = (f.diferencia < -5 || f.diferencia > 5);
+          extra = `<span class="fw-bold ${alertaDesv ? 'text-danger' : 'text-success'}">${alertaDesv ? '⚠️ ' : ''}Dif: ${f.diferencia}%</span>`;
+        }
 
         let evBtn = `<span class="text-muted small">Sin fotos</span>`;
-        if (f.fotos.length > 0) evBtn = `<button class="btn btn-sm btn-outline-dark fw-bold" onclick="abrirVisorFotosAuditoria('${f.fotos.join(',')}')">📸 Ver (${f.fotos.length})</button>`;
+        if (f.fotos && f.fotos.length > 0) {
+          const urlsCodificadas = encodeURIComponent(JSON.stringify(f.fotos));
+          evBtn = `<button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="abrirVisorFotosAuditoria('${urlsCodificadas}')">📸 Ver (${f.fotos.length})</button>`;
+        }
 
-        tbody.innerHTML += `<tr><td class="fw-bold">${f.fecha}</td><td class="small fw-bold text-primary">${f.ubicacion}</td><td>Día ${f.dia}</td><td>${bOp}</td><td>${extra}</td><td class="small text-muted">${f.registro}</td><td>${evBtn}</td></tr>`;
+        tbody.innerHTML += `
+          <tr>
+            <td class="fw-bold">${escaparHtml(f.fecha)}</td>
+            <td class="small fw-bold text-primary">${escaparHtml(f.ubicacion)}</td>
+            <td>Día ${Number(f.dia || 0)}</td>
+            <td>${bOp}</td>
+            <td>${extra}</td>
+            <td class="small text-muted">${escaparHtml(f.registro)}</td>
+            <td>${evBtn}</td>
+          </tr>`;
       });
     }
 
-    function abrirVisorFotosAuditoria(urlsStr) {
-      const ov = document.createElement("div"); ov.className = "pregunta-overlay"; ov.style.zIndex = "999999";
-      let imgs = ""; urlsStr.split(',').forEach(u => imgs += `<img src="${u}" class="img-fluid rounded mb-3 shadow-sm border" style="max-height: 300px;">`);
-      ov.innerHTML = `<div class="pregunta-card text-center" style="max-width: 600px; max-height: 90vh; overflow-y: auto;"><h5 class="fw-bold mb-3">Evidencia Fotográfica</h5>${imgs}<button class="btn btn-secondary w-100 mt-2 fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cerrar Visor</button></div>`;
+    function abrirVisorFotosAuditoria(urlsEncoded) {
+      let lista = [];
+      try {
+        lista = JSON.parse(decodeURIComponent(urlsEncoded));
+      } catch (_) {
+        lista = [];
+      }
+      const ov = document.createElement("div");
+      ov.className = "pregunta-overlay";
+      ov.style.zIndex = "999999";
+      let imgs = "";
+      lista.forEach(u => {
+        let ruta = String(u || '').trim().replace(/\\/g, '/');
+        if (ruta && !ruta.startsWith('/')) {
+          ruta = ruta.startsWith('static/') ? ('/' + ruta) : ('/static/' + ruta);
+        }
+        imgs += `<img src="${escaparHtml(ruta)}" class="img-fluid rounded mb-3 shadow-sm border" style="max-height: 300px;">`;
+      });
+      ov.innerHTML = `
+        <div class="pregunta-card text-center" style="max-width: 600px; max-height: 88dvh; overflow-y: auto;">
+          <h5 class="fw-bold mb-3 text-primary">Evidencia Fotográfica</h5>
+          ${imgs}
+          <button type="button" class="btn btn-secondary w-100 mt-2 fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cerrar Visor</button>
+        </div>`;
       document.body.appendChild(ov);
     }
-  </script>
 
-  <div class="modal fade" id="modalDiagnosticoInteligente" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title fw-bold">🧠 Diagnóstico Inteligente BQA</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body bg-light">
-          <div class="alert alert-info py-2 small mb-3 border-info">
-            <strong>Tramo Evaluado:</strong> <span id="diagTramoFechas"></span><br>
-            <strong>Gas Consumido (Real):</strong> <span id="diagTramoKg" class="fw-bold text-danger fs-6"></span> kg
-          </div>
-
-          <form id="formDiagnostico">
-            <label class="fw-bold small text-muted">Tecnología de Calefacción</label>
-            <select id="diagTecnologia" class="form-select border-secondary fw-bold text-dark mb-2">
-              <option value="infrarroja">Criadora Infrarroja</option>
-              <option value="tradicional">Criadora Tradicional</option>
-              <option value="turbo">Turbocalefactor (Aire Forzado)</option>
-            </select>
-
-            <label class="fw-bold small text-muted">Clima Predominante (Turno)</label>
-            <select id="diagClima" class="form-select border-secondary fw-bold mb-2">
-              <option value="calido">☀️ Cálido</option>
-              <option value="frio">❄️ Frío</option>
-            </select>
-
-            <div class="row">
-              <div class="col-6">
-                <label class="fw-bold small text-muted">Equipos Prendidos</label>
-                <input type="number" id="diagEquipos" class="form-control fw-bold border-secondary"
-                  placeholder="Ej: 15">
-              </div>
-              <div class="col-6">
-                <label class="fw-bold small text-muted">Horas de Operación</label>
-                <input type="number" id="diagHoras" class="form-control fw-bold border-secondary" placeholder="Ej: 10">
-              </div>
-            </div>
-          </form>
-
-          <button class="btn btn-primary w-100 fw-bold mt-3 shadow-sm" onclick="ejecutarDiagnostico()">🔎 Generar
-            Diagnóstico</button>
-
-          <div id="diagResultado" class="mt-3" style="display:none;">
-            <div id="diagVeredicto" class="small"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <script>
-    // ==========================================
-    // LÓGICA COPILOTO (DIAGNÓSTICO INTELIGENTE)
-    // ==========================================
-    let diagDataTemporal = {};
-
+    // =========================================================================
+    // 7. COPILOTO DE DIAGNÓSTICO INTELIGENTE POR TRAMO
+    // =========================================================================
     function abrirAsistenteDiagnostico(index) {
       const periodoTxt = document.getElementById('subtituloPeriodo').textContent;
       if (!periodoTxt.includes('Actual')) {
@@ -1730,11 +2824,13 @@
       }
 
       if (index === 0) {
-        alert("📊 Selecciona un punto a partir del segundo registro para poder calcular la velocidad del tramo.");
+        alert("📊 Seleccione un punto a partir del segundo registro para calcular la velocidad del tramo.");
         return;
       }
 
-      const s = datosGlobales.series;
+      const s = (datosGlobales && datosGlobales.series) ? datosGlobales.series : null;
+      if (!s || !s.fechas || index >= s.fechas.length) return;
+
       const fechaActual = s.fechas[index];
       const fechaAnterior = s.fechas[index - 1];
       const fechaInicioLote = s.fechas[0];
@@ -1754,12 +2850,15 @@
       const deltaKgAve = kgAveAcumActual - kgAveAcumAnterior;
 
       if (deltaKgAve < 0) {
-        alert("⚠️ Anomalía de Datos: La gráfica indica un retroceso en el consumo acumulado. Revisa la digitación de los tanques.");
+        alert("⚠️ Anomalía de Datos: El consumo acumulado retrocedió en este punto. Revise la digitación de tanques.");
         return;
       }
 
-      const poblacionStr = document.getElementById('kpi5Value').innerText;
-      const poblacion = parseInt(poblacionStr.replace(/[^0-9]/g, ''), 10) || 0;
+      const kpisRef = (datosGlobales && datosGlobales.kpis) ? datosGlobales.kpis : {};
+      let poblacion = Number(kpisRef.poblacion_total || 0);
+      if (poblacion <= 0 && Array.isArray(datosGlobales.tabla_resumen)) {
+        poblacion = datosGlobales.tabla_resumen.reduce((acc, r) => acc + Number(r.pollitos || 0), 0);
+      }
 
       const consumoNetoTramo = deltaKgAve * poblacion;
 
@@ -1774,7 +2873,8 @@
         poblacion: poblacion
       };
 
-      document.getElementById('diagTramoFechas').innerHTML = `${fechaAnterior} ➡️ ${fechaActual}<br><span class="badge bg-secondary">Lapso analizado: ${diasTranscurridos.toFixed(1)} días</span> <span class="badge bg-info text-dark">Edad Lote: Día ${diaDelCiclo}</span>`;
+      document.getElementById('diagTramoFechas').innerHTML =
+        `${escaparHtml(fechaAnterior)} ➡️ ${escaparHtml(fechaActual)}<br><span class="badge bg-secondary">Lapso: ${diasTranscurridos.toFixed(1)} días</span> <span class="badge bg-info text-dark">Edad Lote: Día ${diaDelCiclo}</span>`;
       document.getElementById('diagTramoKg').innerText = consumoNetoTramo.toFixed(2);
       document.getElementById('diagResultado').style.display = 'none';
       document.getElementById('diagEquipos').value = '';
@@ -1790,12 +2890,13 @@
       const horasDiarias = parseFloat(document.getElementById('diagHoras').value);
 
       if (!equipos || !horasDiarias) {
-        alert("Por favor ingrese la cantidad de equipos encendidos y las horas promedio diarias de operación.");
+        alert("Ingrese la cantidad de equipos encendidos y las horas promedio diarias de operación.");
         return;
       }
 
       let factor_kgh_max = 0;
-      let meta_15d_min = 0, meta_15d_max = 0;
+      let meta_15d_min = 0;
+      let meta_15d_max = 0;
 
       if (tec === 'infrarroja') {
         factor_kgh_max = 0.25;
@@ -1832,7 +2933,7 @@
         estadoMacro = `⚠️ <b>Por encima del presupuesto esperado</b> (${kgAveAcumuladoReal.toFixed(3)} vs máx ${acumuladoEstandarMax.toFixed(3)} kg/ave).`;
         colorMacro = 'text-danger';
       } else if (kgAveAcumuladoReal < acumuladoEstandarMin * 0.9) {
-        estadoMacro = `🔵 <b>Por debajo del presupuesto</b> (${kgAveAcumuladoReal.toFixed(3)} vs min ${acumuladoEstandarMin.toFixed(3)} kg/ave).`;
+        estadoMacro = `🔵 <b>Por debajo del presupuesto</b> (${kgAveAcumuladoReal.toFixed(3)} vs mín ${acumuladoEstandarMin.toFixed(3)} kg/ave).`;
         colorMacro = 'text-primary';
       } else {
         estadoMacro = `✅ <b>Excelente. Dentro del estándar de eficiencia</b> (${kgAveAcumuladoReal.toFixed(3)} kg/ave).`;
@@ -1840,13 +2941,12 @@
       }
 
       htmlVeredicto += `
-        <div class="alert alert-light border border-secondary shadow-sm py-2 px-3 mb-3">
-            <h6 class="fw-bold mb-1 border-bottom pb-1 text-primary">📊 1. ANÁLISIS MACRO (Desempeño Acumulado)</h6>
-            <p class="mb-0 small">En el histórico al <b>Día ${dia}</b>, la eficiencia global va: <br><span class="${colorMacro}">${estadoMacro}</span></p>
-        </div>
-    `;
+        <div class="alert alert-light border shadow-sm py-2 px-3 mb-3">
+          <h6 class="fw-bold mb-1 border-bottom pb-1 text-primary">📊 1. ANÁLISIS MACRO (Desempeño Acumulado)</h6>
+          <p class="mb-0 small">Al <b>Día ${dia}</b>, la eficiencia global va:<br><span class="${colorMacro}">${estadoMacro}</span></p>
+        </div>`;
 
-      let peso_dia_actual = (dia <= 5) ? 0.12 : ((dia <= 10) ? 0.06 : 0.02);
+      const peso_dia_actual = (dia <= 5) ? 0.12 : ((dia <= 10) ? 0.06 : 0.02);
       const velEstandarMin = meta_15d_min * peso_dia_actual;
       const velEstandarMax = meta_15d_max * peso_dia_actual;
       const velRealTramo = diagDataTemporal.kgAveTramo / diasT;
@@ -1857,41 +2957,41 @@
 
       if (kgRealTramo > topeFisicoEquipos) {
         htmlVeredicto += `
-            <div class="alert alert-danger border-danger py-2 px-3 mb-2">
-                <span class="fw-bold">🚨 ALERTA CRÍTICA (Fuga o Avalancha):</span><br>
-                Consumo físico imposible para ${equipos} equipos operando ${horasDiarias}h.<br>
-                <hr class="my-1 border-danger">
-                <b>Revisar:</b> Fugas, presión de reguladores, o sumatorias acumuladas incorrectas.
-            </div>`;
+          <div class="alert alert-danger border-danger py-2 px-3 mb-2">
+            <span class="fw-bold">🚨 ALERTA CRÍTICA (Fuga o Avalancha):</span><br>
+            Consumo físico superior a la capacidad nominal de ${equipos} equipos operando ${horasDiarias}h.<br>
+            <hr class="my-1 border-danger">
+            <b>Revisar:</b> Fugas, presión de reguladores o lectura de manómetros.
+          </div>`;
       } else if (velRealTramo > (velEstandarMax * 1.25)) {
         htmlVeredicto += `
-            <div class="alert alert-warning border-warning text-dark py-2 px-3 mb-2">
-                <span class="fw-bold">⚠️ INEFICIENCIA TÉRMICA:</span><br>
-                Consumo superior a la meta de eficiencia.<br>
-                <hr class="my-1 border-warning">
-                <b>Revisar:</b> Exceso de presión, modo continuo sin termostato, o pérdida de calor.
-            </div>`;
+          <div class="alert alert-warning border-warning text-dark py-2 px-3 mb-2">
+            <span class="fw-bold">⚠️ INEFICIENCIA TÉRMICA:</span><br>
+            Consumo superior a la meta de eficiencia para la etapa.<br>
+            <hr class="my-1 border-warning">
+            <b>Revisar:</b> Exceso de presión, operación sin termostato o pérdida de cortinas.
+          </div>`;
       } else if (velRealTramo < (velEstandarMin * 0.5)) {
         htmlVeredicto += `
-            <div class="alert alert-secondary border-secondary text-dark py-2 px-3 mb-2">
-                <span class="fw-bold">🧐 REVISIÓN DE DATOS:</span><br>
-                Consumo anormalmente bajo para la etapa de cría.
-            </div>`;
+          <div class="alert alert-secondary border-secondary text-dark py-2 px-3 mb-2">
+            <span class="fw-bold">🧐 REVISIÓN DE DATOS:</span><br>
+            Consumo inusualmente bajo para la edad del lote.
+          </div>`;
       } else {
         htmlVeredicto += `
-            <div class="alert alert-success border-success py-2 px-3 fw-bold mb-2">
-                ✅ OPERACIÓN EFICIENTE: El consumo en este tramo es perfecto para el estándar esperado.
-            </div>`;
+          <div class="alert alert-success border-success py-2 px-3 fw-bold mb-2">
+            ✅ OPERACIÓN EFICIENTE: El consumo en este tramo cumple el estándar esperado.
+          </div>`;
       }
 
-      let proyeccion_15d = (dia < 15) ? kgAveAcumuladoReal + ((15 - dia) * velRealTramo) : kgAveAcumuladoReal;
-      let colorProy = (proyeccion_15d > meta_15d_max) ? 'text-danger fw-bold' : 'text-success fw-bold';
+      const proyeccion_15d = (dia < 15) ? kgAveAcumuladoReal + ((15 - dia) * velRealTramo) : kgAveAcumuladoReal;
+      const colorProy = (proyeccion_15d > meta_15d_max) ? 'text-danger fw-bold' : 'text-success fw-bold';
 
       htmlVeredicto += `
         <div class="bg-white p-2 rounded border mt-3 small shadow-sm">
-            <b class="text-primary">📈 Proyección Dinámica a 15 Días:</b><br>
-            El lote cerraría con <span class="${colorProy}">${proyeccion_15d.toFixed(4)} kg/ave</span>.<br>
-            <span class="text-muted">Meta gerencial: <b>${meta_15d_min.toFixed(3)} a ${meta_15d_max.toFixed(3)}</b>.</span>
+          <b class="text-primary">📈 Proyección Dinámica a 15 Días:</b><br>
+          El lote cerraría con <span class="${colorProy}">${proyeccion_15d.toFixed(4)} kg/ave</span>.<br>
+          <span class="text-muted">Meta gerencial: <b>${meta_15d_min.toFixed(3)} a ${meta_15d_max.toFixed(3)}</b>.</span>
         </div>`;
 
       const resDiv = document.getElementById('diagResultado');
@@ -1900,7 +3000,5 @@
     }
   </script>
 
-
 </body>
-
 </html>

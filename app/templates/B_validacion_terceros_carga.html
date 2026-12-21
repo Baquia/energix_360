@@ -1,205 +1,533 @@
-<!-- MÓDULO: TRANSPORTE CARGA | SUBMÓDULO: VALIDACION TERCEROS | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- MÓDULO: TRANSPORTE_CARGA | SUBMÓDULO: VALIDACION_TERCEROS | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
 <!-- app/templates/B_validacion_terceros_carga.html -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
   <title>Acceso Aliados | {{ empresa.nombre_comercial }}</title>
+  <meta name="theme-color" content="#015249">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-  <meta name="theme-color" content="#1e293b">
 
   <style>
+    /* ========================================================================= */
+    /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES)     */
+    /* ========================================================================= */
     :root {
-      --bg-dark: #1e293b;
       --color-primary: #015249;
+      --color-primary-dark: #003b35;
+      --color-primary-med: #026c60;
+      --color-accent-soft: #eefcf9;
+      --color-accent-border: #bcebe1;
+      --bg-canvas: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-surface-soft: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748b;
+      --topbar-height: 92px;
+      --radius-card: 18px;
+      --radius-input: 10px;
+      --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background-color: var(--bg-dark);
-      color: #334155;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(1, 82, 73, 0.08) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+      color: var(--color-text);
       min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* ========================================================================= */
+    /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+    /* ========================================================================= */
+    .bqa-navbar {
+      width: 100%;
+      max-width: 100% !important;
+      min-height: var(--topbar-height);
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+      padding: 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .bqa-navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .bqa-logo {
+      height: 64px;
+      max-height: 64px;
+      width: auto;
+      max-width: 220px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+    }
+
+    .bqa-logo-cliente {
+      flex-shrink: 1;
+    }
+
+    .bqa-brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bqa-user-card {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      max-width: 310px;
+    }
+
+    .bqa-user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--color-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-company-name {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-user-role {
+      font-size: 10px;
+      color: var(--color-primary-dark);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* ========================================================================= */
+    /* ÁREA CENTRAL Y TARJETA DE VALIDACIÓN DE TERCEROS                          */
+    /* ========================================================================= */
+    .bqa-portal-main {
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 32px 20px 44px 20px;
+      width: 100%;
     }
 
     .auth-container {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 30px 20px;
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      padding: 32px 26px;
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
       text-align: center;
     }
 
     .brand-header {
-      margin-bottom: 25px;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 15px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 16px;
     }
 
     .brand-header h2 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       color: var(--color-primary);
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 800;
       margin: 0;
       text-transform: uppercase;
+      letter-spacing: -0.01em;
     }
 
     .brand-header p {
-      color: #64748b;
-      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      font-size: 0.86rem;
       margin: 5px 0 0 0;
       font-weight: 600;
     }
 
     .input-placa {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       font-size: 2rem !important;
       letter-spacing: 5px;
       text-align: center;
-      font-weight: 900 !important;
+      font-weight: 800 !important;
       text-transform: uppercase;
-      border: 2px solid #cbd5e1;
-      color: #0f172a;
+      border-radius: var(--radius-input) !important;
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-surface-soft);
+      color: var(--color-text);
+      padding: 12px 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
-    
+
     .input-placa:focus {
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 4px rgba(1, 82, 73, 0.1);
+      border-color: var(--color-primary) !important;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+      outline: none;
+    }
+
+    .btn-bqa-primary {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-med) 100%);
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      padding: 13px 18px;
+      box-shadow: 0 8px 18px -4px rgba(1, 82, 73, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .btn-bqa-primary:hover,
+    .btn-bqa-primary:focus {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .bqa-footer {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: auto;
+      width: 100%;
     }
 
     @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
+      from { transform: translateY(16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ========================================================================= */
+    /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+    /* ========================================================================= */
+
+    /* Nivel 1: PC / Escritorio (>= 1024px) */
+    @media (min-width: 1024px) {
+      .bqa-navbar {
+        min-height: 92px;
+        padding: 0 36px;
+      }
+
+      .bqa-logo {
+        height: 64px;
+        max-height: 64px;
+        max-width: 220px;
+      }
+
+      .bqa-brand-divider {
+        height: 46px;
+      }
+    }
+
+    /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      :root {
+        --topbar-height: 78px;
+      }
+
+      .bqa-navbar {
+        min-height: 78px;
+        padding: 0 24px;
+      }
+
+      .bqa-logo {
+        height: 50px;
+        max-height: 50px;
+        max-width: 170px;
+      }
+
+      .bqa-brand-divider {
+        height: 36px;
+      }
+    }
+
+    /* Nivel 3: Móviles / Smartphones (<= 767px) */
+    @media (max-width: 767px) {
+      :root {
+        --topbar-height: 66px;
+      }
+
+      .bqa-navbar {
+        min-height: 66px;
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      .bqa-navbar-brand {
+        gap: 10px;
+      }
+
+      .bqa-logo {
+        height: 40px;
+        max-height: 40px;
+        max-width: 112px;
+      }
+
+      .bqa-brand-divider {
+        height: 26px;
+      }
+
+      .bqa-user-card {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 162px;
+      }
+
+      .bqa-user-name {
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-company-name {
+        font-size: 10px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .bqa-portal-main {
+        padding: 20px 14px 32px 14px;
+      }
+
+      .auth-container {
+        padding: 24px 18px;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      .input-placa {
+        font-size: 1.75rem !important;
+        letter-spacing: 4px;
+      }
     }
   </style>
 </head>
 <body>
+  {% set nit_empresa = empresa.nit if (empresa is defined and empresa and empresa.nit is defined) else session.get('nit', session.get('empresa_id', '')) %}
+  {% set nombre_empresa = empresa.nombre_comercial if (empresa is defined and empresa and empresa.nombre_comercial is defined) else (empresa if empresa is string else session.get('empresa', 'Empresa')) %}
+  {% set etiqueta_usuario = ('Aliado Placa ' ~ placa) if (placa is defined and placa) else 'Conductor Aliado' %}
 
-  <div class="auth-container">
-    
-    <div class="brand-header">
-      <h2>Acceso Operativo Aliados</h2>
-      <p>{{ empresa.nombre_comercial }}</p>
+  <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (AISLAMIENTO PÚBLICO TERCEROS) -->
+  <header class="bqa-navbar">
+    <div class="bqa-navbar-brand">
+      <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" class="bqa-logo" onerror="this.style.display='none'">
+      <span class="bqa-brand-divider" id="bqaBrandDividerTerceros"></span>
+      <img src="{{ url_for('static', filename='logo_' ~ nit_empresa ~ '.png') }}" alt="Logo Cliente" class="bqa-logo bqa-logo-cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerTerceros'); if(d) d.style.display='none';">
     </div>
+    <div class="bqa-user-card">
+      <span class="bqa-user-name">{{ etiqueta_usuario }}</span>
+      <span class="bqa-company-name">{{ nombre_empresa }}</span>
+      <span class="bqa-user-role">Portal Aliados PESV</span>
+    </div>
+  </header>
 
-    <!-- ALERTAS FLASH (Bloqueos o advertencias de Flask) -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          {% set alert_class = 'danger' if category == 'error' else category %}
-          <div class="alert alert-{{ alert_class }} fw-bold small p-2 shadow-sm mb-3" role="alert">
-            {{ message }}
+  <main class="bqa-portal-main">
+    <div class="auth-container">
+
+      <div class="brand-header">
+        <h2>Acceso Operativo Aliados</h2>
+        <p>{{ nombre_empresa }}</p>
+      </div>
+
+      <!-- ALERTAS FLASH (Bloqueos o advertencias de Flask) -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            {% set alert_class = 'danger' if category == 'error' else category %}
+            <div class="alert alert-{{ alert_class }} fw-bold small p-2 shadow-sm mb-3 rounded-3" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- ======================================================= -->
+      <!-- PASO 1: INGRESO Y VALIDACIÓN DE PLACA                   -->
+      <!-- ======================================================= -->
+      {% if not mostrar_validacion %}
+      <div style="animation: slideUp 0.35s ease-out;">
+        <h4 class="fw-bold text-dark mb-1">Identificación de Vehículo</h4>
+        <p class="text-muted small mb-4">Ingrese la placa del vehículo para verificar la aptitud operativa.</p>
+
+        <form id="formValidacion" action="{{ url_for('validacion_terceros_carga.ingreso_terceros', nit_empresa=nit_empresa) }}" method="POST" onsubmit="return confirmarValidacionVehiculo();">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-4">
+            <input type="text" id="inputPlacaAliado" name="placa" class="form-control form-control-lg input-placa" placeholder="ABC123" required autocomplete="off" maxlength="6" autofocus>
           </div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
+          <button type="submit" id="btnSubmitForm" class="btn btn-lg w-100 btn-bqa-primary">
+            Validar Vehículo
+          </button>
+        </form>
+      </div>
 
-    <!-- ======================================================= -->
-    <!-- PASO 1: INGRESO Y VALIDACIÓN DE PLACA                   -->
-    <!-- ======================================================= -->
-    {% if not mostrar_validacion %}
-    <div style="animation: slideUp 0.4s ease-out;">
-      <h4 class="fw-bold text-dark mb-1">Identificación de Vehículo</h4>
-      <p class="text-muted small mb-4">Ingrese la placa del vehículo para verificar la aptitud operativa.</p>
-
-      <form id="formValidacion" action="{{ url_for('validacion_terceros_carga.ingreso_terceros', nit_empresa=empresa.nit) }}" method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        
-        <div class="mb-4">
-          <input type="text" name="placa" class="form-control form-control-lg input-placa" placeholder="ABC123" required autocomplete="off" maxlength="6" autofocus>
-        </div>
-        <button type="submit" id="btnSubmitForm" class="btn btn-lg w-100 fw-bold shadow-sm rounded-3 text-white" style="background-color: var(--color-primary);">
-          Validar Vehículo
-        </button>
-      </form>
-    </div>
-
-    <!-- ======================================================= -->
-    <!-- PASO 2: RESULTADO DEL MOTOR DE APTITUD OPERATIVA        -->
-    <!-- ======================================================= -->
-    {% else %}
-    <div style="animation: slideUp 0.4s ease-out;">
-      <h5 class="fw-bold mb-1 text-dark">Aptitud Operativa</h5>
-      <p class="small text-muted mb-3">Vehículo Aliado: <span class="text-dark fw-bold fs-6">{{ placa }}</span></p>
-
-      {% if resultado_motor.apto %}
-        <!-- ESTADO: APTO PARA OPERAR -->
-        <div class="alert alert-success text-start p-3 rounded-3 mb-4 border-0 shadow-sm">
-          <h6 class="fw-bold mb-2"><i class="bi bi-check-circle-fill me-2"></i>Apto para Operar</h6>
-          <p class="small mb-0">El vehículo y su conductor cumplen con los requisitos vigentes para iniciar el proceso.</p>
-        </div>
-
-        {% if resultado_motor.alertas %}
-        <div class="alert alert-warning text-start p-3 rounded-3 mb-4 border-0 shadow-sm">
-          <h6 class="fw-bold mb-2 text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill me-2"></i>Alertas Tempranas</h6>
-          <ul class="small mb-0 ps-3 text-warning-emphasis">
-            {% for alerta in resultado_motor.alertas %}
-              <li>{{ alerta }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-        {% endif %}
-
-        <a href="{{ url_for('validacion_terceros_carga.preoperacional_publico', token=token_acceso) }}" class="btn btn-lg w-100 fw-bold shadow-sm rounded-3 text-white" style="background-color: var(--color-primary);">
-          Iniciar Preoperacional <i class="bi bi-arrow-right-circle ms-2"></i>
-        </a>
-
+      <!-- ======================================================= -->
+      <!-- PASO 2: RESULTADO DEL MOTOR DE APTITUD OPERATIVA        -->
+      <!-- ======================================================= -->
       {% else %}
-        <!-- ESTADO: BLOQUEADO POR NOVEDADES CRÍTICAS -->
-        <div class="alert alert-danger text-start p-3 rounded-3 mb-3 border-0 shadow-sm">
-          <h6 class="fw-bold mb-2 text-danger"><i class="bi bi-x-octagon-fill me-2"></i>Operación Bloqueada</h6>
-          <p class="small mb-2 text-danger-emphasis">Se encontraron las siguientes causales de detención inmediata:</p>
-          <ul class="small mb-0 ps-3 text-danger-emphasis">
-            {% for bloqueo in resultado_motor.bloqueos %}
-              <li class="fw-bold">{{ bloqueo.mensaje }}</li>
-            {% endfor %}
-          </ul>
-        </div>
+      <div style="animation: slideUp 0.35s ease-out;">
+        <h5 class="fw-bold mb-1 text-dark">Aptitud Operativa</h5>
+        <p class="small text-muted mb-3">Vehículo Aliado: <span class="text-dark fw-bold fs-6">{{ placa }}</span></p>
 
-        {% if resultado_motor.alertas %}
-        <div class="alert alert-warning text-start p-3 rounded-3 mb-3 border-0 shadow-sm">
-          <ul class="small mb-0 ps-3 text-warning-emphasis">
-            {% for alerta in resultado_motor.alertas %}
-              <li>{{ alerta }}</li>
-            {% endfor %}
-          </ul>
-        </div>
+        {% if resultado_motor.apto %}
+          <!-- ESTADO: APTO PARA OPERAR -->
+          <div class="alert alert-success text-start p-3 rounded-3 mb-4 border-0 shadow-sm">
+            <h6 class="fw-bold mb-2"><i class="bi bi-check-circle-fill me-2"></i>Apto para Operar</h6>
+            <p class="small mb-0">El vehículo y su conductor cumplen con los requisitos vigentes para iniciar el proceso.</p>
+          </div>
+
+          {% if resultado_motor.alertas %}
+          <div class="alert alert-warning text-start p-3 rounded-3 mb-4 border-0 shadow-sm">
+            <h6 class="fw-bold mb-2 text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill me-2"></i>Alertas Tempranas</h6>
+            <ul class="small mb-0 ps-3 text-warning-emphasis">
+              {% for alerta in resultado_motor.alertas %}
+                <li>{{ alerta }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <a href="{{ url_for('validacion_terceros_carga.preoperacional_publico', token=token_acceso) }}" class="btn btn-lg w-100 btn-bqa-primary">
+            Iniciar Preoperacional <i class="bi bi-arrow-right-circle ms-2"></i>
+          </a>
+
+        {% else %}
+          <!-- ESTADO: BLOQUEADO POR NOVEDADES CRÍTICAS -->
+          <div class="alert alert-danger text-start p-3 rounded-3 mb-3 border-0 shadow-sm">
+            <h6 class="fw-bold mb-2 text-danger"><i class="bi bi-x-octagon-fill me-2"></i>Operación Bloqueada</h6>
+            <p class="small mb-2 text-danger-emphasis">Se encontraron las siguientes causales de detención inmediata:</p>
+            <ul class="small mb-0 ps-3 text-danger-emphasis">
+              {% for bloqueo in resultado_motor.bloqueos %}
+                <li class="fw-bold">{{ bloqueo.mensaje }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          {% if resultado_motor.alertas %}
+          <div class="alert alert-warning text-start p-3 rounded-3 mb-3 border-0 shadow-sm">
+            <ul class="small mb-0 ps-3 text-warning-emphasis">
+              {% for alerta in resultado_motor.alertas %}
+                <li>{{ alerta }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <!-- MÓDULO DE BLOQUEO PERMANENTE HASTA REFRENDACIÓN FÍSICA -->
+          <div class="bg-light p-3 rounded-3 text-start border border-danger shadow-sm mt-4">
+            <h6 class="fw-bold mb-2 text-danger" style="font-size: 0.9rem;"><i class="bi bi-shield-lock-fill me-1"></i> Requiere Intervención del Supervisor</h6>
+            <p class="small text-muted mb-0" style="font-size: 0.8rem; line-height: 1.5;">
+              El sistema de auto-gestión de documentos para aliados ha sido deshabilitado por políticas de control PESV.<br><br>
+              <strong class="text-dark">Por favor, acérquese físicamente al supervisor o controlador de flota en planta</strong> y entregue los soportes actualizados para que realice la refrendación en el panel maestro y habilite su ingreso.
+            </p>
+          </div>
+
+          <div class="mt-4">
+            <a href="{{ url_for('validacion_terceros_carga.ingreso_terceros', nit_empresa=nit_empresa) }}" class="text-decoration-none small fw-bold btn btn-outline-secondary w-100 rounded-3 py-2">
+              <i class="bi bi-arrow-left me-1"></i> Volver al inicio
+            </a>
+          </div>
         {% endif %}
 
-        <!-- MÓDULO DE BLOQUEO PERMANENTE HASTA REFRENDACIÓN FÍSICA -->
-        <div class="bg-light p-3 rounded-3 text-start border border-danger shadow-sm mt-4">
-          <h6 class="fw-bold mb-2 text-danger" style="font-size: 0.9rem;"><i class="bi bi-shield-lock-fill me-1"></i> Requiere Intervención del Supervisor</h6>
-          <p class="small text-muted mb-0" style="font-size: 0.8rem;">
-            El sistema de auto-gestión de documentos para aliados ha sido deshabilitado por políticas de control PESV.<br><br>
-            <strong class="text-dark">Por favor, acérquese físicamente al supervisor o controlador de flota en planta</strong> y entregue los soportes actualizados para que realice la refrendación en el panel maestro y habilite su ingreso.
-          </p>
-        </div>
-
-        <div class="mt-4">
-          <a href="{{ url_for('validacion_terceros_carga.ingreso_terceros', nit_empresa=empresa.nit) }}" class="text-decoration-none small fw-bold text-secondary btn btn-outline-secondary w-100">
-            <i class="bi bi-arrow-left me-1"></i> Volver al inicio
-          </a>
-        </div>
+      </div>
       {% endif %}
 
     </div>
-    {% endif %}
+  </main>
 
-  </div>
-
-  <div class="text-center mt-4">
-    <p class="small text-white-50 mb-0 fw-bold">BQA-ONE Technology © 2026</p>
-    <p class="small text-white-50" style="font-size: 0.7rem;">Operación Segura de Flotas</p>
-  </div>
+  <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+  <footer class="bqa-footer">
+    BQA-ONE © 2026 |
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function confirmarValidacionVehiculo() {
+      const campo = document.getElementById('inputPlacaAliado');
+      const placa = campo ? campo.value.trim().toUpperCase() : '';
+      if (!placa) return false;
+      return window.confirm("¿Está seguro de consultar y validar la aptitud operativa para el vehículo " + placa + "?");
+    }
+  </script>
 </body>
 </html>

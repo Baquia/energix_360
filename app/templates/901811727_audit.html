@@ -1,123 +1,361 @@
+<!-- MÓDULO: WEBMASTER_BQAONE | SUBMÓDULO: AUDITORIA_SISTEMA | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
   <title>Auditoría y Sistema | BQA-ONE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <meta name="theme-color" content="#015249">
 
   <style>
-    /* ========================================= */
-    /* VARIABLES Y DISEÑO HÍBRIDO (PC/MÓVIL)     */
-    /* ========================================= */
+    /* ========================================================================= */
+    /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES)     */
+    /* ========================================================================= */
     :root {
       --color-primary: #015249;
-      --color-primary-dark: #003832;
-      --header-height: 60px;
-      --bg-light: #f6f7f8;
+      --color-primary-dark: #003b35;
+      --color-primary-med: #026c60;
+      --color-accent-soft: #eefcf9;
+      --color-accent-border: #bcebe1;
+      --bg-light: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-surface-soft: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748b;
+      --header-height: 92px;
+      --radius-card: 18px;
+      --radius-input: 10px;
+      --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg-light);
-      color: #1f2937;
-      padding-top: var(--header-height);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-light);
+      background-image:
+        radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+      color: var(--color-text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
+      padding-bottom: 96px;
     }
 
-    /* HEADER FIJO */
+    /* ========================================================================= */
+    /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+    /* ========================================================================= */
     .header {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: var(--header-height);
-      background: white; z-index: 1040;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 15px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      max-width: 100% !important;
+      min-height: var(--header-height);
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+      z-index: 1040;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      gap: 20px;
+    }
+
+    .bqa-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .btn-hamburguesa {
-      display: none; background: none; border: none; font-size: 1.6rem;
-      color: var(--color-primary); cursor: pointer; padding: 5px; margin-right: 10px;
+      display: none;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--color-primary);
+      cursor: pointer;
+      padding: 8px 11px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
     }
 
-    /* LAYOUT PRINCIPAL */
+    .btn-hamburguesa:hover {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent-border);
+    }
+
+    .bqa-logo {
+      height: 64px;
+      max-height: 64px;
+      width: auto;
+      max-width: 220px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+    }
+
+    .bqa-logo-cliente {
+      flex-shrink: 1;
+    }
+
+    .bqa-brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bqa-user-card {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      max-width: 310px;
+    }
+
+    .bqa-user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--color-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-company-name {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-user-role {
+      font-size: 10px;
+      color: var(--color-primary-dark);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* ========================================================================= */
+    /* LAYOUT PRINCIPAL Y SIDEBAR CORPORATIVO                                    */
+    /* ========================================================================= */
     .layout {
-      display: flex; max-width: 1600px; margin: 0 auto; padding: 20px; gap: 20px; position: relative;
+      display: flex;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      gap: 24px;
+      position: relative;
+      flex: 1 0 auto;
     }
 
-    /* SIDEBAR */
     .sidebar-left {
-      flex: 0 0 260px; width: 260px;
-      background: linear-gradient(180deg, var(--color-primary) 0%, #002521 100%);
-      color: white; border-radius: 12px; height: calc(100vh - 90px);
-      position: sticky; top: 80px; overflow-y: auto;
-      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05); z-index: 1000;
+      flex: 0 0 272px;
+      width: 272px;
+      background: linear-gradient(180deg, var(--color-primary) 0%, #002a25 100%);
+      color: #ffffff;
+      border-radius: var(--radius-card);
+      height: calc(100vh - 140px);
+      position: sticky;
+      top: 112px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+      z-index: 1000;
       transition: transform 0.3s ease;
+      padding-bottom: 20px;
     }
 
     .main-content {
-      flex: 1; min-width: 0;
+      flex: 1;
+      min-width: 0;
     }
 
     .sidebar-section-title {
-      padding: 15px 20px 10px 20px; font-size: 0.75rem; font-weight: 700;
-      color: rgba(255, 255, 255, 0.5); text-transform: uppercase;
-      letter-spacing: 1px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 18px 20px 10px 20px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.58);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .nav-item {
-      display: flex; align-items: center; width: 100%; padding: 12px 20px;
-      color: #e2e8f0; background: transparent; border: none; text-align: left;
-      font-size: 0.95rem; border-left: 4px solid transparent; cursor: pointer;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 12px 20px;
+      color: #e2e8f0;
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-left: 4px solid transparent;
+      cursor: pointer;
       text-decoration: none;
+      transition: all 0.2s ease;
     }
-    .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: white; }
-    .icon-spacer { display: inline-flex; width: 25px; justify-content: center; margin-right: 10px; }
 
-    /* ========================================= */
-    /* ESTILOS DE AUDITORÍA Y TIMELINE           */
-    /* ========================================= */
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .icon-spacer {
+      display: inline-flex;
+      width: 25px;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ========================================================================= */
+    /* TARJETAS, CONTROLES, TIMELINE Y MODALES                                   */
+    /* ========================================================================= */
     .audit-container {
-      background: white;
-      border-radius: 10px;
-      padding: 25px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
       min-height: 70vh;
     }
 
+    .form-control,
+    .form-select,
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      border-radius: var(--radius-input) !important;
+      border: 1.5px solid var(--color-border-strong);
+      color: var(--color-text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    input:not([type="checkbox"]):not([type="radio"]):focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--color-primary) !important;
+      box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+      outline: none;
+    }
+
+    .btn-primary,
+    .modal-header.bg-primary {
+      background-color: var(--color-primary) !important;
+      border-color: var(--color-primary) !important;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-dark) !important;
+      border-color: var(--color-primary-dark) !important;
+    }
+
+    .text-primary {
+      color: var(--color-primary) !important;
+    }
+
     .timeline {
-      border-left: 2px solid #e0e0e0;
+      border-left: 2px solid var(--color-border-strong);
       padding-left: 30px;
       margin-top: 20px;
     }
 
     .timeline-item {
       position: relative;
-      margin-bottom: 25px;
-      background: #f8f9fa;
-      padding: 15px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-      border-left: 4px solid #ccc;
+      margin-bottom: 22px;
+      background: var(--color-surface-soft);
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--color-border);
+      border-left: 4px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
 
     .timeline-dot {
       position: absolute;
       left: -39px;
-      top: 15px;
+      top: 18px;
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: white;
-      border: 3px solid #ccc;
+      background: #ffffff;
+      border: 3px solid #94a3b8;
     }
 
-    .mod-glp { border-color: #015249; }
-    .mod-glp .timeline-dot { border-color: #015249; }
-    .mod-alerta { border-color: #ef4444; }
-    .mod-alerta .timeline-dot { border-color: #ef4444; }
+    .mod-glp {
+      border-left-color: var(--color-primary);
+    }
+
+    .mod-glp .timeline-dot {
+      border-color: var(--color-primary);
+    }
+
+    .mod-alerta {
+      border-left-color: #ef4444;
+    }
+
+    .mod-alerta .timeline-dot {
+      border-color: #ef4444;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 700;
+    }
 
     .live-indicator {
       display: inline-block;
@@ -125,7 +363,7 @@
       height: 10px;
       background-color: #22c55e;
       border-radius: 50%;
-      margin-right: 5px;
+      margin-right: 6px;
       animation: pulse 2s infinite;
     }
 
@@ -135,74 +373,374 @@
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
-    .pregunta-overlay {
-      position: fixed; inset: 0; background: rgba(0, 50, 40, 0.7);
-      backdrop-filter: blur(3px); z-index: 9999; display: flex;
-      justify-content: center; align-items: center;
-    }
-    .pregunta-card {
-      background: white; padding: 30px; border-radius: 15px;
-      width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    .modal {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
 
-    @media (max-width: 992px) {
-      .btn-hamburguesa { display: block; }
-      .layout { display: block; padding: 10px; }
+    .modal-content {
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .pregunta-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .pregunta-card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1999;
+      display: none;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .sidebar-overlay.show {
+      display: block;
+    }
+
+    /* ========================================================================= */
+    /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO                         */
+    /* ========================================================================= */
+    .bqa-footer {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .bqa-bottom-dock {
+      position: fixed;
+      bottom: 22px;
+      right: 28px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .bqa-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .bqa-dock-btn-back {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-back:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .bqa-dock-btn-exit {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-exit:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================================= */
+    /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+    /* ========================================================================= */
+
+    /* Nivel 1: PC / Escritorio (>= 1024px) */
+    @media (min-width: 1024px) {
+      .header {
+        min-height: 92px;
+        padding: 0 36px;
+      }
+
+      .bqa-logo {
+        height: 64px;
+        max-height: 64px;
+        max-width: 220px;
+      }
+
+      .bqa-brand-divider {
+        height: 46px;
+      }
+    }
+
+    /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      :root {
+        --header-height: 78px;
+      }
+
+      .header {
+        min-height: 78px;
+        padding: 0 24px;
+      }
+
+      .bqa-logo {
+        height: 50px;
+        max-height: 50px;
+        max-width: 170px;
+      }
+
+      .bqa-brand-divider {
+        height: 36px;
+      }
+
+      .layout {
+        padding: 20px;
+        gap: 20px;
+      }
+
+      .audit-container {
+        padding: 22px;
+      }
+    }
+
+    /* Colapso del menú lateral a cajón deslizable (off-canvas) bajo 900px */
+    @media (max-width: 900px) {
+      .btn-hamburguesa {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .layout {
+        display: block;
+        padding: 16px;
+      }
+
       .sidebar-left {
-        position: fixed; top: 0; left: 0; height: 100vh; width: 280px;
-        border-radius: 0; transform: translateX(-105%); z-index: 2000;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: 280px;
+        border-radius: 0 18px 18px 0;
+        transform: translateX(-105%);
+        z-index: 2000;
       }
-      .sidebar-left.show { transform: translateX(0); }
-      .sidebar-overlay {
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.6); z-index: 1999; display: none; backdrop-filter: blur(2px);
+
+      .sidebar-left.show {
+        transform: translateX(0);
       }
-      .sidebar-overlay.show { display: block; }
+
+      .sidebar-close-mobile {
+        display: block !important;
+      }
+    }
+
+    /* Nivel 3: Móviles / Smartphones (<= 767px) */
+    @media (max-width: 767px) {
+      :root {
+        --header-height: 66px;
+      }
+
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .header {
+        min-height: 66px;
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      .bqa-brand-group {
+        gap: 10px;
+      }
+
+      .bqa-logo {
+        height: 40px;
+        max-height: 40px;
+        max-width: 112px;
+      }
+
+      .bqa-brand-divider {
+        height: 26px;
+      }
+
+      .bqa-user-card {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 155px;
+      }
+
+      .bqa-user-name {
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-company-name {
+        font-size: 10px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .layout {
+        padding: 12px;
+      }
+
+      .audit-container {
+        padding: 18px 14px;
+      }
+
+      .audit-header-bar {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px;
+      }
+
+      .timeline {
+        padding-left: 22px;
+      }
+
+      .timeline-dot {
+        left: -31px;
+      }
+
+      /* Prevención de auto-zoom en iOS/Android */
+      input,
+      select,
+      textarea,
+      .form-control,
+      .form-select {
+        font-size: 16px !important;
+      }
+
+      /* Modales limitados a 88dvh en móvil */
+      .modal-dialog {
+        margin: 10px;
+      }
+
+      .modal-content {
+        max-height: 88dvh;
+      }
+
+      .modal-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .bqa-bottom-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .bqa-dock-btn {
+        padding: 8px 13px;
+        font-size: 12px;
+        min-height: 38px;
+      }
     }
   </style>
 </head>
 <body>
+  {% set usuario = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+  {% set empresa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+  {% set nit = nit if (nit is defined and nit) else session.get('empresa_id', '') %}
 
+  <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}">
   <div id="mobileOverlay" class="sidebar-overlay" onclick="toggleMenu()"></div>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div class="d-flex align-items-center">
-      <button class="btn-hamburguesa" onclick="toggleMenu()">☰</button>
-      <h4 class="m-0 fw-bold" style="color: var(--color-primary);">Auditoría y Sistema</h4>
+  <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+  <header class="header">
+    <div class="bqa-brand-group">
+      <button type="button" class="btn-hamburguesa" onclick="toggleMenu()" aria-label="Abrir menú">☰</button>
+      <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" class="bqa-logo" onerror="this.style.display='none'">
+      <span class="bqa-brand-divider" id="bqaBrandDividerAudit"></span>
+      <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" alt="Logo Cliente" class="bqa-logo bqa-logo-cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerAudit'); if(d) d.style.display='none';">
     </div>
-    <div class="d-none d-md-block text-center text-muted small fw-bold">
-      {{ nombre }} | {{ empresa }}
+    <div class="bqa-user-card">
+      <span class="bqa-user-name">{{ usuario }}</span>
+      <span class="bqa-company-name">{{ empresa }}</span>
+      <span class="bqa-user-role">Auditoría y Sistema</span>
     </div>
-    <div>
-      <a href="/logout" class="btn btn-outline-danger btn-sm">Salir</a>
-    </div>
-  </div>
+  </header>
 
   <div class="layout">
     <!-- BARRA LATERAL -->
-    <div class="sidebar-left" id="sidebarMenu">
-      <div class="d-lg-none p-3 border-bottom border-secondary mb-2 text-end">
-        <button class="btn btn-sm btn-light w-100" onclick="toggleMenu()">✕ Cerrar Menú</button>
+    <aside class="sidebar-left" id="sidebarMenu">
+      <div class="sidebar-close-mobile p-3 border-bottom border-secondary mb-2 text-end" style="display: none;">
+        <button type="button" class="btn btn-sm btn-light w-100 fw-bold" onclick="toggleMenu()">✕ Cerrar Menú</button>
       </div>
-      
+
       <div class="sidebar-section-title">NAVEGACIÓN</div>
-      <a href="/router/webmaster_main" class="nav-item">
-        <span class="icon-spacer">⬅️</span> Volver al Hub Principal
+      <a href="/hub_administracion/dashboard" class="nav-item">
+        <span class="icon-spacer">⬅️</span> Volver al Hub
       </a>
-      
+
       <div class="sidebar-section-title mt-3">HERRAMIENTAS</div>
-      <button class="nav-item bg-light text-dark fw-bold border-start border-4 border-info mt-2 mx-3 rounded-end" style="width: auto;" onclick="ejecutarHealthCheck()">
+      <button type="button" class="nav-item bg-light text-dark fw-bold border-start border-4 border-info mt-2 mx-3 rounded-end" style="width: auto;" onclick="ejecutarHealthCheck()">
         <span class="icon-spacer">🩺</span> Diagnóstico de Servidor
       </button>
-      
-      <!-- NUEVA HERRAMIENTA: UNIFICADOR DE ARCHIVOS IA -->
-      <button class="nav-item bg-light text-dark fw-bold border-start border-4 border-primary mt-2 mx-3 rounded-end" style="width: auto;" onclick="abrirModalUnificador()">
+
+      <!-- HERRAMIENTA: UNIFICADOR DE ARCHIVOS IA -->
+      <button type="button" class="nav-item bg-light text-dark fw-bold border-start border-4 border-primary mt-2 mx-3 rounded-end" style="width: auto;" onclick="abrirModalUnificador()">
         <span class="icon-spacer">🧩</span> Unificar Archivos (IA)
       </button>
-      
+
       <div class="sidebar-section-title mt-4">FILTRAR EVENTOS POR</div>
-      <div class="px-3">
+      <div class="px-3 mt-2">
         <select id="selectEmpresaAudit" class="form-select form-select-sm fw-bold shadow-sm" onchange="iniciarMonitoreo()">
           <option value="">Seleccione Empresa...</option>
           {% for emp in empresas %}
@@ -210,13 +748,13 @@
           {% endfor %}
         </select>
       </div>
-    </div>
+    </aside>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <div class="main-content">
+    <main class="main-content">
       <div class="audit-container">
-        
-        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+
+        <div class="audit-header-bar d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
           <div>
             <h4 class="fw-bold mb-0" style="color: var(--color-primary);">
               Bitácora de Eventos (Audit.log)
@@ -240,12 +778,12 @@
         </div>
 
       </div>
-    </div>
+    </main>
   </div>
 
   <!-- MODAL UNIFICADOR DE ARCHIVOS PARA IA -->
   <div class="modal fade" id="modalUnificadorIA" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
           <div class="modal-content">
               <div class="modal-header bg-primary text-white">
                   <h5 class="modal-title fw-bold">🧩 Unificar Archivos para IA</h5>
@@ -253,19 +791,19 @@
               </div>
               <div class="modal-body bg-light">
                   <p class="small text-muted mb-3">Selecciona varios archivos locales (Python, HTML, JS, etc.). Puedes abrir distintas carpetas y los archivos se irán acumulando en la lista de abajo para generar un solo documento de texto unificado.</p>
-                  
+
                   <label class="fw-bold small text-primary">Agregar archivos (Se acumulan en la lista):</label>
                   <input type="file" id="archivosIA" class="form-control mb-3" multiple>
-                  
+
                   <!-- LISTA DE ARCHIVOS ACUMULADOS -->
                   <ul id="listaArchivosAcumulados" class="list-group mb-3 text-start small border-0"></ul>
-                  
+
                   <label class="fw-bold small text-primary">Nombre del archivo resultante:</label>
                   <div class="input-group mb-3">
                       <input type="text" id="nombreArchivoIA" class="form-control" placeholder="Ej: codigo_unificado" value="codigo_unificado">
                       <span class="input-group-text bg-white">.txt</span>
                   </div>
-                  
+
                   <div id="resumenArchivos" class="small fw-bold text-success mb-3"></div>
               </div>
               <div class="modal-footer bg-white">
@@ -276,8 +814,24 @@
       </div>
   </div>
 
+  <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+  <footer class="bqa-footer">
+    BQA-ONE © 2026 |
+  </footer>
+
+  <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+  <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+    <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+    <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+  </nav>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    function getCsrfTokenAudit() {
+      const el = document.getElementById('csrf_token');
+      return el ? el.value : '';
+    }
+
     function toggleMenu() {
       const sidebar = document.getElementById('sidebarMenu');
       const overlay = document.getElementById('mobileOverlay');
@@ -286,7 +840,7 @@
     }
 
     // =========================================================================
-    // LÓGICA DE AUDITORÍA (MIGRADA INTACTA DEL MONOLITO)
+    // LÓGICA DE AUDITORÍA EN VIVO (CON PROTECCIÓN CSRF LEY 4)
     // =========================================================================
     let auditInterval = null;
 
@@ -294,7 +848,7 @@
       const nit = document.getElementById('selectEmpresaAudit').value;
       const indicador = document.getElementById('indicadorVivo');
       const container = document.getElementById('auditTimeline');
-      
+
       if (!nit) {
         if (auditInterval) clearInterval(auditInterval);
         indicador.style.display = 'none';
@@ -304,25 +858,35 @@
 
       indicador.style.display = 'block';
       container.innerHTML = '<div class="text-center text-primary mt-4"><div class="spinner-border"></div><div class="mt-2 fw-bold">Conectando con la bitácora...</div></div>';
-      
+
       fetchAuditData(nit);
-      
+
       // Reiniciar el loop
       if (auditInterval) clearInterval(auditInterval);
       auditInterval = setInterval(() => { fetchAuditData(nit); }, 5000);
-      
-      // Ocultar menú en móviles al seleccionar
-      if (window.innerWidth < 992) toggleMenu();
+
+      // Ocultar menú en móviles/tablets compactas al seleccionar
+      if (window.innerWidth <= 900 && document.getElementById('sidebarMenu').classList.contains('show')) {
+        toggleMenu();
+      }
     }
 
     function fetchAuditData(nit) {
-      const fd = new FormData(); 
+      const csrfToken = getCsrfTokenAudit();
+      const fd = new FormData();
       fd.append('empresa_id', nit);
-      
-      fetch('/obtener_audit_log', { method: 'POST', body: fd })
+      fd.append('csrf_token', csrfToken);
+
+      fetch('/obtener_audit_log', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken
+        },
+        body: fd
+      })
         .then(r => r.json())
-        .then(data => { 
-            if (data.success) renderTimeline(data.logs); 
+        .then(data => {
+          if (data.success) renderTimeline(data.logs);
         })
         .catch(err => console.error("Error conectando con audit.log:", err));
     }
@@ -338,21 +902,21 @@
       let html = '';
 
       logs.forEach(log => {
-        let modClass = 'mod-admin'; 
+        let modClass = 'mod-admin';
         if (log.modulo === 'GLP' || log.modulo === 'gas') modClass = 'mod-glp';
 
         const nivel = (log.nivel || 'INFO').toUpperCase();
-        let iconStatus = '✅';        
-        let titleColor = '#198754';   
+        let iconStatus = '✅';
+        let titleColor = '#198754';
 
         if (nivel.includes('ERROR') || nivel.includes('ALERTA') || nivel.includes('FALLO') || nivel.includes('CRITICO') || nivel.includes('RECHAZO')) {
-          modClass = 'mod-alerta';  
-          iconStatus = '❌';        
-          titleColor = '#dc3545';   
+          modClass = 'mod-alerta';
+          iconStatus = '❌';
+          titleColor = '#dc3545';
         }
         else if (nivel.includes('WARN') || nivel.includes('ADVERTENCIA')) {
           iconStatus = '⚠️';
-          titleColor = '#f59e0b';   
+          titleColor = '#f59e0b';
         }
 
         const userIcon = log.usuario === 'Sistema' ? '🤖' : '👤';
@@ -360,20 +924,20 @@
         html += `
             <div class="timeline-item ${modClass}">
                 <div class="timeline-dot"></div>
-                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
-                    <span class="badge bg-secondary">${log.modulo.toUpperCase()}</span>
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2 flex-wrap gap-1">
+                    <span class="badge bg-secondary">${(log.modulo || 'SISTEMA').toUpperCase()}</span>
                     <span class="text-muted small fw-bold">🕒 ${log.fecha}</span>
                 </div>
-                
+
                 <div class="fs-6 mb-1" style="color: ${titleColor}; font-weight: 700;">
                     ${iconStatus} ${log.accion}
                 </div>
-                
+
                 <div class="d-flex justify-content-between mt-2">
                     <div class="small fw-bold" style="color:#475569;">${userIcon} ${log.usuario}</div>
                 </div>
-                
-                <div class="mt-2 p-2 bg-white rounded border small text-muted font-monospace lh-sm">
+
+                <div class="mt-2 p-2 bg-white rounded border small text-muted font-monospace lh-sm" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
                     ${log.detalle}
                 </div>
             </div>`;
@@ -383,7 +947,7 @@
     }
 
     // =========================================================================
-    // LÓGICA DE HEALTH CHECK (MIGRADA INTACTA)
+    // LÓGICA DE HEALTH CHECK
     // =========================================================================
     function ejecutarHealthCheck() {
       const loader = document.createElement('div');
@@ -393,7 +957,12 @@
 
       fetch('/api/health_check').then(r => r.json()).then(data => {
         loader.remove();
-        
+
+        if (!data || !data.database) {
+          alert(data && data.message ? data.message : "No fue posible obtener métricas de diagnóstico.");
+          return;
+        }
+
         let dbColor = data.database.latency_ms < 50 ? 'success' : (data.database.latency_ms < 150 ? 'warning' : 'danger');
         let ramColor = data.server.ram_percent < 80 ? 'success' : 'danger';
 
@@ -401,34 +970,34 @@
             <div class="pregunta-overlay" style="z-index:99999;">
                 <div class="pregunta-card">
                     <h5 class="fw-bold mb-3 text-center text-primary">🩺 Health Check BQA-ONE</h5>
-                    
+
                     <ul class="list-group list-group-flush mb-4">
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <strong>Base de Datos:</strong> 
+                            <strong>Base de Datos:</strong>
                             <span class="badge bg-${dbColor} rounded-pill fs-6">${data.database.status.toUpperCase()} (${data.database.latency_ms} ms)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <strong>Servidor (RAM):</strong> 
+                            <strong>Servidor (RAM):</strong>
                             <span class="badge bg-${ramColor} rounded-pill fs-6">${data.server.ram_percent}% Uso</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <strong>Blueprints en Memoria:</strong> 
+                            <strong>Blueprints en Memoria:</strong>
                             <span class="badge bg-info text-dark rounded-pill fw-bold">${data.blueprints_activos} Activos</span>
                         </li>
                     </ul>
-                    
-                    <button class="btn btn-outline-secondary w-100 fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cerrar Diagnóstico</button>
+
+                    <button type="button" class="btn btn-outline-secondary w-100 fw-bold" onclick="this.closest('.pregunta-overlay').remove()">Cerrar Diagnóstico</button>
                 </div>
             </div>`;
         document.body.insertAdjacentHTML('beforeend', html);
-      }).catch(err => {
+      }).catch(() => {
         loader.remove();
         alert("Error de conexión al servidor al ejecutar Health Check.");
       });
     }
 
     // =========================================================================
-    // NUEVA LÓGICA: UNIFICADOR DE ARCHIVOS PARA IA (VERSIÓN ACUMULADOR)
+    // LÓGICA: UNIFICADOR DE ARCHIVOS PARA IA (VERSIÓN ACUMULADOR)
     // =========================================================================
     let archivosAcumuladosIA = [];
 
@@ -443,12 +1012,10 @@
     document.getElementById('archivosIA').addEventListener('change', function(e) {
         const files = e.target.files;
         if (files.length > 0) {
-            // Añadir los archivos seleccionados al array global
             for (let i = 0; i < files.length; i++) {
                 archivosAcumuladosIA.push(files[i]);
             }
         }
-        // Limpiar el input para permitir seleccionar archivos de otra carpeta
         e.target.value = '';
         renderizarListaArchivosIA();
     });
@@ -457,19 +1024,18 @@
         const lista = document.getElementById('listaArchivosAcumulados');
         const resumen = document.getElementById('resumenArchivos');
         lista.innerHTML = '';
-        
+
         if (archivosAcumuladosIA.length === 0) {
             resumen.innerHTML = '';
             return;
         }
 
-        // Renderizar cada archivo acumulado
         archivosAcumuladosIA.forEach((file, index) => {
             const li = document.createElement('li');
             li.className = 'list-group-item d-flex justify-content-between align-items-center py-1 bg-white shadow-sm mb-1 rounded border';
             li.innerHTML = `
                 <span class="text-truncate" style="max-width: 85%;" title="${file.name}">📄 <strong>${file.name}</strong> <span class="text-muted" style="font-size: 0.75rem;">(${(file.size / 1024).toFixed(1)} KB)</span></span>
-                <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarArchivoIA(${index})" title="Eliminar archivo">✕</button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarArchivoIA(${index})" title="Eliminar archivo">✕</button>
             `;
             lista.appendChild(li);
         });
@@ -484,7 +1050,7 @@
 
     async function procesarUnificacionIA() {
         let baseName = document.getElementById('nombreArchivoIA').value.trim();
-        
+
         if (archivosAcumuladosIA.length === 0) {
             alert("Por favor, agrega al menos un archivo a la lista.");
             return;
@@ -492,16 +1058,15 @@
         if (!baseName) {
             baseName = "codigo_unificado";
         }
-        
+
         let contenidoFinal = "";
         const separadorLinea = "================================================================================\n";
-        
-        // Iterar sobre el array acumulador y unirlos asíncronamente
+
         for (let i = 0; i < archivosAcumuladosIA.length; i++) {
             const file = archivosAcumuladosIA[i];
             try {
                 const text = await leerArchivoAsync(file);
-                
+
                 contenidoFinal += separadorLinea;
                 contenidoFinal += `ARCHIVO [${i + 1}/${archivosAcumuladosIA.length}]: ${file.name}\n`;
                 contenidoFinal += separadorLinea;
@@ -514,27 +1079,24 @@
                 alert(`Hubo un problema leyendo el archivo ${file.name}.`);
             }
         }
-        
-        // Crear el Blob en memoria y forzar la descarga en el cliente
+
         const blob = new Blob([contenidoFinal], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
-        
+
         const a = document.createElement('a');
         a.href = url;
         a.download = `${baseName}.txt`;
         document.body.appendChild(a);
         a.click();
-        
-        // Limpiar el objeto de memoria
+
         setTimeout(() => {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }, 100);
-        
+
         bootstrap.Modal.getInstance(document.getElementById('modalUnificadorIA')).hide();
     }
 
-    // Promesa para leer el contenido del archivo con FileReader
     function leerArchivoAsync(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();

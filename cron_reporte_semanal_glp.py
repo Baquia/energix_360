@@ -1,73 +1,88 @@
+# MÓDULO: GAS | SUBMÓDULO: CRON_REPORTE_SEMANAL_GLP | CONDICIÓN: OBLIGATORIO | TIPO: 1
 # -*- coding: utf-8 -*-
-import sys
 import os
+import sys
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import make_msgid, formatdate
 from datetime import datetime, timedelta
 import MySQLdb
+import MySQLdb.cursors
+from dotenv import load_dotenv
 
-# 1. Extraer dinámicamente las variables de correo desde wsgi.py (Arquitectura Limpia)
-wsgi_path = '/var/www/baquiasoft_pythonanywhere_com_wsgi.py'
-if os.path.exists(wsgi_path):
-    try:
-        with open(wsgi_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                if line.strip().startswith('os.environ'):
-                    exec(line.strip())
-    except Exception as e:
-        print(f"⚠️ Aviso al leer wsgi.py: {e}")
+# Garantizar resolución del paquete local `app` al ejecutarse desde cron o terminal
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
-# 2. Credenciales de Producción (Conexión Nativa sin Flask)
-DB_HOST = "baquiasoft.mysql.pythonanywhere-services.com"
-DB_USER = "baquiasoft"
-DB_PASS = "Ataraxia123*/"
-DB_NAME = "baquiasoft$energix_v2"
+from app import obtener_config_bd_entorno
+
 
 def generar_reporte_semanal():
-    print(f"🚀 INICIANDO REPORTE SEMANAL GLP: {datetime.now()}")
-    
-    # Heredar credenciales del entorno procesado
-    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
-    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
-    EMAIL_USER = os.environ.get('EMAIL_USER')
-    EMAIL_PASS = os.environ.get('EMAIL_PASS')
-    EMAIL_FROM = os.environ.get('EMAIL_FROM', f"BQA-ONE - Gestión Energética <{EMAIL_USER}>")
-    EMAIL_ADMIN = EMAIL_USER
-    
+    load_dotenv()
+    cfg_bd = obtener_config_bd_entorno(cargar_env=False)
+
+    print(
+        f"🚀 INICIANDO REPORTE SEMANAL GLP: {datetime.now()} "
+        f"| ENTORNO: {cfg_bd['entorno'].upper()} | BD: {cfg_bd['db']}"
+    )
+
+    # Credenciales SMTP desde variables de entorno (.env / os.environ)
+    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com').strip()
+    try:
+        EMAIL_PORT = int(str(os.environ.get('EMAIL_PORT', '587')).strip())
+    except (TypeError, ValueError):
+        EMAIL_PORT = 587
+    EMAIL_USER = (os.environ.get('EMAIL_USER') or '').strip()
+    EMAIL_PASS = (os.environ.get('EMAIL_PASS') or '').strip()
+    EMAIL_FROM = (
+        os.environ.get('EMAIL_FROM')
+        or f"BQA-ONE - Gestión Energética <{EMAIL_USER}>"
+    ).strip()
+    EMAIL_ADMIN = (os.environ.get('EMAIL_ADMIN') or EMAIL_USER).strip()
+
     if not EMAIL_USER or not EMAIL_PASS:
-        print("❌ Error: No se encontraron credenciales SMTP en el entorno.")
+        print("❌ Error: No se encontraron credenciales SMTP (EMAIL_USER / EMAIL_PASS) en .env / os.environ.")
         return
 
     # Ventana de Tiempo (Día 1 del mes hasta ayer)
     hoy = datetime.now()
     fecha_fin = (hoy - timedelta(days=1)).date()
     fecha_inicio = hoy.replace(day=1).date()
-    
+
+    conn = None
+    cur = None
     try:
-        # Conexión nativa a prueba de fallos de entorno
-        conn = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME)
-        conn.commit() # Saneamiento de caché
+        conn = MySQLdb.connect(
+            host=cfg_bd["host"],
+            user=cfg_bd["user"],
+            passwd=cfg_bd["password"],
+            db=cfg_bd["db"],
+            port=cfg_bd["port"],
+            charset="utf8mb4"
+        )
+        # Saneamiento de snapshot InnoDB (Ley 5)
+        conn.commit()
         cur = conn.cursor(MySQLdb.cursors.DictCursor)
-        
+
         cur.execute("SELECT DISTINCT id_empresa, empresa FROM cardex_glp WHERE estatus_lote = 'ACTIVO'")
         empresas = cur.fetchall()
-        
+
         for emp in empresas:
             emp_id = emp['id_empresa']
             emp_nombre = emp['empresa']
-            
+
             cur.execute("""
-                SELECT email 
-                FROM usuarios 
-                WHERE empresa_id = %s 
-                  AND perfil = 'supervisor_gas' 
-                  AND email IS NOT NULL 
-                  AND email != ''
+                SELECT email
+                FROM usuarios
+                WHERE empresa_id = %s
+                  AND LOWER(TRIM(perfil)) IN ('controlador_glp', 'supervisor_gas', 'controlador_gas')
+                  AND email IS NOT NULL
+                  AND TRIM(email) != ''
             """, (emp_id,))
             destinatarios = [row['email'] for row in cur.fetchall()]
-            
+
             # A) Ranking de consumo
             cur.execute("""
                 SELECT ubicacion, MAX(kg_pollito) as max_kg_pollito
@@ -77,7 +92,7 @@ def generar_reporte_semanal():
                 ORDER BY max_kg_pollito DESC
             """, (emp_id, fecha_inicio, fecha_fin))
             ranking = cur.fetchall()
-            
+
             # B) Costos Acumulados
             cur.execute("""
                 SELECT ubicacion, SUM(COALESCE(precio_total, 0)) as costo_total
@@ -88,7 +103,7 @@ def generar_reporte_semanal():
             """, (emp_id, fecha_inicio, fecha_fin))
             costos = cur.fetchall()
             total_costo_empresa = sum([(c['costo_total'] or 0) for c in costos])
-            
+
             # C) Auditoría Multi-Tenant (Estricto WHERE id_empresa)
             cur.execute("""
                 SELECT c.fecha, c.ubicacion, c.estatus_lote, c.codigo_pedido, c.operacion
@@ -96,54 +111,68 @@ def generar_reporte_semanal():
                 INNER JOIN (
                     SELECT ubicacion, MAX(id) AS ultimo_id
                     FROM cardex_glp
-                    WHERE id_empresa = %s AND estatus_lote = 'ACTIVO' 
+                    WHERE id_empresa = %s AND estatus_lote = 'ACTIVO'
                       AND operacion IN ('inicio_calefaccion', 'consumo')
                       AND codigo_pedido IS NOT NULL AND TRIM(codigo_pedido) <> ''
                       AND fecha BETWEEN %s AND %s
                     GROUP BY ubicacion
                 ) ult ON c.id = ult.ultimo_id
-                WHERE NOT EXISTS (
+                WHERE c.id_empresa = %s
+                  AND NOT EXISTS (
                     SELECT 1 FROM cardex_glp t
-                    WHERE t.codigo_pedido = c.codigo_pedido 
-                      AND t.ubicacion = c.ubicacion 
+                    WHERE t.codigo_pedido = c.codigo_pedido
+                      AND t.ubicacion = c.ubicacion
                       AND t.operacion = 'tanqueo'
                       AND t.id_empresa = %s
                 )
                 ORDER BY c.ubicacion;
-            """, (emp_id, fecha_inicio, fecha_fin, emp_id))
+            """, (emp_id, fecha_inicio, fecha_fin, emp_id, emp_id))
             auditoria = cur.fetchall()
-            
+
             if destinatarios or ranking or costos or auditoria:
                 _enviar_correo(
-                    emp_nombre, fecha_inicio, fecha_fin, ranking, costos, 
+                    emp_nombre, fecha_inicio, fecha_fin, ranking, costos,
                     total_costo_empresa, auditoria, destinatarios,
                     EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, EMAIL_FROM, EMAIL_ADMIN
                 )
 
-        cur.close()
-        conn.close()
         print("✅ Ejecución de reportes semanales finalizada.")
 
     except Exception as e:
         print(f"❌ Error crítico en el reporte semanal: {e}")
+    finally:
+        if cur:
+            try:
+                cur.close()
+            except Exception:
+                pass
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
 
 def _enviar_correo(empresa, f_ini, f_fin, ranking, costos, total_costo, auditoria, destinatarios, e_host, e_port, e_user, e_pass, e_from, e_admin):
     html_ranking = ""
     for idx, r in enumerate(ranking, 1):
         valor_kg = r['max_kg_pollito'] or 0
         html_ranking += f"<tr><td style='padding:10px; border-bottom:1px solid #eee;'>#{idx}</td><td style='padding:10px; border-bottom:1px solid #eee;'>{r['ubicacion']}</td><td style='padding:10px; border-bottom:1px solid #eee; font-weight:bold; color:#015249;'>{valor_kg:.4f}</td></tr>"
-    if not html_ranking: html_ranking = "<tr><td colspan='3' style='padding:15px; text-align:center; color:#666;'>No hay datos de consumo en este periodo.</td></tr>"
+    if not html_ranking:
+        html_ranking = "<tr><td colspan='3' style='padding:15px; text-align:center; color:#666;'>No hay datos de consumo en este periodo.</td></tr>"
 
     html_costos = ""
     for c in costos:
         valor_costo = c['costo_total'] or 0
         html_costos += f"<tr><td style='padding:10px; border-bottom:1px solid #eee;'>{c['ubicacion']}</td><td style='padding:10px; border-bottom:1px solid #eee; text-align:right;'>${valor_costo:,.0f}</td></tr>"
-    if not html_costos: html_costos = "<tr><td colspan='2' style='padding:15px; text-align:center; color:#666;'>No hay registros de costos.</td></tr>"
+    if not html_costos:
+        html_costos = "<tr><td colspan='2' style='padding:15px; text-align:center; color:#666;'>No hay registros de costos.</td></tr>"
 
     html_audit = ""
     for a in auditoria:
         html_audit += f"<tr><td style='padding:10px; border-bottom:1px solid #eee;'>{a['fecha']}</td><td style='padding:10px; border-bottom:1px solid #eee;'>{a['ubicacion']}</td><td style='padding:10px; border-bottom:1px solid #eee; font-weight:bold; color:#d9534f;'>{a['codigo_pedido']}</td><td style='padding:10px; border-bottom:1px solid #eee; color:#f59e0b;'>{a['operacion']}</td></tr>"
-    if not html_audit: html_audit = "<tr><td colspan='4' style='padding:15px; text-align:center; color:#10b981; font-weight:bold;'>✅ Todos los tanqueos solicitados están registrados al día.</td></tr>"
+    if not html_audit:
+        html_audit = "<tr><td colspan='4' style='padding:15px; text-align:center; color:#10b981; font-weight:bold;'>✅ Todos los tanqueos solicitados están registrados al día.</td></tr>"
 
     cuerpo_html = f"""
     <!DOCTYPE html>
@@ -154,7 +183,7 @@ def _enviar_correo(empresa, f_ini, f_fin, ranking, costos, total_costo, auditori
                 <h2 style="margin: 0; font-size: 24px; font-weight: 700;">Reporte Operativo Semanal GLP</h2>
                 <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 15px;">{empresa} | {f_ini.strftime('%d/%m/%Y')} al {f_fin.strftime('%d/%m/%Y')}</p>
             </div>
-            
+
             <div style="padding: 30px;">
                 <h3 style="color: #015249; border-bottom: 2px solid #015249; padding-bottom: 8px; margin-bottom: 5px;">A. Ranking de Consumo</h3>
                 <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Granjas ordenadas de mayor a menor consumo (kg/ave) en lotes activos durante el periodo.</p>
@@ -196,19 +225,19 @@ def _enviar_correo(empresa, f_ini, f_fin, ranking, costos, total_costo, auditori
     </body>
     </html>
     """
-    
+
     try:
         msg = MIMEMultipart()
         msg["Subject"] = f"📊 Reporte Semanal GLP - {empresa}"
         msg["From"] = e_from
-        
+
         to_emails = destinatarios if destinatarios else []
         msg["To"] = ", ".join(to_emails) if to_emails else e_admin
-            
+
         msg["Message-ID"] = make_msgid()
         msg["Date"] = formatdate(localtime=True)
         msg.attach(MIMEText(cuerpo_html, "html", "utf-8"))
-        
+
         all_recipients = list(set(to_emails + [e_admin]))
 
         server = smtplib.SMTP(e_host, e_port)
@@ -219,6 +248,7 @@ def _enviar_correo(empresa, f_ini, f_fin, ranking, costos, total_costo, auditori
         print(f"📧 Correo enviado exitosamente para {empresa}.")
     except Exception as e:
         print(f"⛔ Error enviando correo para {empresa}: {e}")
+
 
 if __name__ == "__main__":
     generar_reporte_semanal()

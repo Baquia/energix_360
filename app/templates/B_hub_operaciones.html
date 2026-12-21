@@ -1,0 +1,915 @@
+<!-- MÓDULO: UNIVERSAL | SUBMÓDULO: HUB_OPERACIONES | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- app/templates/B_hub_operaciones.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#015249" />
+  <link rel="apple-touch-icon" href="/static/BQA_ONE_192.png" />
+  <title>Hub de Operaciones | BQA-ONE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --color-primary: #015249;
+      --color-primary-hover: #003b35;
+      --color-primary-med: #026c60;
+      --color-accent-soft: #eefcf9;
+      --color-accent-border: #bcebe1;
+      --color-energy: #c2410c;
+      --color-energy-med: #ea580c;
+      --color-energy-soft: #fff7ed;
+      --color-energy-border: #fed7aa;
+      --color-canvas: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-surface-soft: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748b;
+      --radius-card: 18px;
+      --radius-input: 10px;
+      --shadow-sm: 0 8px 22px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 22px 36px -8px rgba(1, 82, 73, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+      --shadow-hover-energy: 0 22px 36px -8px rgba(234, 88, 12, 0.16), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--color-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 42% at 50% 0%, rgba(1, 82, 73, 0.09) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.05) 0%, transparent 45%);
+      color: var(--color-text);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* ========================================================================= */
+    /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6)                         */
+    /* ========================================================================= */
+    .bqa-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      max-width: 100% !important;
+      min-height: 92px;
+      padding: 0 36px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 1040;
+    }
+
+    .bqa-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .bqa-logo {
+      height: 64px;
+      max-width: 220px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+    }
+
+    .bqa-logo-cliente {
+      flex-shrink: 1;
+    }
+
+    .bqa-brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bqa-user-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      max-width: 320px;
+    }
+
+    .bqa-user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--color-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-company-name {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bqa-user-role {
+      font-size: 10px;
+      color: var(--color-primary-hover);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* ========================================================================= */
+    /* CONTENEDOR PRINCIPAL, BUSCADOR RÁPIDO Y ALERTAS FLASH                     */
+    /* ========================================================================= */
+    .hub-main {
+      width: 100%;
+      max-width: 1280px;
+      margin: 40px auto 24px auto;
+      padding: 0 28px;
+      flex: 1 0 auto;
+    }
+
+    .hub-hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .hub-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      color: var(--color-primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hub-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: var(--color-primary);
+      font-size: clamp(24px, 2.6vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px 0;
+      line-height: 1.22;
+    }
+
+    .hub-subtitle {
+      color: var(--color-text-muted);
+      font-size: 15px;
+      font-weight: 500;
+      margin: 0 auto;
+      max-width: 660px;
+      line-height: 1.55;
+    }
+
+    .paquetes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .paquete-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .paquete-chip.chip-servicio-energetico {
+      background: var(--color-energy-soft);
+      border-color: var(--color-energy-border);
+      color: var(--color-energy);
+    }
+
+    .paquete-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .paquete-chip-dot.dot-energia {
+      background: var(--color-energy-med);
+    }
+
+    /* Alertas Flash */
+    .flash-stack {
+      max-width: 860px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flash-alert {
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      background: #ffffff;
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flash-alert.flash-danger,
+    .flash-alert.flash-error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .flash-alert.flash-warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .flash-alert.flash-success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    /* Barra de filtro rápido (cuando hay múltiples controladores) */
+    .filter-bar {
+      max-width: 480px;
+      margin: 0 auto 30px auto;
+    }
+
+    .bqa-search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-input);
+      border: 1.5px solid var(--color-border-strong);
+      background: #ffffff;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bqa-search-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+    }
+
+    /* ========================================================================= */
+    /* GRILLA DE TARJETAS DE CONTROLADORES AUTORIZADOS (SAAS + URE-GLP)          */
+    /* ========================================================================= */
+    .hub-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .hub-cards-grid.grid-centered-1 {
+      grid-template-columns: minmax(0, 420px);
+      justify-content: center;
+    }
+
+    .hub-cards-grid.grid-centered-2 {
+      grid-template-columns: repeat(2, minmax(0, 400px));
+      justify-content: center;
+    }
+
+    .hub-card-link {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      min-width: 0;
+    }
+
+    .hub-card {
+      width: 100%;
+      background: linear-gradient(165deg, #ffffff 0%, #fafcfd 100%);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      padding: 32px 26px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.26s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.26s ease;
+    }
+
+    .hub-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-med) 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.26s ease;
+    }
+
+    .hub-card.card-servicio-energetico::before {
+      background: linear-gradient(90deg, var(--color-energy) 0%, var(--color-energy-med) 100%);
+    }
+
+    .hub-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--color-accent-border);
+    }
+
+    .hub-card.card-servicio-energetico:hover {
+      box-shadow: var(--shadow-hover-energy);
+      border-color: var(--color-energy-border);
+    }
+
+    .hub-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-package-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .pkg-flota-carga {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .pkg-wms {
+      background-color: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+
+    .pkg-mantenimiento {
+      background-color: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .pkg-ure-glp {
+      background-color: var(--color-energy-soft);
+      color: var(--color-energy);
+      border-color: var(--color-energy-border);
+    }
+
+    .pkg-generic {
+      background-color: #f0fdfa;
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .card-icon-box {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--color-accent-soft) 0%, #d7f2ec 100%);
+      border: 1px solid var(--color-accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(1, 82, 73, 0.12);
+      transition: transform 0.26s ease;
+    }
+
+    .hub-card.card-servicio-energetico .card-icon-box {
+      background: linear-gradient(135deg, var(--color-energy-soft) 0%, #ffedd5 100%);
+      border-color: var(--color-energy-border);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(234, 88, 12, 0.14);
+    }
+
+    .hub-card:hover .card-icon-box {
+      transform: scale(1.06);
+    }
+
+    .card-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--color-text);
+      margin: 0 0 10px 0;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--color-text-muted);
+      line-height: 1.55;
+      margin: 0 0 22px 0;
+      flex: 1 0 auto;
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 11px;
+      background-color: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      color: var(--color-primary);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hub-card.card-servicio-energetico .card-cta {
+      color: var(--color-energy);
+    }
+
+    .hub-card:hover .card-cta {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .hub-card.card-servicio-energetico:hover .card-cta {
+      background-color: var(--color-energy);
+      border-color: var(--color-energy);
+      color: #ffffff;
+    }
+
+    /* Estado vacío cuando el usuario no tiene tarjetas asignadas */
+    .empty-state-card {
+      max-width: 580px;
+      margin: 12px auto 0 auto;
+      background: #ffffff;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      padding: 40px 28px;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      font-size: 46px;
+      margin-bottom: 14px;
+    }
+
+    .empty-state-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin: 0 0 10px 0;
+    }
+
+    .empty-state-desc {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* ========================================================================= */
+    /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)                 */
+    /* ========================================================================= */
+    .bqa-footer {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .bqa-bottom-dock {
+      position: fixed;
+      bottom: 22px;
+      right: 28px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .bqa-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .bqa-dock-btn-back {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-back:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .bqa-dock-btn-exit {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-exit:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================================= */
+    /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS - LEY 6)                */
+    /* ========================================================================= */
+
+    /* Nivel 1 — PC / Escritorio (>= 1024px) */
+    @media (min-width: 1024px) {
+      .bqa-header {
+        min-height: 92px;
+        padding: 0 36px;
+      }
+
+      .bqa-logo {
+        height: 64px;
+        max-width: 220px;
+      }
+
+      .bqa-brand-divider {
+        height: 46px;
+      }
+    }
+
+    /* Nivel 2 — Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .bqa-header {
+        min-height: 78px;
+        padding: 0 24px;
+      }
+
+      .bqa-logo {
+        height: 50px;
+        max-width: 170px;
+      }
+
+      .bqa-brand-divider {
+        height: 36px;
+      }
+
+      .hub-main {
+        margin-top: 32px;
+        padding: 0 22px;
+      }
+
+      .hub-cards-grid,
+      .hub-cards-grid.grid-centered-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    /* Nivel 3 — Móviles / Smartphones (<= 767px) */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .bqa-header {
+        min-height: 66px;
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      .bqa-brand-group {
+        gap: 10px;
+      }
+
+      .bqa-logo {
+        height: 40px;
+        max-width: 112px;
+      }
+
+      .bqa-brand-divider {
+        height: 26px;
+      }
+
+      .bqa-user-card {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 160px;
+      }
+
+      .bqa-user-name {
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-company-name {
+        font-size: 10px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .hub-main {
+        margin-top: 22px;
+        padding: 0 14px;
+      }
+
+      .hub-hero {
+        margin-bottom: 24px;
+      }
+
+      .hub-subtitle {
+        font-size: 13.5px;
+      }
+
+      .filter-bar {
+        width: 100%;
+        margin-bottom: 20px;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      .hub-cards-grid,
+      .hub-cards-grid.grid-centered-1,
+      .hub-cards-grid.grid-centered-2 {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .hub-card {
+        padding: 26px 20px 22px 20px;
+      }
+
+      .card-icon-box {
+        width: 68px;
+        height: 68px;
+        font-size: 32px;
+      }
+
+      .bqa-bottom-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .bqa-dock-btn {
+        padding: 8px 13px;
+        font-size: 12px;
+        min-height: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  {% set nit_activo = nit if (nit is defined and nit) else session.get('empresa_id', session.get('nit', '')) %}
+  {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Administrador de Operaciones')) %}
+  {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+  {% set total_tarjetas = tarjetas_controladores | length if tarjetas_controladores is defined else 0 %}
+
+  <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}" />
+
+  <!-- ENCABEZADO CORPORATIVO FULL-WIDTH -->
+  <header class="bqa-header">
+    <div class="bqa-brand-group">
+      <img
+        src="{{ url_for('static', filename='logo_energix360.png') }}"
+        alt="Logo Energix360"
+        class="bqa-logo"
+        onerror="this.style.display='none'"
+      />
+      <span class="bqa-brand-divider" id="bqaBrandDividerHubOp"></span>
+      <img
+        src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+        alt="Logo Empresa"
+        class="bqa-logo bqa-logo-cliente"
+        onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerHubOp'); if(d) d.style.display='none';"
+      />
+    </div>
+
+    <div class="bqa-user-card">
+      <span class="bqa-user-name">{{ usuario_activo }}</span>
+      <span class="bqa-company-name">{{ empresa_activa }}</span>
+      <span class="bqa-user-role">Administrador de Operaciones</span>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL DEL HUB DE OPERACIONES -->
+  <main class="hub-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="hub-hero">
+      <div class="hub-eyebrow">Centro de Mando Multi-Paquete</div>
+      <h1 class="hub-title">Hub de Operaciones</h1>
+      <p class="hub-subtitle">
+        Seleccione el módulo controlador que desea gestionar. Solo se muestran las consolas de Software SaaS y Servicios de Gestión Energética habilitadas para su empresa y autorizadas para su usuario.
+      </p>
+
+      {% if paquetes_empresa is defined and paquetes_empresa %}
+        <div class="paquetes-bar" aria-label="Paquetes y servicios activos de la empresa">
+          {% for pkg in paquetes_empresa %}
+            {% set es_pkg_energia = (pkg.categoria | default('SAAS')) == 'SERVICIO_ENERGETICO' or pkg.clave == 'URE-GLP' %}
+            <span class="paquete-chip {% if es_pkg_energia %}chip-servicio-energetico{% endif %}">
+              <span class="paquete-chip-dot {% if es_pkg_energia %}dot-energia{% endif %}"></span>
+              {% if es_pkg_energia %}
+                Gestión Energética {{ pkg.clave }}
+              {% else %}
+                Paquete SaaS {{ pkg.clave }}
+              {% endif %}
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    {% if total_tarjetas > 3 %}
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="filtroTarjetasHub"
+          class="bqa-search-input"
+          placeholder="🔍 Filtrar controlador por nombre, paquete o línea (SaaS / Energética)..."
+          oninput="filtrarTarjetasHubOperaciones(this.value)"
+          autocomplete="off"
+        />
+      </div>
+    {% endif %}
+
+    {% if total_tarjetas > 0 %}
+      <section
+        id="grillaTarjetasHub"
+        class="hub-cards-grid {% if total_tarjetas == 1 %}grid-centered-1{% elif total_tarjetas == 2 %}grid-centered-2{% endif %}"
+      >
+        {% for ctrl in tarjetas_controladores %}
+          {% set es_energia = (ctrl.categoria | default('SAAS')) == 'SERVICIO_ENERGETICO' or ctrl.paquete == 'URE-GLP' %}
+          {% set clase_pkg = ctrl.chip_class if (ctrl.chip_class is defined and ctrl.chip_class) else ('pkg-ure-glp' if es_energia else ('pkg-flota-carga' if ctrl.paquete == 'FLOTA-CARGA' else ('pkg-wms' if ctrl.paquete == 'WMS' else ('pkg-mantenimiento' if ctrl.paquete == 'MANTENIMIENTO' else 'pkg-generic')))) %}
+          {% set etiqueta_linea = 'gestion energetica glp baquia' if es_energia else 'software saas' %}
+          <a
+            href="{{ ctrl.ruta }}"
+            class="hub-card-link item-tarjeta-hub"
+            data-search="{{ (ctrl.nombre ~ ' ' ~ ctrl.paquete ~ ' ' ~ etiqueta_linea ~ ' ' ~ ctrl.descripcion) | lower }}"
+          >
+            <article class="hub-card {% if es_energia %}card-servicio-energetico{% endif %}">
+              <span class="card-package-tag {{ clase_pkg }}">
+                {% if es_energia %}⚡ GESTIÓN ENERGÉTICA · {{ ctrl.paquete }}{% else %}💻 SAAS · {{ ctrl.paquete }}{% endif %}
+              </span>
+              <div class="card-icon-box" aria-hidden="true">{{ ctrl.icono }}</div>
+              <h2 class="card-title">{{ ctrl.nombre }}</h2>
+              <p class="card-desc">{{ ctrl.descripcion }}</p>
+              <span class="card-cta">Abrir Controlador ➔</span>
+            </article>
+          </a>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="empty-state-card">
+        <div class="empty-state-icon" aria-hidden="true">🔒</div>
+        <h2 class="empty-state-title">Sin Módulos Controladores Asignados</h2>
+        <p class="empty-state-desc">
+          Su perfil de <strong>Administrador de Operaciones</strong> se encuentra activo, pero aún no tiene tarjetas de controlador habilitadas o su empresa no registra paquetes SaaS ni Servicios de Gestión Energética activos. Solicite al administrador del sistema activar los switches correspondientes a su usuario.
+        </p>
+      </section>
+    {% endif %}
+  </main>
+
+  <!-- PIE DE PÁGINA NORMATIVO EXACTO (LEY 6) -->
+  <footer class="bqa-footer">BQA-ONE © 2026 |</footer>
+
+  <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+  <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+    <a href="{{ url_volver_hub | default('/hub_administracion/dashboard') }}" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+    <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+  </nav>
+
+  <script>
+    function filtrarTarjetasHubOperaciones(termino) {
+      var q = String(termino || '').trim().toLowerCase();
+      var tarjetas = document.querySelectorAll('.item-tarjeta-hub');
+      tarjetas.forEach(function (el) {
+        var texto = String(el.getAttribute('data-search') || '');
+        el.style.display = (!q || texto.indexOf(q) !== -1) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

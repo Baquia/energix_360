@@ -1,305 +1,879 @@
+<!-- MÓDULO: WMS | SUBMÓDULO: MANUAL_OPERACION | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!-- app/templates/B_manual_operacion_wms.html -->
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manual de Operación WMS v1.0 - BAQ-ONE</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#015249">
+    <title>Manual de Operación WMS v2.0 | BQA-ONE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        /* ========================================================================= */
+        /* SISTEMA VISUAL CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES - LEY 6)*/
+        /* ========================================================================= */
         :root {
-            --brand-green: #60ba00;
-            --brand-dark-green: #015249;
-            --brand-accent: #ff6b00;
-            --bg-light: #f8fafc;
-            --card-bg: #ffffff;
-            --text-dark: #1f2937;
+            --primary: #015249;
+            --primary-dark: #003b35;
+            --secondary: #ff6b00;
+            --accent-soft: #eefcf9;
+            --accent-border: #bcebe1;
+            --bg-canvas: #f4f7f6;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
             --text-muted: #64748b;
-            --border-color: #e2e8f0;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --success: #10b981;
+            --warning: #d97706;
+            --danger: #ef4444;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 8px 22px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
         }
 
         * {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #e2e8f0;
-            margin: 0;
-            padding: 0;
-            color: var(--text-dark);
-            line-height: 1.6;
+        html {
+            scroll-behavior: smooth;
         }
 
-        /* --- BOTÓN FLOTANTE IMPRESIÓN / PDF --- */
-        .no-print-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
+        html, body {
             width: 100%;
-            background: #0f172a;
-            color: white;
-            padding: 12px 24px;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6)                         */
+        /* ========================================================================= */
+        .app-header-bqa {
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background-color: #ffffff;
+            padding: 0 36px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 9999;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            gap: 20px;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            flex-shrink: 0;
         }
 
-        .btn-pdf {
-            background: var(--brand-green);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
+        .brand-area-bqa {
             display: flex;
             align-items: center;
-            gap: 8px;
-            transition: 0.2s;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
-        .btn-pdf:hover {
-            background: #4e9200;
+        .logo-bqa,
+        .logo-cliente-bqa {
+            height: 64px;
+            max-width: 220px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .logo-cliente-bqa {
+            flex-shrink: 1;
+        }
+
+        .logo-divider-bqa {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            flex-shrink: 0;
+        }
+
+        .user-info-bqa {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 320px;
+        }
+
+        .user-greeting-bqa {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 14.5px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-company-bqa {
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role-bqa {
+            font-size: 10px;
+            color: var(--primary-dark);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ========================================================================= */
+        /* LAYOUT PRINCIPAL CON ÍNDICE LATERAL Y HOJA DOCUMENTAL                     */
+        /* ========================================================================= */
+        .manual-shell {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 28px 96px 28px;
+            display: grid;
+            grid-template-columns: 276px minmax(0, 1fr);
+            gap: 26px;
+            flex: 1 0 auto;
+            align-items: start;
+        }
+
+        /* ÍNDICE LATERAL FIJO EN ESCRITORIO */
+        .toc-sidebar {
+            position: sticky;
+            top: calc(var(--topbar-height) + 22px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 20px 18px;
+            box-shadow: var(--shadow-sm);
+            max-height: calc(100vh - var(--topbar-height) - 48px);
+            overflow-y: auto;
+        }
+
+        .toc-sidebar-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 0 0 12px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-border);
+        }
+
+        .toc-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toc-nav-link {
+            display: block;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            font-weight: 700;
+            padding: 7px 10px;
+            border-radius: 9px;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .toc-nav-link:hover {
+            background: var(--accent-soft);
+            color: var(--primary);
+        }
+
+        .toc-sub-list {
+            list-style: none;
+            padding: 2px 0 6px 14px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .toc-sub-link {
+            display: block;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.79rem;
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 7px;
+            transition: color 0.18s ease, background 0.18s ease;
+        }
+
+        .toc-sub-link:hover {
+            color: var(--primary);
+            background: #f8fafc;
+        }
+
+        /* COLUMNA DOCUMENTAL */
+        .manual-main {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* BARRA DE HERRAMIENTAS DEL MANUAL (FILTRO + IMPRESIÓN PDF) */
+        .manual-toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-manual-wrap {
+            flex: 1 1 280px;
+            position: relative;
+        }
+
+        .search-manual-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-input);
+            border: 1.5px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--surface-soft);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .search-manual-input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+        }
+
+        .btn-print-manual {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(1, 82, 73, 0.22);
+            transition: background 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-print-manual:hover {
+            background: var(--primary-dark);
             transform: translateY(-1px);
         }
 
-        /* --- CONTENEDOR PRINCIPAL TIPO HOJA --- */
-        .document-container {
-            max-width: 900px;
-            margin: 60px auto 40px auto;
-            background: var(--card-bg);
-            padding: 60px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            border-radius: 4px;
+        /* PORTADA Y SECCIONES */
+        .doc-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            box-shadow: var(--shadow-sm);
         }
 
-        /* --- PORTADA --- */
-        .cover-page {
+        .cover-card {
             text-align: center;
-            padding: 40px 0 60px 0;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 50px;
+            background: linear-gradient(180deg, #ffffff 0%, #f7fdfb 100%);
+            border: 1px solid var(--accent-border);
+            position: relative;
+            overflow: hidden;
         }
 
-        .logo-svg {
-            width: 180px;
-            height: auto;
-            margin-bottom: 20px;
+        .cover-kicker {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--accent-border);
+            padding: 5px 15px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
         }
 
         .cover-title {
-            font-size: 2.2rem;
-            font-weight: 900;
-            color: var(--brand-dark-green);
-            margin: 10px 0;
-            text-transform: uppercase;
-            letter-spacing: -0.5px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0 0 10px 0;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
         }
 
         .cover-subtitle {
-            font-size: 1.1rem;
+            font-size: 1.02rem;
             color: var(--text-muted);
             font-weight: 500;
-            margin-bottom: 30px;
+            max-width: 680px;
+            margin: 0 auto 22px auto;
         }
 
-        .cover-badge {
-            display: inline-block;
-            background: #f0fdf4;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 0.85rem;
+        .role-pills-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 22px;
+            text-align: left;
         }
 
-        /* --- TABLA DE CONTENIDO (ÍNDICE) --- */
-        .toc-box {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 50px;
+        .role-pill-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px 16px;
+            border-top: 4px solid var(--primary);
         }
 
-        .toc-title {
-            font-size: 1.2rem;
+        .role-pill-card.op-role {
+            border-top-color: var(--secondary);
+        }
+
+        .role-pill-card.ver-role {
+            border-top-color: #0284c7;
+        }
+
+        .role-pill-card h4 {
+            margin: 0 0 5px 0;
+            font-size: 0.92rem;
             font-weight: 800;
-            color: var(--brand-dark-green);
-            margin-top: 0;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            border-bottom: 2px solid var(--brand-green);
-            padding-bottom: 8px;
-            display: inline-block;
+            color: var(--text);
         }
 
-        .toc-list {
-            list-style: none;
-            padding: 0;
+        .role-pill-card p {
             margin: 0;
-        }
-
-        .toc-list li {
-            margin-bottom: 10px;
-        }
-
-        .toc-list a {
-            color: #0369a1;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            display: flex;
-            justify-content: space-between;
-            transition: color 0.2s;
-        }
-
-        .toc-list a:hover {
-            color: var(--brand-dark-green);
-            text-decoration: underline;
-        }
-
-        .toc-sublist {
-            list-style: none;
-            padding-left: 20px;
-            margin-top: 5px;
-        }
-
-        .toc-sublist li {
-            margin-bottom: 6px;
-        }
-
-        .toc-sublist a {
+            font-size: 0.82rem;
             color: var(--text-muted);
-            font-weight: 500;
-            font-size: 0.88rem;
+            line-height: 1.45;
         }
 
-        /* --- SECCIONES Y CONTENIDO --- */
+        /* ENCABEZADOS DE SECCIÓN */
         .section-header {
-            border-left: 6px solid var(--brand-green);
-            padding-left: 15px;
-            margin-top: 50px;
-            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+            padding-left: 16px;
+            margin-bottom: 22px;
+        }
+
+        .section-header.sec-op {
+            border-left-color: var(--secondary);
+        }
+
+        .section-header.sec-ver {
+            border-left-color: #0284c7;
         }
 
         .section-header h2 {
-            font-size: 1.6rem;
-            font-weight: 900;
-            color: var(--brand-dark-green);
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary-dark);
             margin: 0;
-            text-transform: uppercase;
+            letter-spacing: -0.01em;
         }
 
         .section-header p {
             margin: 4px 0 0 0;
             color: var(--text-muted);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+            font-weight: 500;
         }
 
-        h3 {
-            font-size: 1.2rem;
+        .topic-block {
+            padding-top: 18px;
+            margin-top: 22px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .topic-block:first-of-type {
+            padding-top: 0;
+            margin-top: 0;
+            border-top: none;
+        }
+
+        .topic-block h3 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.12rem;
             font-weight: 800;
-            color: #0f172a;
-            margin-top: 30px;
-            margin-bottom: 12px;
+            color: var(--text);
+            margin: 0 0 10px 0;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
         p, li {
-            font-size: 0.95rem;
-            color: #334155;
-            line-height: 1.7;
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+            line-height: 1.68;
         }
 
         ul, ol {
             padding-left: 20px;
+            margin: 10px 0;
         }
 
-        /* --- CAJAS DESTACADAS Y TIPs --- */
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* GRILLAS COMPARATIVAS INTERNAS */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 14px 0;
+        }
+
+        .info-panel {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .info-panel h4 {
+            margin: 0 0 8px 0;
+            font-size: 0.93rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .info-panel p,
+        .info-panel ul {
+            margin: 0;
+            font-size: 0.87rem;
+        }
+
+        /* CALLOUTS INFORMATIVOS Y DE ALERTA */
         .callout {
-            background: #f0fdfa;
-            border-left: 4px solid var(--brand-green);
-            padding: 16px 20px;
-            border-radius: 0 8px 8px 0;
-            margin: 20px 0;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-left: 5px solid var(--primary);
+            padding: 15px 18px;
+            border-radius: 12px;
+            margin: 16px 0;
         }
 
         .callout-title {
             font-weight: 800;
-            color: var(--brand-dark-green);
+            color: var(--primary-dark);
             margin-bottom: 4px;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             text-transform: uppercase;
+            letter-spacing: 0.02em;
         }
 
         .callout-warning {
-            background: #fff1f2;
-            border-left-color: #e11d48;
+            background: #fffbeb;
+            border-color: #fde68a;
+            border-left-color: #d97706;
         }
 
         .callout-warning .callout-title {
+            color: #92400e;
+        }
+
+        .callout-danger {
+            background: #fff1f2;
+            border-color: #fecdd3;
+            border-left-color: #e11d48;
+        }
+
+        .callout-danger .callout-title {
             color: #9f1239;
         }
 
-        /* --- INSIGNIAS Y BOTONES EN TEXTO --- */
+        /* INSIGNIAS Y BOTONES DE REFERENCIA VISUAL */
         .ui-badge {
             display: inline-block;
-            background: #e2e8f0;
+            background: #f1f5f9;
             color: #1e293b;
             padding: 2px 8px;
-            border-radius: 4px;
-            font-family: monospace;
-            font-size: 0.85rem;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.82rem;
             font-weight: 700;
             border: 1px solid #cbd5e1;
         }
 
         .ui-btn {
             display: inline-block;
-            background: var(--brand-dark-green);
-            color: white;
-            padding: 3px 10px;
-            border-radius: 6px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 2px 10px;
+            border-radius: 7px;
             font-size: 0.8rem;
             font-weight: 700;
+            white-space: nowrap;
         }
 
-        /* --- PIE DE PÁGINA --- */
-        .doc-footer {
-            margin-top: 80px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
+        /* TABLAS DE REFERENCIA RÁPIDA */
+        .table-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 14px 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .manual-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 540px;
+            font-size: 0.87rem;
+            background: #ffffff;
+        }
+
+        .manual-table th {
+            background: #f8fafc;
             color: var(--text-muted);
+            text-align: left;
+            padding: 11px 14px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
         }
 
-        /* --- IMPRESIÓN Y EXPORTACIÓN EN PDF --- */
+        .manual-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        .manual-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .hidden-by-filter {
+            display: none !important;
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO EXACTO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)          */
+        /* ========================================================================= */
+        .bqa-footer {
+            margin-top: auto;
+            padding: 20px 24px 24px 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+            background: #ffffff;
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn-back {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .dock-btn-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .dock-btn-exit {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .dock-btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS - LEY 6)                */
+        /* ========================================================================= */
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .app-header-bqa {
+                padding: 0 24px;
+            }
+
+            .logo-bqa,
+            .logo-cliente-bqa {
+                height: 50px;
+                max-width: 170px;
+            }
+
+            .logo-divider-bqa {
+                height: 36px;
+            }
+
+            .manual-shell {
+                grid-template-columns: 1fr;
+                padding: 20px 20px 96px 20px;
+            }
+
+            .toc-sidebar {
+                position: static;
+                max-height: none;
+            }
+
+            .toc-nav-list {
+                flex-direction: row;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+                gap: 8px;
+            }
+
+            .toc-nav-list > li {
+                flex-shrink: 0;
+            }
+
+            .toc-sub-list {
+                display: none;
+            }
+
+            .role-pills-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Nivel 3: Móviles / Smartphones (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            .app-header-bqa {
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .brand-area-bqa {
+                gap: 10px;
+            }
+
+            .logo-bqa,
+            .logo-cliente-bqa {
+                height: 40px;
+                max-width: 112px;
+            }
+
+            .logo-divider-bqa {
+                height: 26px;
+            }
+
+            .user-info-bqa {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 158px;
+            }
+
+            .user-greeting-bqa {
+                font-size: 12.5px;
+            }
+
+            .user-company-bqa {
+                font-size: 10px;
+            }
+
+            .user-role-bqa {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .manual-shell {
+                padding: 14px 12px calc(96px + env(safe-area-inset-bottom, 0px)) 12px;
+                gap: 16px;
+            }
+
+            .doc-card {
+                padding: 22px 16px;
+            }
+
+            .cover-title {
+                font-size: 1.5rem;
+            }
+
+            .role-pills-row,
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .manual-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px;
+            }
+
+            .search-manual-wrap {
+                flex: 1 1 auto;
+            }
+
+            input,
+            select,
+            textarea,
+            .search-manual-input {
+                font-size: 16px !important;
+            }
+
+            .btn-print-manual {
+                width: 100%;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
+        }
+
+        /* ========================================================================= */
+        /* MODO IMPRESIÓN / EXPORTACIÓN LIMPIA EN PDF                                */
+        /* ========================================================================= */
         @media print {
-            .no-print-bar {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+            }
+
+            .app-header-bqa,
+            .toc-sidebar,
+            .manual-toolbar,
+            .bqa-bottom-dock {
                 display: none !important;
             }
 
-            body {
-                background: white;
+            .manual-shell {
+                display: block;
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
             }
 
-            .document-container {
-                max-width: 100%;
-                margin: 0;
-                padding: 0;
+            .doc-card {
                 box-shadow: none;
+                border: 1px solid #cbd5e1;
+                margin-bottom: 18px;
+                padding: 24px;
+                page-break-inside: auto;
             }
 
             .page-break {
@@ -314,293 +888,678 @@
         }
     </style>
 </head>
+
 <body>
+    <!-- Token CSRF sincronizado con el escudo global multi-pestaña (Ley 4) -->
+    <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}">
 
-    <!-- BARRA SUPERIOR DE ACCIÓN -->
-    <div class="no-print-bar">
-        <div style="font-weight: 700; font-size: 0.9rem;">📚 Manual de Usuario Sistema WMS BAQ-ONE</div>
-        <button class="btn-pdf" onclick="window.print()">
-            📥 Descargar / Imprimir en PDF
-        </button>
-    </div>
+    {% set render_nit = nit if (nit is defined and nit) else session.get('empresa_id', session.get('nit', '')) %}
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
 
-    <!-- DOCUMENTO PRINCIPAL -->
-    <div class="document-container">
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6) -->
+    <header class="app-header-bqa">
+        <div class="brand-area-bqa">
+            <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="BQA-ONE" class="logo-bqa"
+                onerror="this.style.display='none'">
 
-        <!-- PORTADA -->
-        <div class="cover-page">
-            <!-- LOGO BQA ONE VECTORIAL -->
-            <svg class="logo-svg" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M 50 90 C 120 10, 220 20, 250 45 C 170 40, 100 80, 50 90 Z" fill="#60ba00"/>
-                <text x="50" y="125" font-family="'Inter', sans-serif" font-weight="900" font-size="38" fill="#60ba00" font-style="italic">BQA</text>
-                <text x="50" y="170" font-family="'Inter', sans-serif" font-weight="900" font-size="52" fill="#60ba00">ONE</text>
-                <text x="50" y="190" font-family="'Inter', sans-serif" font-weight="600" font-size="12" fill="#60ba00" letter-spacing="0.5">Smart Business Operations</text>
-            </svg>
-
-            <div class="cover-title">Manual de Operación WMS</div>
-            <div class="cover-subtitle">Guía Práctica para Módulos de Controlador, Operador y Verificador</div>
-            <div class="cover-badge">VERSIÓN 1.0 — DOCUMENTO OFICIAL</div>
+            {% if render_nit %}
+            <div class="logo-divider-bqa" id="bqaBrandDividerManualWms"></div>
+            <img src="{{ url_for('static', filename='logo_' ~ render_nit ~ '.png') }}" alt="Cliente"
+                class="logo-cliente-bqa"
+                onerror="if(!this.dataset.triedUpper){this.dataset.triedUpper='1';this.src='{{ url_for('static', filename='logo_' ~ render_nit ~ '.PNG') }}';}else{this.style.display='none';var d=document.getElementById('bqaBrandDividerManualWms');if(d)d.style.display='none';}">
+            {% endif %}
         </div>
 
-        <!-- TABLA DE CONTENIDO (ÍNDICE CLICABLE) -->
-        <div class="toc-box">
-            <div class="toc-title">Índice del Manual</div>
-            <ul class="toc-list">
+        <div class="user-info-bqa">
+            <span class="user-greeting-bqa">{{ usuario_activo }}</span>
+            <span class="user-company-bqa">{{ empresa_activa }}</span>
+            <span class="user-role-bqa">Manual Oficial WMS v2.0</span>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="manual-shell">
+
+        <!-- ÍNDICE DE NAVEGACIÓN RÁPIDA -->
+        <aside class="toc-sidebar" aria-label="Índice del Manual WMS">
+            <h2 class="toc-sidebar-title">Índice Operativo</h2>
+            <ul class="toc-nav-list">
                 <li>
-                    <a href="#sec-intro">1. Introducción al Sistema WMS BAQ-ONE <span>Pág. 1</span></a>
-                </li>
-                <li>
-                    <a href="#sec-controlador">2. Módulo Controlador de Logística (Supervisión) <span>Pág. 2</span></a>
-                    <ul class="toc-sublist">
-                        <li><a href="#sub-alistamiento-vivo">• Alistamiento en Vivo y Panel Monitor</a></li>
-                        <li><a href="#sub-andon-vivo">• Consola ANDON: Resolver Novedades Bloqueantes</a></li>
-                        <li><a href="#sub-cargar-excel">• Cargar Picking desde Archivo Excel</a></li>
-                        <li><a href="#sub-rutas-pasillos">• Configuración de Rutas de Bodega (Pasillos)</a></li>
-                        <li><a href="#sub-catalogo-productos">• Gestión de Productos (Creación, Edición y Borrado)</a></li>
-                        <li><a href="#sub-promociones">• Gestión de Promociones y Kits (Combos)</a></li>
-                        <li><a href="#sub-despacho-actas">• Despacho de Vehículos y Firma de Actas</a></li>
-                        <li><a href="#sub-usuarios-wms">• Administración de Usuarios WMS</a></li>
+                    <a href="#sec-intro" class="toc-nav-link">1. Filosofía y Gobernanza</a>
+                    <ul class="toc-sub-list">
+                        <li><a href="#sub-puente-erp" class="toc-sub-link">• Integración Excel y Futuro ERP</a></li>
+                        <li><a href="#sub-turnos-seguridad" class="toc-sub-link">• Turnos 4:00 a.m. y Seguridad</a></li>
                     </ul>
                 </li>
                 <li>
-                    <a href="#sec-operador">3. Módulo Operador de Bodega (Picking en Piso) <span>Pág. 3</span></a>
-                    <ul class="toc-sublist">
-                        <li><a href="#sub-op-ingreso">• Tablero Personal e Indicadores (KPIs)</a></li>
-                        <li><a href="#sub-op-modos">• Modos de Alistamiento: Lotes vs Órdenes Sueltas</a></li>
-                        <li><a href="#sub-op-escaner">• Pantalla de Trabajo y Escáner de Código de Barras</a></li>
-                        <li><a href="#sub-op-masivo">• Alistamiento Masivo (> 10 Unidades)</a></li>
-                        <li><a href="#sub-op-novedades">• Reporte de Novedades y Pantalla de Congelamiento</a></li>
+                    <a href="#sec-controlador" class="toc-nav-link">2. Controlador de Bodegas</a>
+                    <ul class="toc-sub-list">
+                        <li><a href="#sub-ctrl-envivo" class="toc-sub-link">• Alistamiento en Vivo y Muelles</a></li>
+                        <li><a href="#sub-ctrl-andon" class="toc-sub-link">• Consola ANDON en Vivo</a></li>
+                        <li><a href="#sub-ctrl-excel" class="toc-sub-link">• Carga Excel y Consola Alias</a></li>
+                        <li><a href="#sub-ctrl-rutas" class="toc-sub-link">• Pasillos y Asignación Marcas</a></li>
+                        <li><a href="#sub-ctrl-catalogo" class="toc-sub-link">• Catálogo y Combos (Kits)</a></li>
+                        <li><a href="#sub-ctrl-despacho" class="toc-sub-link">• Lista Física, Vehículo y Acta</a></li>
+                        <li><a href="#sub-ctrl-usuarios-rep" class="toc-sub-link">• Perfiles WMS y Reportes PDF</a></li>
                     </ul>
                 </li>
                 <li>
-                    <a href="#sec-verificador">4. Módulo Verificador de Bodega (Auditoría) <span>Pág. 4</span></a>
-                    <ul class="toc-sublist">
-                        <li><a href="#sub-ver-lista">• Lista de Pedidos Alistados por Auditar</a></li>
-                        <li><a href="#sub-ver-proceso">• Proceso de Re-Escaneo y Verificación Masiva</a></li>
-                        <li><a href="#sub-ver-sello">• Sello de Auditoría Física y Cierre</a></li>
+                    <a href="#sec-operador" class="toc-nav-link">3. Operador de Bodega</a>
+                    <ul class="toc-sub-list">
+                        <li><a href="#sub-op-ruta" class="toc-sub-link">• Ruta por Marcas y Especiales</a></li>
+                        <li><a href="#sub-op-lector" class="toc-sub-link">• Visor Óptico 1D y Batería</a></li>
+                        <li><a href="#sub-op-conteo" class="toc-sub-link">• Parciales, Masivo y Devoluciones</a></li>
+                        <li><a href="#sub-op-andon" class="toc-sub-link">• Novedades y Bloqueo ANDON</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#sec-verificador" class="toc-nav-link">4. Verificador de Bodega</a>
+                    <ul class="toc-sub-list">
+                        <li><a href="#sub-ver-cola" class="toc-sub-link">• Cola en Muelle y Lote Parcial</a></li>
+                        <li><a href="#sub-ver-escaner" class="toc-sub-link">• Doble Escáner 1D y A Ciegas</a></li>
+                        <li><a href="#sub-ver-devolucion" class="toc-sub-link">• Discrepancias y Re-alistar</a></li>
+                        <li><a href="#sub-ver-firma" class="toc-sub-link">• Bloqueo 100% y Firma Final</a></li>
                     </ul>
                 </li>
             </ul>
-        </div>
+        </aside>
 
-        <!-- SECCIÓN 1: INTRODUCCIÓN -->
-        <div id="sec-intro">
-            <div class="section-header">
-                <h2>1. Introducción al Sistema WMS BAQ-ONE</h2>
-                <p>Conceptos generales y filosofía de trabajo en la bodega.</p>
-            </div>
-            <p>El Módulo <b>WMS (Warehouse Management System)</b> del aplicativo <b>BAQ-ONE</b> es una herramienta diseñada para optimizar, controlar y auditar en tiempo real el flujo de mercancías dentro de la bodega. Su principal objetivo es eliminar errores de despacho, garantizar la velocidad de alistamiento y mantener un registro transparente de productividad.</p>
-            
-            <div class="callout">
-                <div class="callout-title">💡 Aislamiento de Seguridad (Multiempresa / SaaS)</div>
-                Toda la información manejada en la plataforma está aislada estrictamente por empresa. Los datos de inventarios, pedidos, usuarios y rutas de una compañía jamás se cruzan con los de otra.
-            </div>
+        <!-- DOCUMENTO PRINCIPAL -->
+        <main class="manual-main">
 
-            <p>El flujo operativo se compone de tres roles complementarios:</p>
-            <ol>
-                <li><b>Controlador de Logística:</b> Carga la información, organiza las rutas, asigna muelles y resuelve problemas en tiempo real.</li>
-                <li><b>Operador de Bodega:</b> Recoge físicamente la mercancía escaneando códigos EAN mediante dispositivos móviles.</li>
-                <li><b>Verificador de Bodega:</b> Audita la mercancía alistada para certificar que coincide exacto con lo pedido antes de despachar.</li>
-            </ol>
-        </div>
-
-        <div class="page-break"></div>
-
-        <!-- SECCIÓN 2: CONTROLADOR DE LOGÍSTICA -->
-        <div id="sec-controlador">
-            <div class="section-header">
-                <h2>2. Módulo Controlador de Logística</h2>
-                <p>Centro de mando operativo, configuración de parámetros y gestión de novedades.</p>
+            <!-- BARRA DE BÚSQUEDA INTERNA Y EXPORTACIÓN PDF -->
+            <div class="manual-toolbar">
+                <div class="search-manual-wrap">
+                    <input type="text" id="manualSearchInput" class="search-manual-input"
+                        placeholder="🔍 Buscar tema en el manual (ej. ANDON, devolver, muelle, firma, sin código, combo)..."
+                        oninput="filtrarSeccionesManual()">
+                </div>
+                <button type="button" class="btn-print-manual" onclick="window.print()">
+                    🖨️ Imprimir / Guardar PDF
+                </button>
             </div>
 
-            <div id="sub-alistamiento-vivo">
-                <h3>2.1 Alistamiento en Vivo</h3>
-                <p>Es la consola principal de monitoreo. Para ingresar, despliega el menú lateral en <span class="ui-badge">Gestión Logística</span> ➔ <span class="ui-btn">Alistamiento en Vivo</span>.</p>
-                <ul>
-                    <li><b>Barra de KPIs Superiores:</b> Muestra de forma inmediata las órdenes activas, ítems pendientes y finalizados del turno.</li>
-                    <li><b>Asignación de Muelles (Puertas):</b> En la tabla "1. Asignar Muelles", el controlador debe escribir la zona y muelle correspondiente (ejemplo: Muelle 1, Muelle 2) y pulsar <span class="ui-btn">Asignar</span> para liberar el pedido hacia los operarios de piso.</li>
-                    <li><b>Matriz de Operarios en Vivo:</b> Muestra qué auxiliares están conectados (indicador verde 🟢), qué marcas tienen asignadas, su velocidad (ítems por minuto) y porcentaje de avance.</li>
-                </ul>
-            </div>
+            <!-- PORTADA -->
+            <section class="doc-card cover-card">
+                <span class="cover-kicker">Versión 2.0 — Guía Oficial de Capacitación BQA-ONE</span>
+                <h1 class="cover-title">Manual de Operación Logística WMS</h1>
+                <p class="cover-subtitle">
+                    Protocolo integral de supervisión, alistamiento óptico 1D en pasillo, verificación de calidad en
+                    muelle, devoluciones en caliente y despacho certificado con triple firma digital.
+                </p>
 
-            <div id="sub-andon-vivo">
-                <h3>2.2 Consola ANDON: Resolver Novedades Bloqueantes</h3>
-                <p>Cuando un operador reporta un problema en piso (ejemplo: producto sin código de barras o no encontrado), su pantalla se congela y aparece una alerta roja en el panel del Controlador llamada <b>"🚨 Novedades Activas (ANDON)"</b>.</p>
-                <p>Al hacer clic en <span class="ui-btn" style="background:#e11d48;">Gestionar Novedad</span>, se despliega un modal con 3 opciones de solución:</p>
-                <ul>
-                    <li><b>Formalizar Producto (Asignar EAN):</b> Permite buscar el producto real en el catálogo maestro e inyectar el código de barras faltante. El operario se desbloquea al instante y puede continuar escaneando.</li>
-                    <li><b>Autorizar a Ciegas:</b> Opción de excepción. Permite que el operario cuente manualmente el producto sin requerir escaneo de cámara.</li>
-                    <li><b>Confirmar Agotado:</b> Si el producto definitivamente no existe en bodega, el controlador confirma la ausencia y el ítem se cierra en cero.</li>
-                </ul>
-            </div>
+                <div class="role-pills-row">
+                    <div class="role-pill-card">
+                        <h4>🎛️ 1. Controlador de Bodegas</h4>
+                        <p>Importa pedidos, configura pasillos y marcas, asigna muelles, desbloquea alertas ANDON en
+                            vivo y despacha vehículos con evidencia.</p>
+                    </div>
+                    <div class="role-pill-card op-role">
+                        <h4>📦 2. Operador de Bodega</h4>
+                        <p>Ejecuta el picking guiado por marca o pedido completo con lector 1D Full-HD, corrige
+                            devoluciones de muelle y reporta novedades.</p>
+                    </div>
+                    <div class="role-pill-card ver-role">
+                        <h4>🔍 3. Verificador de Bodega</h4>
+                        <p>Audita con doble escáner en muelle, devuelve faltantes al operador en tiempo real y estampa
+                            su firma únicamente al completar el 100%.</p>
+                    </div>
+                </div>
+            </section>
 
-            <div id="sub-cargar-excel">
-                <h3>2.3 Cargar Picking (Excel)</h3>
-                <p>Ubicado en <span class="ui-badge">Gestión Logística</span> ➔ <span class="ui-btn">Cargar Picking (Excel)</span>. Permite importar las planillas o listados de pedidos en formato <code>.XLSX</code> o <code>.CSV</code>.</p>
-                <ul>
-                    <li>El sistema cuenta con un motor inteligente que detecta automáticamente la columna de descripción, código EAN y cantidades (cajas/unidades).</li>
-                    <li>Si una línea incluye cajas y unidades sueltas simultáneamente, el sistema la bifurca de manera transparente para facilitar la labor del operario.</li>
-                </ul>
-            </div>
+            <!-- ========================================================================= -->
+            <!-- SECCIÓN 1: INTRODUCCIÓN, ARQUITECTURA Y GOBERNANZA OPERATIVA               -->
+            <!-- ========================================================================= -->
+            <section id="sec-intro" class="doc-card manual-filter-section">
+                <div class="section-header">
+                    <h2>1. Introducción y Gobernanza Operativa BQA-ONE WMS</h2>
+                    <p>Contexto operativo del sistema, seguridad multiempresa y reglas de turno diario.</p>
+                </div>
 
-            <div id="sub-rutas-pasillos">
-                <h3>2.4 Configuración de Rutas de Bodega (Pasillos)</h3>
-                <p>Accede mediante <span class="ui-badge">Gestión Logística</span> ➔ <span class="ui-btn">Rutas de Bodega (Pasillos)</span>.</p>
-                <p>Permite ordenar lógicamente las marcas según la disposición física de los pasillos. Puedes arrastrar las marcas hacia arriba o abajo (o usar las flechas ⬆️ / ⬇️). El orden establecido aquí es el mismo que seguirá la pantalla del operario para evitar desplazamientos innecesarios en la bodega.</p>
-            </div>
+                <div id="sub-puente-erp" class="topic-block">
+                    <h3>1.1 Rol del WMS como Motor de Ejecución con Código de Barras</h3>
+                    <p>
+                        El módulo <b>WMS de BQA-ONE</b> opera como una plataforma de control físico de piso diseñada
+                        para eliminar errores de alistamiento mediante lectura óptica 1D desde teléfonos móviles,
+                        tablets o computadores, sin requerir terminales láser dedicadas.
+                    </p>
+                    <ul>
+                        <li><b>Integración con ERP Externo (Modalidad Actual por Excel/CSV):</b> Permite importar en
+                            segundos las planillas de picking exportadas desde software contable o comercial de terceros
+                            que carece de verificación por código de barras, homologando productos, combos y alias
+                            automáticamente.</li>
+                        <li><b>Plataforma Lista para Ventas y Facturación BQA-ONE:</b> Toda la trazabilidad de
+                            cantidades alistadas, cantidades verificadas en muelle y novedades confirmadas por agotado
+                            queda estructurada en tiempo real como base directa para los módulos nativos de Ventas y
+                            Facturación.</li>
+                    </ul>
+                </div>
 
-            <div id="sub-catalogo-productos">
-                <h3>2.5 Gestión de Productos (Creación, Edición y Borrado)</h3>
-                <p>Ubicado en el menú <span class="ui-badge">Gestión de Productos</span>:</p>
-                <ul>
-                    <li><b>Agregar Productos:</b> Se pueden registrar ítems manualmente o mediante carga masiva usando la plantilla descargable en Excel.</li>
-                    <li><b>Editar Productos:</b> Permite buscar un producto por marca y modificar su <b>EAN (Código de barras)</b>, <b>Nombre</b>, <b>Marca (Fabricante)</b> y <b>Unidad de Embalaje</b>.
-                        <div class="callout callout-warning">
-                            <div class="callout-title">⚠️ Modal de Seguridad en Edición</div>
-                            Antes de guardar cualquier cambio en un producto, el sistema desplegará un modal interactivo mostrando el resumen del cambio (ejemplo: <code>EAN: 770123 ➔ 770999</code>). El usuario debe presionar "Sí, Confirmar" para aplicar la modificación.
+                <div id="sub-turnos-seguridad" class="topic-block">
+                    <h3>1.2 Aislamiento Multi-Tenant, Turnos y Confirmaciones de Seguridad</h3>
+                    <div class="grid-2">
+                        <div class="info-panel">
+                            <h4>🔒 Aislamiento Estricto por Empresa</h4>
+                            <p>Cada catálogo de productos, historial de alias, ruta de pasillos, orden de pedido,
+                                usuario y acta de despacho está confinado exclusivamente al NIT de tu empresa.</p>
                         </div>
-                    </li>
-                    <li><b>Eliminar Productos:</b> Permite borrar un producto individual o destruir una marca completa. Para destrucciones masivas, el sistema exige escribir la palabra clave de seguridad <code>ELIMINAR</code> en mayúsculas.</li>
-                </ul>
-            </div>
-
-            <div id="sub-promociones">
-                <h3>2.6 Gestión de Promociones y Kits (Combos)</h3>
-                <p>Ubicado en <span class="ui-badge">Gestión de Productos</span> ➔ <span class="ui-btn">Gestión Promociones</span>. Permite armar combos o kits integrados por múltiples productos hijos.</p>
-                <ul>
-                    <li>Se ingresa el EAN y Nombre del Kit Padre (ejemplo: <i>Combo Cerveza + Vasos</i>).</li>
-                    <li>Se agregan uno a uno los componentes hijos especificando cuántas cajas o unidades aporta cada uno al combo.</li>
-                    <li>Al cargarse un pedido con ese kit, el WMS lo desglosará en la lista del operario automáticamente.</li>
-                </ul>
-            </div>
-
-            <div id="sub-despacho-actas">
-                <h3>2.7 Despacho de Vehículos y Firma de Actas</h3>
-                <p>Cuando un pedido pasa al estado <span class="ui-badge" style="background:#dcfce7; color:#166534;">VERIFICADO</span>, aparece el botón verde <span class="ui-btn" style="background:#10b981;">🚚 Vehículo</span>.</p>
-                <ol>
-                    <li>Selecciona la placa del vehículo transportador.</li>
-                    <li>Activa la cámara para tomar la foto de evidencia de la carga en el camión.</li>
-                    <li>El conductor registra su firma digital directamente sobre la pantalla táctil.</li>
-                    <li>Haz clic en <span class="ui-btn">Confirmar Despacho</span>. El sistema genera de inmediato el <b>Acta / Manifiesto de Carga</b> en PDF listo para imprimir.</li>
-                </ol>
-            </div>
-
-            <div id="sub-usuarios-wms">
-                <h3>2.8 Administración de Usuarios WMS</h3>
-                <p>Ubicado en <span class="ui-badge">Gestión de Usuarios</span> ➔ <span class="ui-btn">Perfiles Operativos</span>. Permite crear y administrar las cuentas de acceso del personal de la bodega (Operadores, Verificadores y Controladores).</p>
-                <p><b>Regla de Licenciamiento:</b> Cada empresa tiene habilitado un cupo máximo de <b>8 usuarios WMS</b> operativos concurrentes.</p>
-            </div>
-        </div>
-
-        <div class="page-break"></div>
-
-        <!-- SECCIÓN 3: OPERADOR DE BODEGA -->
-        <div id="sec-operador">
-            <div class="section-header">
-                <h2>3. Módulo Operador de Bodega (Picking)</h2>
-                <p>Interfaz optimizada para teléfonos móviles y terminales portátiles de lectura.</p>
-            </div>
-
-            <div id="sub-op-ingreso">
-                <h3>3.1 Tablero Personal e Indicadores (KPIs)</h3>
-                <p>Al iniciar sesión en un dispositivo móvil, el operario observa su tarjeta de rendimiento del turno:</p>
-                <ul>
-                    <li><b>Avance:</b> Porcentaje de mercancía recolectada sobre el total asignado.</li>
-                    <li><b>Ítems/Min:</b> Velocidad promedio de lectura.</li>
-                    <li><b>Novedades %:</b> Porcentaje de ítems reportados con fallas o ausencias.</li>
-                </ul>
-            </div>
-
-            <div id="sub-op-modos">
-                <h3>3.2 Modos de Alistamiento</h3>
-                <p>El operario puede alistar bajo dos modalidades según las órdenes del supervisor:</p>
-                <ul>
-                    <li><b>🏷️ Lotes Agrupados:</b> Agrupa los pedidos por marca y los ordena según el recorrido físico de los pasillos configurado por el controlador.</li>
-                    <li><b>📦 Órdenes de Pedido Sueltas:</b> Permite alistar un pedido individual específico.</li>
-                </ul>
-            </div>
-
-            <div id="sub-op-escaner">
-                <h3>3.3 Pantalla de Trabajo y Escáner de Código de Barras</h3>
-                <p>Al seleccionar un producto de la lista, se abre la hoja modal de trabajo:</p>
-                <ol>
-                    <li>Haz clic en <span class="ui-btn">ENCENDER CÁMARA</span>.</li>
-                    <li>Apunta la mira del visor sobre el código de barras EAN del empaque.</li>
-                    <li>Al detectar el código correcto, el sistema emitirá un <b>sonido (beep) fuerte</b>, una vibración táctil y un destello verde en pantalla, incrementando automáticamente el contador de unidades.</li>
-                </ol>
-
-                <div class="callout">
-                    <div class="callout-title">🔋 Modo Ahorro de Batería Inteligente</div>
-                    Si el visor permanece 20 segundos sin detectar lecturas, la cámara se pausará automáticamente para ahorrar batería y no sobrecalentar el teléfono. Basta con pulsar la pantalla para reanudar el escaneo.
+                        <div class="info-panel">
+                            <h4>🕓 Corte Diario de Turno (04:00 a.m.)</h4>
+                            <p>Todas las sesiones operativas se renuevan automáticamente en el corte diario de cambio de
+                                turno a las <b>04:00:00 a.m. (hora Colombia)</b>, manteniendo tu sesión estable durante
+                                toda la jornada.</p>
+                        </div>
+                    </div>
+                    <ul>
+                        <li><b>Política de Sesión por Dispositivo:</b> Los perfiles de <b>Operador de Bodega</b> y
+                            <b>Verificador de Bodega</b> mantienen sesión única activa por usuario para preservar la
+                            autoría individual de cada escaneo y auditoría; el perfil de <b>Controlador de Bodegas</b>
+                            permite sesión simultánea en múltiples dispositivos (por ejemplo, PC de supervisión en
+                            oficina y terminal móvil en muelle).</li>
+                        <li><b>Confirmaciones Nativas Obligatorias:</b> Toda acción crítica (cargar pedidos, asignar
+                            muelles, guardar conteos, reportar novedades, devolver ítems a re-alistamiento, firmar o
+                            despachar) solicita confirmación explícita en pantalla (<i>"¿Está seguro de...?"</i>) para
+                            prevenir toques accidentales.</li>
+                    </ul>
                 </div>
-            </div>
+            </section>
 
-            <div id="sub-op-masivo">
-                <h3>3.4 Alistamiento Masivo (> 10 Unidades)</h3>
-                <p>Para acelerar el proceso en productos empacados en cajas o bultos con muchas unidades individuales dentro (ejemplo: bolsas de frituras o galletas), el sistema habilita automáticamente el botón azul <span class="ui-btn" style="background:#004e92;">⚡ ALISTAMIENTO MASIVO</span> **únicamente cuando la cantidad requerida sea mayor a 10 unidades**.</p>
-                <ul>
-                    <li>Al pulsar el botón, se despliega el modal de confirmación: <i>"¿Seguro alistaste [X] unidades del producto [Y]?"</i>.</li>
-                    <li>Al presionar <b>"SÍ, CONFIRMO"</b>, el contador se completa de inmediato sin necesidad de pistolear o escanear una por una las bolsas.</li>
-                </ul>
-            </div>
-
-            <div id="sub-op-novedades">
-                <h3>3.5 Reporte de Novedades y Pantalla de Congelamiento</h3>
-                <p>Si ocurre un problema en el pasillo, el operario debe presionar el botón de novedad correspondiente:</p>
-                <ul>
-                    <li><span class="ui-badge" style="background:#fee2e2; color:#9f1239;">🚫 Sin Stock</span>: Cuando el estante está físicamente vacío.</li>
-                    <li><span class="ui-badge" style="background:#fef3c7; color:#92400e;">⚠️ Sin EAN</span>: Cuando el empaque no tiene etiqueta o está rota.</li>
-                    <li><span class="ui-badge" style="background:#f1f5f9; color:#475569;">⚠️ NO EN BD</span>: Cuando el producto no existe en el catálogo.</li>
-                </ul>
-
-                <div class="callout callout-warning">
-                    <div class="callout-title">🚨 Bloqueo de Pantalla ANDON</div>
-                    Al reportar una novedad, la pantalla del operario se congelará mostrando el aviso <b>"OPERACIÓN DETENIDA"</b>. El operario debe permanecer en el sitio. En segundos, el controlador resolverá la novedad desde su panel central y la pantalla del móvil se desbloqueará automáticamente para continuar la ruta.
+            <!-- ========================================================================= -->
+            <!-- SECCIÓN 2: MÓDULO CONTROLADOR DE BODEGAS                                  -->
+            <!-- ========================================================================= -->
+            <section id="sec-controlador" class="doc-card manual-filter-section page-break">
+                <div class="section-header">
+                    <h2>2. Módulo Controlador de Bodegas (Supervisión y Despacho)</h2>
+                    <p>Centro de comando para carga de pedidos, asignación de trabajo, resolución ANDON y salida de vehículos.</p>
                 </div>
-            </div>
-        </div>
 
-        <div class="page-break"></div>
+                <div id="sub-ctrl-envivo" class="topic-block">
+                    <h3>2.1 Tablero Principal, Alistamiento en Vivo y Estrategias de Muelle</h3>
+                    <p>
+                        Al ingresar, el Tablero de Control presenta 4 indicadores globales: <b>Total Pedidos Activos</b>,
+                        <b>Items Finalizados</b>, <b>Backlog Auditoría</b> (ítems alistados esperando verificador) y
+                        <b>Alertas de Mapeo (Alias)</b>. Para operar los pedidos en curso, abre el menú lateral
+                        <span class="ui-badge">Gestión Logística</span> ➔ <span class="ui-btn">Alistamiento en Vivo</span>.
+                    </p>
+                    <p>
+                        En la sección <b>🚢 1. Asignar Muelles (Órdenes Nuevas)</b>, la columna <b>Zona</b> se conserva
+                        en modo lectura tal como vino en el archivo importado; ajusta el número de <b>Secuencia</b> para
+                        priorizar el pedido y presiona <span class="ui-btn">Asignar 🚢</span>. En la ventana emergente
+                        selecciona la puerta (<span class="ui-badge">Muelle 1</span> a <span class="ui-badge">Muelle 10</span>)
+                        y elige una de las dos modalidades de operación:
+                    </p>
 
-        <!-- SECCIÓN 4: VERIFICADOR DE BODEGA -->
-        <div id="sec-verificador">
-            <div class="section-header">
-                <h2>4. Módulo Verificador de Bodega (Auditoría)</h2>
-                <p>Control de calidad final previo al cargue de vehículos.</p>
-            </div>
+                    <div class="grid-2">
+                        <div class="info-panel">
+                            <h4>👤 Modalidad A: Asignación Integral (1 Operador)</h4>
+                            <p>Selecciona un auxiliar en el desplegable opcional. Ese operador asumirá el <b>100% del
+                                    picking</b> (ningún otro operador verá esa orden aunque tenga marcas preasignadas)
+                                y navegará todas las marcas del pedido ordenadas por pasillo.</p>
+                        </div>
+                        <div class="info-panel">
+                            <h4>🏷️ Modalidad B: Asignación Estricta por Marcas</h4>
+                            <p>Deja vacío el desplegable de operador integral. Cada auxiliar recibirá en su terminal
+                                <b>únicamente</b> los productos de sus marcas asignadas, mientras que las referencias
+                                sin catalogar (<i>No en BD / Sin Código</i>) se repartirán equitativamente entre los
+                                operadores activos del pedido.</p>
+                        </div>
+                    </div>
 
-            <div id="sub-ver-lista">
-                <h3>4.1 Lista de Pedidos Alistados</h3>
-                <p>El Verificador ingresa desde su interfaz táctil y observa las órdenes marcadas como listas por el equipo de picking.</p>
-                <ul>
-                    <li>Al seleccionar un pedido, se despliega la lista de mercancía física entregada en el muelle.</li>
-                    <li>Si un producto traía una novedad reportada por el alistador, aparecerá resaltado con una insignia de advertencia roja.</li>
-                </ul>
-            </div>
+                    <div class="callout callout-warning">
+                        <div class="callout-title">⚠️ Control de Marcas Huérfanas (Sin Operador Asignado)</div>
+                        En la Modalidad por Marcas, si una orden contiene una marca comercial real que ningún operador
+                        tiene asignada, el sistema <b>jamás la reparte al azar</b>: te avisa al asignar el muelle y la
+                        muestra en rojo en la tabla <b>Marcas Huérfanas (Sin asignar)</b>. Pulsa
+                        <span class="ui-badge">🛠️ Editar Asignaciones</span>, asígnala al operador correspondiente y
+                        aparecerá en su terminal en menos de 3 segundos.
+                    </div>
 
-            <div id="sub-ver-proceso">
-                <h3>4.2 Proceso de Re-Escaneo y Verificación Masiva</h3>
-                <ol>
-                    <li>El Verificador toma el producto del pallet o estiba e inicia la lectura presionando <span class="ui-btn" style="background:#4338ca;">ACTIVAR LECTOR</span>.</li>
-                    <li>Cada escaneo correcto valida que la mercancía física entregada por el alistador es exactamente la solicitada.</li>
-                    <li><b>Verificación Masiva:</b> Al igual que en el módulo de operador, si un ítem supera las 10 unidades, el verificador contará con el botón <span class="ui-btn" style="background:#4338ca;">⚡ VERIFICACIÓN MASIVA</span> para auditar por empaque completo tras responder el modal de confirmación.</li>
-                </ol>
-            </div>
+                    <p>
+                        En la tabla inferior <b>📡 Progreso en Tiempo Real</b>, al pulsar el botón de avance
+                        (<span class="ui-badge">X / Y 🔍</span>) de cualquier orden activa se abre el monitor detallado
+                        con 5 paneles en vivo: <b>⚠️ Faltantes</b>, <b>✅ Listos</b>, <b>🚨 Promos No Configuradas</b>
+                        (con botón <span class="ui-btn" style="background:#e11d48;">⚙️ Configurar</span> para explotar
+                        combos pendientes), <b>⏳ Combos en Proceso</b> y <b>✅ Combos Listos</b>.
+                    </p>
+                </div>
 
-            <div id="sub-ver-sello">
-                <h3>4.3 Sello de Auditoría Física y Cierre</h3>
-                <p>Una vez completadas las cantidades auditadas, el botón inferior cambiará a verde con la leyenda <span class="ui-btn" style="background:#10b981;">CONFIRMAR AUDITORÍA ✓</span>.</p>
-                <p>Al pulsar sobre él y confirmar en el modal de cierre, la orden queda oficialmente certificada en estado <span class="ui-badge" style="background:#dcfce7; color:#166534;">VERIFICADO</span> y lista para ser asignada a un vehículo de despacho.</p>
-            </div>
-        </div>
+                <div id="sub-ctrl-andon" class="topic-block">
+                    <h3>2.2 Consola ANDON: Resolución de Novedades Bloqueantes en Vivo</h3>
+                    <p>
+                        Cuando un operador en pasillo reporta un inconveniente físico o de código, su dispositivo queda
+                        detenido y en la parte superior de <i>Alistamiento en Vivo</i> se despliega automáticamente el
+                        recuadro rojo <b>🚨 Novedades Activas (ANDON) - Operarios Bloqueados</b>. Al pulsar
+                        <span class="ui-btn" style="background:#e11d48;">Gestionar Novedad</span> dispones de tres
+                        decisiones:
+                    </p>
+                    <ul>
+                        <li><b>✅ Guardar y Desbloquear Operario (Formalizar Producto / Asignar EAN):</b> Usa el
+                            <b>Buscador Catálogo Maestro</b> (escribe 3 o más caracteres) o digita el EAN real,
+                            descripción, marca y unidad de embalaje (<span class="ui-badge">UND</span>,
+                            <span class="ui-badge">CAJA</span>, <span class="ui-badge">DISPLAY</span>). El producto
+                            queda guardado en el catálogo y el operador recibe alerta inmediata para escanear. <i>Si el
+                            ítem provenía del grupo equitativo "No en BD" dentro de una orden por marcas y le asignas
+                            una marca perteneciente a otro operador, el sistema enruta automáticamente la tarea al
+                            dueño de esa marca y libera al primer operador.</i></li>
+                        <li><b>⚠️ Autorizar "A Ciegas" (Excepción):</b> Desbloquea al operador habilitando el conteo
+                            manual con botones <span class="ui-badge">+</span> / <span class="ui-badge">-</span> sin
+                            cámara, dejando registrado tu usuario como supervisor autorizador.</li>
+                        <li><b>🚫 Confirmar Agotado (Cerrar en Cero):</b> Disponible cuando el operador reportó
+                            <i>Sin Stock</i>. Cierra el registro directamente como <span class="ui-badge">VERIFICADO</span>
+                            en cero unidades para no frenar la orden y lo documenta en el Reporte de Novedades.</li>
+                    </ul>
+                </div>
 
-        <!-- PIE DE PÁGINA DOCUMENTAL -->
-        <div class="doc-footer">
-            <div>BAQUIA-EMS S.A.S. — Todos los derechos reservados © 2026</div>
-            <div>Sistema BAQ-ONE WMS | Versión 1.0</div>
-        </div>
+                <div id="sub-ctrl-excel" class="topic-block">
+                    <h3>2.3 Cargar Picking (Excel / CSV) y Consola de Aprendizaje (Alias)</h3>
+                    <p>
+                        Desde <span class="ui-badge">Gestión Logística</span> ➔ <span class="ui-btn">Cargar Picking (Excel)</span>
+                        puedes seleccionar uno o varios archivos (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>).
+                        El procesamiento ejecuta tres filtros automáticos:
+                    </p>
+                    <ol>
+                        <li><b>Bloqueo de Órdenes Duplicadas:</b> Verifica que el número de pedido no haya sido cargado
+                            previamente en la empresa.</li>
+                        <li><b>Intercepción de Productos Nuevos Detectados:</b> Si el archivo contiene códigos EAN que
+                            no existen en el catálogo maestro, abre un asistente previo donde puedes marcar las casillas
+                            de los ítems nuevos, ajustar su nombre, elegir su <b>Casa Comercial</b> (o crear una nueva
+                            seleccionando <code>+ CREAR NUEVA CASA COMERCIAL</code>) y guardarlos antes de subir la orden.</li>
+                        <li><b>Desdoblamiento y Consola de Aprendizaje (Alias):</b> Las filas con cajas y unidades
+                            simultáneas se separan automáticamente para conteo exacto, los combos activos se desglosan
+                            en sus componentes hijos <code>(Kit: Nombre)</code> y las descripciones sin código o no
+                            reconocidas pasan a <span class="ui-badge">Gestión de Productos</span> ➔
+                            <span class="ui-badge">Consola de Aprendizaje</span>:
+                            <ul>
+                                <li><span class="ui-btn" style="background:#10b981;">Asignar 🔗</span>: Enlaza el texto
+                                    del Excel con un producto real del catálogo; el sistema memoriza el alias para
+                                    futuras importaciones.</li>
+                                <li><span class="ui-btn" style="background:#f59e0b;">Bypass ⚠️</span>: Libera la línea
+                                    sin catalogar hacia la categoría especial equitativa (si no posee código de barras,
+                                    queda preautorizada para conteo manual a ciegas evitando bloqueos en pasillo).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
 
+                <div id="sub-ctrl-rutas" class="topic-block">
+                    <h3>2.4 Configuración de Rutas de Bodega (Pasillos) y Asignación de Marcas</h3>
+                    <ul>
+                        <li><b>Rutas de Bodega (Pasillos):</b> En <span class="ui-badge">Gestión Logística</span> ➔
+                            <span class="ui-badge">Rutas de Bodega (Pasillos)</span> arrastra cada marca o utiliza los
+                            botones <span class="ui-badge">⬆️</span> / <span class="ui-badge">⬇️</span> según el orden
+                            físico de tus estanterías y pulsa <b>Guardar Rutas</b>. Tanto operadores como verificadores
+                            verán la mercancía ordenada siguiendo ese recorrido.</li>
+                        <li><b>Asignar Marcas a Operadores:</b> En <span class="ui-badge">Gestión de Productos</span> ➔
+                            <span class="ui-badge">Asignar Marcas a Op.</span> selecciona el auxiliar y marca las casas
+                            comerciales bajo su responsabilidad. El sistema garantiza unicidad absoluta: una marca solo
+                            puede pertenecer a un operador a la vez.</li>
+                    </ul>
+                </div>
+
+                <div id="sub-ctrl-catalogo" class="topic-block">
+                    <h3>2.5 Catálogo de Productos y Gestión de Promociones (Combos)</h3>
+                    <p>En el menú <span class="ui-badge">Gestión de Productos</span> cuentas con cuatro herramientas:</p>
+                    <ul>
+                        <li><b>Agregar Productos:</b> Creación individual manual o importación masiva descargando la
+                            plantilla oficial con <span class="ui-badge">📥 Descargar Plantilla</span>.</li>
+                        <li><b>Editar Productos:</b> Buscador con autocompletado en dos pasos (1. Marca ➔ 2. Producto)
+                            para actualizar código EAN, nombre, fabricante o unidad de embalaje.</li>
+                        <li><b>Eliminar Productos (Depurar Catálogo):</b> Permite retirar <b>1 Producto</b> puntual o
+                            <b>Toda la Marca</b> (esta última exige digitar la palabra <code>ELIMINAR</code> en
+                            mayúsculas antes de habilitar la confirmación).</li>
+                        <li><b>Gestión Promociones:</b> Permite crear, editar, activar/inactivar o retirar combos
+                            definiendo el EAN principal de la promoción y agregando todos sus productos componentes con
+                            sus respectivas cajas y unidades.</li>
+                    </ul>
+                </div>
+
+                <div id="sub-ctrl-despacho" class="topic-block">
+                    <h3>2.6 Lista Física, Despacho de Vehículo y Manifiesto con Triple Firma</h3>
+                    <p>
+                        Cuando el Verificador completa y sella el 100% de una orden, su estado en <i>Alistamiento en
+                        Vivo</i> cambia a <span class="ui-badge" style="background:#dcfce7; color:#166534;">VERIFICADO</span>
+                        y habilita dos acciones secuenciales:
+                    </p>
+                    <ol>
+                        <li><b><span class="ui-btn" style="background:#3b82f6;">📄 Lista Física</span>:</b> Imprime la
+                            planilla de chequeo físico en muelle con casillas de punteo para que el conductor valide las
+                            cajas y unidades conformes antes o durante el cargue.</li>
+                        <li><b><span class="ui-btn" style="background:#10b981;">🚚 Vehículo</span>:</b> Abre el cierre
+                            formal de despacho. Debes completar en orden los 4 requisitos obligatorios:
+                            <ul>
+                                <li>Seleccionar <b>Vehículo / Placa</b> (o <i>Sin Vehículo Registrado</i>).</li>
+                                <li>Registrar <b>1. Firma Conductor (Quien Recibe)</b> en el recuadro táctil. <i>En
+                                    pantallas móviles, desliza el dedo sobre las barras grises laterales
+                                    (<code>SCROLL ↕</code>) para bajar o subir sin rayar el lienzo.</i></li>
+                                <li>Registrar <b>2. Firma Controlador / Supervisor</b>.</li>
+                                <li>Activar cámara y capturar <b>3. Foto de Evidencia</b> del vehículo cargado (al
+                                    capturarla se habilita el botón <span class="ui-btn">Confirmar Despacho 🚀</span>).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>
+                        Una vez despachada, la orden pasa a <span class="ui-badge">TERMINADO</span> y habilita el botón
+                        <span class="ui-btn" style="background:#3b82f6;">🖨️ Acta</span> (también disponible en
+                        <span class="ui-badge">Gestión de Despachos</span> ➔ <span class="ui-badge">Historial de Actas</span>),
+                        generando el <b>Manifiesto de Carga y Entrega</b> con las <b>tres firmas digitales</b>
+                        (Verificador, Supervisor y Conductor) y la fotografía de respaldo.
+                    </p>
+                </div>
+
+                <div id="sub-ctrl-usuarios-rep" class="topic-block">
+                    <h3>2.7 Perfiles Operativos WMS y Reportes Exportables a PDF</h3>
+                    <ul>
+                        <li><b>Perfiles Operativos (Cupo de 8 Usuarios WMS):</b> En <span class="ui-badge">Gestión de Usuarios</span>
+                            ➔ <span class="ui-badge">Perfiles Operativos</span> puedes crear, editar claves o retirar
+                            hasta <b>8 cuentas operativas</b> entre <code>operador_bodegas</code>,
+                            <code>verificador_bodegas</code> y <code>controlador_bodegas</code>.</li>
+                        <li><b>Reportes Gerenciales en PDF (<span class="ui-badge">Reportes</span>):</b>
+                            <ul>
+                                <li><b>Alertas / Novedades:</b> Historial auditado de faltas físicas, autorizaciones a
+                                    ciegas, códigos inexistentes y devoluciones de muelle.</li>
+                                <li><b>Inf. Importación:</b> Trazabilidad de órdenes cargadas, zonas y porcentaje de
+                                    ejecución.</li>
+                                <li><b>KPIs y Productividad:</b> Curvas y tablas de desempeño por lapso (<i>Hoy</i>,
+                                    <i>Ayer</i>, <i>Mes Anterior</i>, <i>Trimestre Anterior</i>) para Operarios y
+                                    Verificadores, exportables con un clic a PDF.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- SECCIÓN 3: MÓDULO OPERADOR DE BODEGA                                      -->
+            <!-- ========================================================================= -->
+            <section id="sec-operador" class="doc-card manual-filter-section page-break">
+                <div class="section-header sec-op">
+                    <h2>3. Módulo Operador de Bodega (Picking en Piso)</h2>
+                    <p>Consola móvil ergonómica para recolección guiada por pasillos y lectura óptica 1D.</p>
+                </div>
+
+                <div id="sub-op-ruta" class="topic-block">
+                    <h3>3.1 Mis Pedidos, Ruta por Marcas y Categoría Especial Equitativa</h3>
+                    <p>
+                        En la pantalla inicial visualizas tus 3 indicadores del turno (<b>Avance %</b>, <b>Ítems/Min</b>
+                        y <b>Novedades %</b>). Al tocar <b>📦 Picking / Alistamiento</b> sigues un flujo limpio en tres
+                        niveles:
+                    </p>
+                    <ol>
+                        <li><b>Mis Pedidos Asignados:</b> Lista únicamente las órdenes activas donde tienes asignación
+                            integral o productos pertenecientes a tus marcas asignadas, ordenadas según la secuencia de
+                            prioridad definida por el Controlador.</li>
+                        <li><b>Ruta de Alistamiento (Marcas):</b> Al abrir una orden, las marcas pendientes aparecen
+                            ordenadas siguiendo el recorrido físico de los pasillos de la bodega.
+                            <ul>
+                                <li>Si la orden incluye referencias sin catalogar o sin código repartidas
+                                    equitativamente, las verás agrupadas al final bajo la tarjeta especial amarilla/roja
+                                    <b>⚠️ No en Base de Datos / Sin Código</b>.</li>
+                                <li>Si el Verificador en muelle te devolvió algún producto por faltante, la tarjeta de
+                                    esa marca se resaltará en rojo con el aviso
+                                    <b>↩️ devuelto(s) en verificación para re-alistar</b>.</li>
+                            </ul>
+                        </li>
+                        <li><b>Lista de Productos de la Marca:</b> Muestra las cajas (<span class="ui-badge">📦 CJ</span>)
+                            y unidades (<span class="ui-badge">🍬 UN</span>) solicitadas, el <b>🚚 Muelle</b> de
+                            destino, etiquetas de <b>🎁 KIT</b> si pertenece a un combo y un buscador rápido superior.</li>
+                    </ol>
+                </div>
+
+                <div id="sub-op-lector" class="topic-block">
+                    <h3>3.2 Visor Óptico 1D Full-HD, Controles de Lente y Ahorro de Batería</h3>
+                    <p>
+                        Al tocar un producto se abre la hoja de trabajo. Presiona <span class="ui-btn">ENCENDER CÁMARA</span>
+                        (o cualquiera de los dos botones ambidiestros <span class="ui-badge">CÁM ON/OFF</span> en la
+                        parte inferior) y centra el código de barras lineal 1D dentro de la mira:
+                    </p>
+
+                    <div class="table-scroll-wrap">
+                        <table class="manual-table">
+                            <thead>
+                                <tr>
+                                    <th>Control / Señal</th>
+                                    <th>Comportamiento en Terreno</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Destello Verde + Pito Agudo</b></td>
+                                    <td>Código EAN/SKU válido y verificado: suma automáticamente +1 caja o +1 unidad
+                                        al contador. Al llegar al total requerido, la cámara se apaga sola.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Destello Rojo + Tono Doble Grave</b></td>
+                                    <td>Producto equivocado: bloquea el conteo y muestra en pantalla qué código se leyó
+                                        frente al código esperado.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>🔦 Luz / 🔍 Zoom / 🔄 Lente</b></td>
+                                    <td>Activa la linterna LED en pasillos oscuros, alterna macro-zoom (<code>1x</code>,
+                                        <code>1.5x</code>, <code>2x</code>) para etiquetas pequeñas o cambia entre
+                                        cámara trasera y frontal. También puedes <b>tocar el video</b> para re-enfocar.</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Modo Horizontal (Landscape)</b></td>
+                                    <td>Si giras el celular horizontalmente, la pantalla se divide en dos columnas (50%
+                                        visor a la izquierda y 50% contadores a la derecha).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="callout">
+                        <div class="callout-title">🔋 Ahorro Energético Inteligente en 2 Etapas</div>
+                        El visor detecta movimiento frente a la cámara mientras acomodas cajas para no interrumpirte. Si
+                        no detecta actividad ni toques, entra en <b>Pausa</b> a los <b>45 segundos en móvil</b> (60 s en
+                        PC) y apaga por completo el sensor (<b>0% consumo de batería</b>) a los <b>90 segundos en móvil</b>
+                        (120 s en PC). Toca <b>▶️ Tocar para reanudar</b> cuando estés listo para seguir escaneando.
+                    </div>
+                </div>
+
+                <div id="sub-op-conteo" class="topic-block">
+                    <h3>3.3 Guardado Parcial, Alistamiento Masivo (> 10) y Devoluciones de Muelle</h3>
+                    <ul>
+                        <li><b>Guardado Parcial vs. Terminar Ítem:</b> Si llevas una parte recolectada y necesitas
+                            pausar, pulsa <span class="ui-btn" style="background:#374151;">GUARDAR PARCIALMENTE</span>
+                            (el ítem seguirá en tu lista sin pasar aún a verificación). Cuando alcances el total
+                            solicitado, el botón cambiará a verde <span class="ui-btn" style="background:#10b981;">TERMINAR ÍTEM ✓</span>
+                            para enviarlo al Verificador. Si te equivocas contando, usa <span class="ui-badge">🔄 Resetear Conteo</span>.</li>
+                        <li><b>⚡ Alistamiento Masivo (> 10):</b> Cuando un producto pide más de 10 cajas o más de 10
+                            unidades, aparece automáticamente el botón <span class="ui-btn">⚡ ALISTAMIENTO MASIVO</span>
+                            para confirmar el bloque completo tras verificar físicamente el empaque.</li>
+                        <li><b>↩️ Re-alistamiento de Ítems Devueltos por Verificación:</b> Si en el muelle faltaron
+                            unidades de un producto que entregaste, este reaparecerá al inicio de tu lista en rojo. Al
+                            abrirlo verás cuántas unidades ya quedaron validadas en muelle y cuántas te faltan por
+                            llevar; escanea únicamente el faltante y presiona <b>TERMINAR ÍTEM ✓</b>.</li>
+                    </ul>
+                </div>
+
+                <div id="sub-op-andon" class="topic-block">
+                    <h3>3.4 Reporte de Novedades y Pantalla de Bloqueo ANDON</h3>
+                    <p>Si encuentras una anomalía física que impide escanear o completar la línea, utiliza los botones inferiores:</p>
+                    <ul>
+                        <li><span class="ui-badge" style="background:#fee2e2; color:#b91c1c;">🚫 Sin Stock</span>: No
+                            quedan existencias físicas en la ubicación.</li>
+                        <li><span class="ui-badge" style="background:#fef3c7; color:#b45309;">⚠️ Sin EAN</span>: El
+                            producto físico existe pero no tiene código de barras o la etiqueta es ilegible.</li>
+                        <li><span class="ui-badge" style="background:#f1f5f9; color:#475569;">⚠️ NO EN BD</span>:
+                            Disponible en referencias sin catalogar para solicitar formalización al Controlador.</li>
+                    </ul>
+
+                    <div class="callout callout-danger">
+                        <div class="callout-title">🚨 Protocolo ante Pantalla "OPERACIÓN DETENIDA" (ANDON)</div>
+                        Al confirmar cualquiera de estas tres novedades, tu pantalla se bloqueará temporalmente y
+                        enviará una alerta sonora/visual al Controlador. <b>No cierres el navegador:</b> apenas el
+                        Controlador asigne el EAN, autorice el conteo manual a ciegas, confirme el agotado o reasigne la
+                        marca, tu terminal se desbloqueará automáticamente indicándote el paso a seguir.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- SECCIÓN 4: MÓDULO VERIFICADOR DE BODEGA                                   -->
+            <!-- ========================================================================= -->
+            <section id="sec-verificador" class="doc-card manual-filter-section page-break">
+                <div class="section-header sec-ver">
+                    <h2>4. Módulo Verificador de Bodega (Auditoría y Sello en Muelle)</h2>
+                    <p>Control independiente de calidad previo al cargue, devolución de faltantes y firma certificada.</p>
+                </div>
+
+                <div id="sub-ver-cola" class="topic-block">
+                    <h3>4.1 Cola de Pedidos por Auditar y Lectura de Avance Real</h3>
+                    <p>
+                        Al tocar <b>🔍 Auditar Picking</b>, observas todas las órdenes que ya tienen mercancía entregada
+                        en muelle por los operadores. Cada tarjeta informa el progreso real sobre la totalidad de la
+                        orden (<code>Auditado X / Total</code>) y su estado operativo:
+                    </p>
+                    <ul>
+                        <li><b>⏳ X en muelle · Y aún en picking:</b> Puedes ir adelantando la auditoría de las cajas que
+                            ya llegaron al muelle mientras los operadores terminan las líneas restantes en pasillo.</li>
+                        <li><b>✍️ 100% verificado · Pendiente firmar y sellar:</b> Toda la mercancía de la orden ya fue
+                            auditada y está lista para estampar tu firma de cierre.</li>
+                    </ul>
+                </div>
+
+                <div id="sub-ver-escaner" class="topic-block">
+                    <h3>4.2 Auditoría con Doble Escáner 1D, Conteo a Ciegas y Masivo</h3>
+                    <ol>
+                        <li><b>Buscador Óptico en Lista (<span class="ui-btn">ACTIVAR BUSCADOR</span>):</b> En la vista
+                            de la orden puedes encender la cámara buscadora y apuntar a cualquier caja del pallet; el
+                            sistema identificará automáticamente de qué producto se trata y abrirá su ventana de
+                            verificación sin tener que buscarlo a mano en la pantalla.</li>
+                        <li><b>Lector de Verificación 1 a 1 (<span class="ui-btn">ACTIVAR LECTOR</span>):</b> Dentro de
+                            la ficha del producto, escanea las unidades entregadas (o apóyate en los botones
+                            <span class="ui-badge">+</span> / <span class="ui-badge">-</span> y en
+                            <span class="ui-btn">⚡ VERIFICACIÓN MASIVA</span> cuando la entrega supere 10 cajas o 10
+                            unidades).</li>
+                        <li><b>Productos sin Código Autorizados (<span class="ui-btn" style="background:#d97706;">👀 VERIFICAR A CIEGAS</span>):</b>
+                            Si un ítem sin código fue autorizado a ciegas por el Controlador, presiona el botón naranja
+                            y valida las cantidades mediante conteo físico directo.</li>
+                    </ol>
+                </div>
+
+                <div id="sub-ver-devolucion" class="topic-block">
+                    <h3>4.3 Gestión de Discrepancias y Devolución al Operador en Caliente</h3>
+                    <p>
+                        Si la cantidad física que cuentas en el muelle es menor a la que reportó el operador, el sistema
+                        habilita dos caminos claramente diferenciados en la parte inferior de la ficha:
+                    </p>
+
+                    <div class="grid-2">
+                        <div class="info-panel" style="border-color:#fecaca; background:#fff1f2;">
+                            <h4 style="color:#b91c1c;">↩️ Devolver al Operador (Re-alistar)</h4>
+                            <p><b>Úsalo cuando falten cajas/unidades que deben completarse antes de cargar el camión.</b>
+                                El sistema guarda la cantidad buena que ya validaste en el muelle y devuelve el ítem de
+                                inmediato al celular del operador responsable para que traiga únicamente el faltante.</p>
+                        </div>
+                        <div class="info-panel">
+                            <h4>⚖️ Hay Discrepancia (Guardar Así)</h4>
+                            <p><b>Úsalo solo cuando la diferencia física sea definitiva</b> (por ejemplo, rotura o
+                                agotado de última hora en muelle). Cierra el ítem como <code>VERIFICADO</code> con la
+                                cantidad real encontrada y registra la discrepancia en los indicadores de auditoría.</p>
+                        </div>
+                    </div>
+
+                    <p>
+                        Cuando las cantidades auditadas coinciden exactamente con las entregadas, el botón principal se
+                        torna verde (<span class="ui-btn" style="background:#10b981;">CONFIRMAR AUDITORÍA ✓</span>) y
+                        oculta el botón de devolución para un cierre limpio.
+                    </p>
+                </div>
+
+                <div id="sub-ver-firma" class="topic-block">
+                    <h3>4.4 Bloqueo contra Firma Prematura y Sello Final al 100%</h3>
+                    <ul>
+                        <li><b>Protección en Lotes Parciales (⏳ Lote Parcial Verificado):</b> Si terminas de verificar
+                            las cajas presentes en el muelle pero todavía hay operadores alistando otras marcas de esa
+                            misma orden (o corrigiendo un ítem que devolviste), el sistema mostrará cuántos ítems siguen
+                            en pasillo y <b>mantendrá bloqueada la firma</b> para impedir cierres incompletos.</li>
+                        <li><b>Firma y Sello Definitivo (<span class="ui-btn">✍️ Firmar y Sellar Orden</span>):</b>
+                            Únicamente cuando el <b>100% de los ítems</b> de la orden alcanzan el estado verificado, se
+                            habilita el botón de firma. Dibuja tu rúbrica en el lienzo táctil y pulsa
+                            <b>GUARDAR FIRMA</b>: tu firma quedará estampada en el Manifiesto de Carga y la orden
+                            quedará habilitada en la pantalla del Controlador para imprimir la Lista Física y despachar
+                            el vehículo.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
     </div>
 
+    <!-- PIE DE PÁGINA NORMATIVO EXACTO BQA-ONE (LEY 6) -->
+    <footer class="bqa-footer">BQA-ONE © 2026 |</footer>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="{{ url_volver_hub if url_volver_hub is defined else '/hub_administracion/dashboard' }}" class="dock-btn dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" onclick="cerrarSesionInstantanea(event)" class="dock-btn dock-btn-exit">Salir</a>
+    </nav>
+
+    <script>
+        function obtenerCsrfToken() {
+            const el = document.getElementById('csrf_token')
+                || document.getElementById('csrf_token_global')
+                || document.querySelector('input[name="csrf_token"]');
+            return el ? el.value : '';
+        }
+
+        function cerrarSesionInstantanea(e) {
+            if (e) e.preventDefault();
+            fetch('/api/bodegas/offline', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': obtenerCsrfToken() }
+            })
+                .then(() => { window.location.href = '/logout'; })
+                .catch(() => { window.location.href = '/logout'; });
+        }
+
+        function normalizarTextoManual(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function filtrarSeccionesManual() {
+            const input = document.getElementById('manualSearchInput');
+            const termino = normalizarTextoManual(input ? input.value : '');
+            const secciones = document.querySelectorAll('.manual-filter-section');
+
+            secciones.forEach(sec => {
+                const bloques = sec.querySelectorAll('.topic-block');
+                if (!termino) {
+                    sec.classList.remove('hidden-by-filter');
+                    bloques.forEach(b => b.classList.remove('hidden-by-filter'));
+                    return;
+                }
+
+                let coincidenciasSeccion = 0;
+                const tituloSec = normalizarTextoManual(
+                    (sec.querySelector('.section-header') || {}).textContent || ''
+                );
+                const coincideCabecera = tituloSec.includes(termino);
+
+                bloques.forEach(bloque => {
+                    const txtBloque = normalizarTextoManual(bloque.textContent);
+                    if (coincideCabecera || txtBloque.includes(termino)) {
+                        bloque.classList.remove('hidden-by-filter');
+                        coincidenciasSeccion++;
+                    } else {
+                        bloque.classList.add('hidden-by-filter');
+                    }
+                });
+
+                if (coincidenciasSeccion > 0) {
+                    sec.classList.remove('hidden-by-filter');
+                } else {
+                    sec.classList.add('hidden-by-filter');
+                }
+            });
+        }
+    </script>
 </body>
+
 </html>

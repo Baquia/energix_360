@@ -1,4 +1,5 @@
-<!-- MÓDULO: COMERCIALIZADORAS Y DISTRIBUIDORAS | SUBMÓDULO: GESTIÓN BODEGAS OPERADOR | CONDICIÓN: OBLIGATORIO (TOGGLEABLE) -->
+<!-- MÓDULO: WMS | SUBMÓDULO: OPERADOR_BODEGAS | CONDICIÓN: OPCIONAL | TIPO: 2 -->
+<!-- app/templates/B_modulo_operador_bodegas.html -->
 <!DOCTYPE html>
 <html lang="es">
 
@@ -6,135 +7,228 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>WMS Operaciones</title>
+    <meta name="theme-color" content="#015249">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>WMS Operaciones | {{ empresa if empresa else session.get('empresa', 'BQA-ONE') }}</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* --- RESET Y BASE --- */
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE DESIGN (3 NIVELES)     */
+        /* ========================================================================= */
+        :root {
+            --primary: #015249;
+            --primary-dark: #003b35;
+            --secondary: #ff6b00;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-light: #eefcf9;
+            --acento-borde: #bcebe1;
+            --bg-canvas: #f4f7f6;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --topbar-height: 92px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 8px 22px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f3f4f6;
+        html, body {
+            width: 100%;
             margin: 0;
             padding: 0;
-            color: #1f2937;
-            display: flex;
-            justify-content: center;
-            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        .app-container {
-            width: 100%;
-            max-width: 100%;
-            background: #ffffff;
-            min-height: 100dvh;
-            position: relative;
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 80% 42% at 50% 0%, rgba(1, 82, 73, 0.08) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+            color: var(--text);
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
         }
 
-        @media (min-width: 768px) {
-            .app-container {
-                max-width: 600px;
-                border-left: 1px solid #e2e8f0;
-                border-right: 1px solid #e2e8f0;
-            }
+        button {
+            touch-action: manipulation;
         }
 
-        /* --- COLORES --- */
-        :root {
-            --primary: #004e92;
-            --primary-dark: #003366;
-            --secondary: #ff6b00;
-            --success: #2ecc71;
-            --bg-light: #f8f9fa;
-            --text-gray: #64748b;
-            --border: #e2e8f0;
-        }
-
-        /* --- HEADER --- */
-        .app-header {
-            background: #ffffff;
-            padding: 15px 25px;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            border-bottom: 2px solid var(--border);
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6)                         */
+        /* ========================================================================= */
+        .app-header-bqa {
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background-color: #ffffff;
+            padding: 0 36px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 70px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            gap: 20px;
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            flex-shrink: 0;
         }
 
-        .brand-area {
+        .brand-area-bqa {
             display: flex;
             align-items: center;
-            gap: 15px;
-            width: 100%;
+            gap: 22px;
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
-        .logo-img {
-            height: 38px;
+        .logo-bqa,
+        .logo-cliente-bqa {
+            height: 64px;
+            max-height: 64px;
             width: auto;
+            max-width: 220px;
             object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
         }
 
-        .logo-divider {
-            width: 1px;
-            height: 28px;
-            background-color: #cbd5e1;
+        .logo-cliente-bqa {
+            flex-shrink: 1;
         }
 
-        /* --- CONTENIDO --- */
+        .logo-divider-bqa {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            flex-shrink: 0;
+        }
+
+        .user-info-bqa {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 310px;
+        }
+
+        .user-greeting-bqa {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 14.5px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-company-bqa {
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .user-role-bqa {
+            font-size: 10px;
+            color: var(--primary-dark);
+            background: var(--bg-light);
+            border: 1px solid var(--acento-borde);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 4px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        /* ========================================================================= */
+        /* CONTENEDOR DE TRABAJO, KPIS Y LISTAS                                      */
+        /* ========================================================================= */
+        .app-container {
+            width: 100%;
+            max-width: 100%;
+            flex: 1 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .content-area {
-            flex: 1;
-            padding: 20px;
-            padding-bottom: max(100px, env(safe-area-inset-bottom));
+            width: 100%;
+            max-width: 680px;
+            flex: 1 0 auto;
+            padding: 24px 20px 96px 20px;
             overflow-y: auto;
-            background: #f8fafc;
             display: flex;
             flex-direction: column;
         }
 
-        /* --- MENU Y KPIs --- */
         .menu-welcome {
-            margin-bottom: 15px;
-            margin-top: 10px;
+            margin-bottom: 18px;
+            margin-top: 6px;
             border-left: 4px solid var(--primary);
-            padding-left: 15px;
+            padding-left: 16px;
         }
 
         .menu-welcome h2 {
-            font-size: 1.6rem;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.55rem;
             margin: 0;
             color: var(--primary-dark);
             font-weight: 800;
         }
 
-        /* Estilos de las Tarjetas KPI y Tooltips */
         .kpi-container {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .kpi-box {
-            background: white;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 15px 5px;
+            border-radius: 14px;
+            padding: 15px 6px;
             text-align: center;
             position: relative;
             cursor: help;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            box-shadow: var(--shadow-xs);
             transition: 0.2s;
         }
 
@@ -168,7 +262,6 @@
             position: absolute;
             z-index: 1000;
             top: 110%;
-            /* Posicionado debajo para móviles */
             left: 50%;
             transform: translateX(-50%);
             opacity: 0;
@@ -184,7 +277,6 @@
             content: "";
             position: absolute;
             bottom: 100%;
-            /* Flecha apuntando arriba */
             left: 50%;
             margin-left: -5px;
             border-width: 5px;
@@ -204,16 +296,16 @@
         }
 
         .menu-card {
-            background: white;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-card);
             padding: 25px 20px;
             text-align: center;
             cursor: pointer;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
-            transition: 0.2s;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .menu-card:active {
@@ -236,19 +328,20 @@
         }
 
         .menu-title {
-            font-size: 1.1rem;
-            font-weight: 900;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 800;
             color: var(--primary-dark);
             text-transform: uppercase;
         }
 
         .btn-manual-menu {
-            margin-top: 40px;
+            margin-top: 32px;
             width: 100%;
-            padding: 16px;
-            background: #f8fafc;
+            padding: 15px;
+            background: var(--surface);
             border: 1px solid var(--border);
-            color: #334155;
+            color: var(--text-secondary);
             font-weight: 700;
             border-radius: 12px;
             cursor: pointer;
@@ -257,15 +350,18 @@
             align-items: center;
             gap: 8px;
             text-decoration: none;
+            box-shadow: var(--shadow-xs);
         }
 
         .btn-logout-menu {
-            margin-top: 20px;
+            margin-top: 14px;
             width: 100%;
-            padding: 16px;
-            background: white;
-            border: 1px solid #fee2e2;
+            padding: 15px;
+            background: var(--surface);
+            border: 1px solid #fecaca;
             color: #ef4444;
+            font-family: inherit;
+            font-size: 0.95rem;
             font-weight: 700;
             border-radius: 12px;
             cursor: pointer;
@@ -274,26 +370,25 @@
             gap: 8px;
         }
 
-        /* --- LISTAS --- */
         .nav-back {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             cursor: pointer;
+            font-family: inherit;
             font-weight: 700;
             color: var(--text-gray);
             background: none;
             border: none;
-            font-size: 1rem;
-            padding: 10px 0;
+            font-size: 0.98rem;
+            padding: 8px 0;
         }
 
-        /* Responsive Grid para listas (Landscape Mobile) */
         .responsive-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 15px;
+            gap: 14px;
         }
 
         @media (orientation: landscape) and (max-height: 600px) {
@@ -303,11 +398,12 @@
         }
 
         .order-card {
-            background: white;
-            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
             padding: 20px;
             margin-bottom: 0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            box-shadow: var(--shadow-sm);
             border-left: 5px solid var(--primary);
             cursor: pointer;
             transition: 0.2s;
@@ -326,16 +422,17 @@
         }
 
         .oc-number {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 800;
             color: #1e293b;
         }
 
         .oc-badge {
-            background: #e0f2fe;
+            background: var(--bg-light);
             color: var(--primary-dark);
+            border: 1px solid var(--acento-borde);
             padding: 4px 10px;
-            border-radius: 6px;
+            border-radius: 999px;
             font-weight: 700;
             font-size: 0.75rem;
         }
@@ -343,26 +440,27 @@
         .p-bar {
             height: 8px;
             background: #e2e8f0;
-            border-radius: 4px;
+            border-radius: 999px;
             overflow: hidden;
-            margin-top: 5px;
+            margin-top: 6px;
         }
 
         .p-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--success), #27ae60);
+            background: linear-gradient(90deg, var(--success), #059669);
             transition: width 0.4s ease;
         }
 
         .item-row {
             display: flex;
             align-items: center;
-            background: white;
+            background: var(--surface);
+            border: 1px solid var(--border);
             padding: 15px;
-            border-radius: 12px;
+            border-radius: 14px;
             gap: 15px;
             border-left: 4px solid transparent;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            box-shadow: var(--shadow-xs);
             cursor: pointer;
         }
 
@@ -392,9 +490,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 900;
-            border: 1px solid var(--border);
+            border: 1px solid var(--acento-borde);
             flex-shrink: 0;
         }
 
@@ -408,7 +506,7 @@
             font-weight: 700;
             color: #334155;
             word-break: break-word;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         .id-code {
@@ -416,126 +514,341 @@
             color: var(--text-gray);
             font-weight: 600;
             margin-bottom: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 
-        /* --- MODAL TRABAJO (PICKING) THUMB-ZONE OPTIMIZED --- */
-       /* --- MODAL TRABAJO (PICKING) THUMB-ZONE OPTIMIZED --- */
+        /* ========================================================================= */
+        /* MODAL TRABAJO (PICKING) Y VISOR WEBRTC DIRECTO (EXCLUSIVO 1D)             */
+        /* ========================================================================= */
         .modal-wrap {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.98);
-            z-index: 2000; /* Elevado para sobreponerse a la cabecera (1050) */
+            background: rgba(15, 23, 42, 0.92);
+            z-index: 2000;
             display: none;
             justify-content: center;
             align-items: flex-end;
-            /* Mobile bottom sheet feel */
             backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
         }
 
         .picking-sheet {
             width: 100%;
             max-width: 600px;
+            height: 100vh;
             height: 100dvh;
             background: white;
             display: flex;
             flex-direction: column;
             position: relative;
-            animation: slideUp 0.3s ease-out;
+            animation: slideUp 0.25s ease-out;
         }
 
         @keyframes slideUp {
-            from {
-                transform: translateY(100%);
-            }
-
-            to {
-                transform: translateY(0);
-            }
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
         }
 
         @keyframes pulseAlert {
-            0% {
-                transform: scale(1);
-                opacity: 1;
-            }
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.82; }
+        }
 
-            50% {
-                transform: scale(1.1);
-                opacity: 0.8;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+        @keyframes laserSweep {
+            0%, 100% { top: 46%; opacity: 0.65; }
+            50% { top: 54%; opacity: 1; }
         }
 
         .btn-close-modal {
             position: absolute;
-            top: 15px;
-            right: 15px;
-            background: #f1f5f9;
+            top: 12px;
+            right: 12px;
+            background: rgba(241, 245, 249, 0.94);
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            border: none;
+            border: 1px solid #cbd5e1;
             font-weight: bold;
-            color: #64748b;
-            font-size: 1.3rem;
+            color: #334155;
+            font-size: 1.2rem;
             cursor: pointer;
-            z-index: 10;
+            z-index: 30;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .camera-container {
+            flex: 0 0 246px;
+            height: 246px;
+            min-height: 246px;
+            max-height: 246px;
+            width: 100%;
+            background: #090d16;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        #embedded-reader {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: opacity 0.25s ease;
+        }
+
+        #scanner-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: none;
+            background: #090d16;
+            cursor: pointer;
+        }
+
+        #scanner-video.mirrored-preview {
+            transform: scaleX(-1);
+        }
+
+        /* --- MIRA ÓPTICA EXCLUSIVA PARA CÓDIGOS DE BARRAS 1D --- */
+        .scanner-mira {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 268px;
+            height: 124px;
+            transform: translate(-50%, -50%);
+            border: 2.5px solid rgba(255, 255, 255, 0.88);
+            border-radius: 14px;
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.44);
+            z-index: 14;
+            pointer-events: none;
+            display: none;
+            transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .scanner-mira::before {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 14px;
+            pointer-events: none;
+            background:
+                linear-gradient(to right, #38bdf8 4px, transparent 4px) 0 0 / 22px 22px no-repeat,
+                linear-gradient(to bottom, #38bdf8 4px, transparent 4px) 0 0 / 22px 22px no-repeat,
+                linear-gradient(to left, #38bdf8 4px, transparent 4px) 100% 0 / 22px 22px no-repeat,
+                linear-gradient(to bottom, #38bdf8 4px, transparent 4px) 100% 0 / 22px 22px no-repeat,
+                linear-gradient(to right, #38bdf8 4px, transparent 4px) 0 100% / 22px 22px no-repeat,
+                linear-gradient(to top, #38bdf8 4px, transparent 4px) 0 100% / 22px 22px no-repeat,
+                linear-gradient(to left, #38bdf8 4px, transparent 4px) 100% 100% / 22px 22px no-repeat,
+                linear-gradient(to top, #38bdf8 4px, transparent 4px) 100% 100% / 22px 22px no-repeat;
+        }
+
+        .scanner-laser {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            top: 50%;
+            height: 2px;
+            background: rgba(56, 189, 248, 0.92);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
+            border-radius: 2px;
+            animation: laserSweep 1.8s ease-in-out infinite;
+        }
+
+        .scanner-status-pill {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.78);
+            color: #e2e8f0;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 16;
+            pointer-events: none;
+            white-space: nowrap;
+            display: none;
+        }
+
+        /* ESTADO VERDE — LECTURA EXITOSA */
+        .scanner-mira.success {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.36);
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow:
+                0 0 28px rgba(16, 185, 129, 0.98),
+                inset 0 0 18px rgba(16, 185, 129, 0.6),
+                0 0 0 9999px rgba(6, 78, 59, 0.52);
+        }
+
+        .scanner-mira.success .scanner-laser {
+            background: #34d399;
+            box-shadow: 0 0 12px #10b981;
+        }
+
+        /* ESTADO ROJO — LECTURA NEGATIVA / CÓDIGO INCORRECTO */
+        .scanner-mira.error {
+            border-color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.38);
+            transform: translate(-50%, -50%) scale(0.97);
+            box-shadow:
+                0 0 28px rgba(239, 68, 68, 0.98),
+                inset 0 0 18px rgba(239, 68, 68, 0.6),
+                0 0 0 9999px rgba(127, 29, 29, 0.55);
+        }
+
+        .scanner-mira.error .scanner-laser {
+            background: #f87171;
+            box-shadow: 0 0 12px #ef4444;
+        }
+
+        .cam-hw-controls {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 25;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            max-width: calc(100% - 62px);
+        }
+
+        .btn-cam-hw {
+            background: rgba(15, 23, 42, 0.78);
+            color: #f8fafc;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .btn-cam-hw.active {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #fde68a;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+        }
+
+        .btn-start-cam {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.72);
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 13px 22px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 18;
+            white-space: nowrap;
+        }
+
+        .btn-resume-cam {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 22;
+            cursor: pointer;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .btn-resume-cam span.icon {
+            font-size: 2.6rem;
+            margin-bottom: 6px;
+        }
+
+        .btn-resume-cam span.text {
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+
+        .btn-resume-cam span.sub {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-top: 4px;
         }
 
         .picking-scroll-area {
             flex: 1;
             overflow-y: auto;
-            padding: 20px;
-            padding-top: 25px;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px 20px;
             display: flex;
             flex-direction: column;
         }
 
         .picking-bottom-actions {
             background: white;
-            padding: 15px 20px;
-            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            padding: 12px 18px;
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
             border-top: 1px solid var(--border);
             box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
         }
 
         .pick-header {
-            margin-bottom: 15px;
-            padding-right: 35px;
+            margin-bottom: 12px;
+            padding-right: 10px;
         }
 
         .pick-prod {
-            font-size: 1.2rem;
-            font-weight: 900;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
             color: var(--primary-dark);
-            line-height: 1.2;
-            margin-bottom: 8px;
+            line-height: 1.25;
+            margin-bottom: 6px;
         }
 
         .pick-code-pill {
             background: #f1f5f9;
             padding: 4px 10px;
             border-radius: 6px;
-            font-family: monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             color: var(--text-gray);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
         }
 
         .pick-stats {
             display: flex;
             gap: 10px;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .stat-box {
@@ -555,7 +868,7 @@
         }
 
         .stat-val {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 900;
             color: #1e293b;
         }
@@ -564,142 +877,45 @@
             color: var(--secondary);
         }
 
-        .camera-container {
-            flex: 1;
-            background: #000;
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            margin-bottom: 15px;
-            min-height: 250px;
-        }
-
-        /* --- RESTAURACIÓN DE LA MIRA Y DESTELLO --- */
-        .scanner-mira {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border: 4px solid rgba(255, 255, 255, 0.6);
-            border-radius: 12px;
-            z-index: 10;
-            pointer-events: none;
-            display: none;
-            transition: all 0.1s ease-in-out;
-        }
-
-        .scanner-mira.success {
-            border-color: #10b981;
-            background-color: rgba(16, 185, 129, 0.4);
-            transform: translate(-50%, -50%) scale(1.05);
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.8);
-        }
-
-        #embedded-reader {
-            width: 100%;
-            height: 100%;
-            transition: opacity 0.3s ease;
-        }
-
-        .btn-start-cam {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid white;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 30px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            backdrop-filter: blur(4px);
-            z-index: 5;
-        }
-
-        .btn-start-cam:active {
-            background: rgba(255, 255, 255, 0.4);
-        }
-
-        /* Botón de reanudar inteligente (Ahorro de batería) */
-        .btn-resume-cam {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            color: white;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
-            cursor: pointer;
-            text-align: center;
-        }
-
-        .btn-resume-cam span.icon {
-            font-size: 3rem;
-            margin-bottom: 10px;
-        }
-
-        .btn-resume-cam span.text {
-            font-size: 1.2rem;
-            font-weight: 800;
-        }
-
-        .btn-resume-cam span.sub {
-            font-size: 0.85rem;
-            color: #cbd5e1;
-            margin-top: 5px;
-        }
-
         .action-area {
             background: #fff7ed;
             border-radius: 16px;
-            padding: 15px;
+            padding: 14px;
             border: 1px solid #ffedd5;
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             flex-shrink: 0;
         }
 
         .counter-big {
-            font-size: 3.5rem;
+            font-size: 3.2rem;
             font-weight: 900;
             color: var(--secondary);
             line-height: 1;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .counter-lbl {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #c2410c;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
         }
 
         .btn-finish {
             width: 100%;
             background: var(--success);
             color: white;
-            padding: 18px;
+            padding: 16px;
             border-radius: 12px;
-            font-weight: 900;
-            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 1.05rem;
             border: none;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
             transition: 0.2s;
         }
 
@@ -708,77 +924,140 @@
         }
 
         .btn-reset {
-            margin-top: 10px;
+            margin-top: 8px;
             background: #f1f5f9;
             border: 1px solid #cbd5e1;
-            padding: 12px;
+            padding: 10px;
             border-radius: 10px;
             color: #475569;
-            font-size: 0.95rem;
+            font-family: inherit;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
             width: 100%;
         }
 
-        /* Modal Verificación Final */
         .verify-sheet {
             background: white;
-            width: 90%;
-            max-width: 350px;
+            width: 92%;
+            max-width: 360px;
+            max-height: 88dvh;
+            overflow-y: auto;
             border-radius: 20px;
-            padding: 30px 20px;
+            padding: 28px 20px;
             text-align: center;
             margin: auto;
+            box-shadow: var(--shadow-lg);
         }
 
         .verify-btns {
             display: flex;
             gap: 10px;
-            margin-top: 25px;
+            margin-top: 22px;
         }
 
         .btn-v-cancel {
             flex: 1;
-            padding: 15px;
-            border: 1px solid var(--border);
+            padding: 14px;
+            border: 1.5px solid var(--border-strong);
             background: white;
             border-radius: 12px;
             font-weight: 800;
             color: #64748b;
-            font-size: 1rem;
+            font-size: 0.95rem;
         }
 
         .btn-v-confirm {
             flex: 1;
-            padding: 15px;
+            padding: 14px;
             border: none;
             background: var(--success);
             border-radius: 12px;
             font-weight: 800;
             color: white;
-            font-size: 1rem;
+            font-size: 0.95rem;
         }
 
         .hidden {
             display: none !important;
         }
 
-        /* =======================================================
-           LANDSCAPE OPTIMIZATION FOR BARCODE SCANNING
-           ======================================================= */
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)                 */
+        /* ========================================================================= */
+        .bqa-footer {
+            margin-top: auto;
+            padding: 20px 0 10px 0;
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+        }
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn-back {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .dock-btn-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .dock-btn-exit {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .dock-btn-exit:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* LANDSCAPE OPTIMIZATION FOR BARCODE SCANNING                               */
+        /* ========================================================================= */
         @media (orientation: landscape) and (max-height: 600px) {
             .picking-sheet {
                 flex-direction: row;
                 flex-wrap: wrap;
+                height: 100vh;
                 height: 100dvh;
                 overflow: hidden;
                 padding: 0;
-            }
-
-            .picking-scroll-area {
-                flex: 1;
-                height: 100dvh;
-                padding: 15px;
             }
 
             .camera-container {
@@ -786,16 +1065,24 @@
                 top: 0;
                 left: 0;
                 width: 50%;
+                height: 100vh;
                 height: 100dvh;
+                max-height: 100dvh;
                 margin: 0;
                 border-radius: 0;
+                border-bottom: none;
+                border-right: 1px solid #1e293b;
                 z-index: 1;
             }
 
             .picking-scroll-area {
+                flex: 1;
+                height: 100vh;
+                height: 100dvh;
+                padding: 15px;
                 margin-left: 50%;
                 width: 50%;
-                padding-bottom: 90px;
+                padding-bottom: 95px;
             }
 
             .picking-bottom-actions {
@@ -813,178 +1100,137 @@
             }
         }
 
-        /* =========================================
-   ESTILOS CABECERA UNIVERSAL BQA-ONE
-   ========================================= */
-        .app-header-bqa {
-            background-color: #ffffff;
-            padding: 12px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-bottom: 2px solid #e2e8f0;
-            width: 100%;
-            z-index: 1050;
-            flex-shrink: 0;
-        }
-
-        .brand-area-bqa {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .logo-bqa {
-            height: 48px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .logo-divider-bqa {
-            width: 2px;
-            height: 40px;
-            background-color: #cbd5e1;
-        }
-
-        .logo-cliente-bqa {
-            height: 48px;
-            max-width: 160px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .user-info-bqa {
-            display: flex;
-            flex-direction: column;
-            text-align: right;
-            margin-left: auto;
-            margin-right: 25px;
-        }
-
-        .user-greeting-bqa {
-            color: #015249;
-            font-weight: 800;
-            font-size: 17px;
-        }
-
-        .user-company-bqa {
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .actions-bqa {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .btn-bqa-volver {
-            background-color: #475569;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.2s;
-            white-space: nowrap;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-bqa-volver:hover {
-            background-color: #334155;
-        }
-
-        .btn-bqa-salir {
-            background-color: #ef4444;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.2s;
-            white-space: nowrap;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-bqa-salir:hover {
-            background-color: #dc2626;
-        }
-
-        /* Adaptación responsiva estricta para celular (Operador/Verificador) */
-        @media (max-width: 850px) {
-            .app-header-bqa {
-                flex-direction: column;
-                gap: 12px;
-                padding: 15px;
-                position: sticky;
-                top: 0;
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (LEY 6)                           */
+        /* ========================================================================= */
+        @media (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
             }
 
-            .user-info-bqa {
-                text-align: center;
-                margin: 0;
+            .app-header-bqa {
+                padding: 0 24px;
+            }
+
+            .logo-bqa,
+            .logo-cliente-bqa {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .logo-divider-bqa {
+                height: 36px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            .app-header-bqa {
+                padding: 8px 14px;
+                gap: 10px;
             }
 
             .brand-area-bqa {
-                justify-content: center;
-                width: 100%;
-            }
-
-            .actions-bqa {
-                width: 100%;
-                justify-content: center;
+                gap: 10px;
             }
 
             .logo-bqa,
             .logo-cliente-bqa {
                 height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .logo-divider-bqa {
+                height: 26px;
+            }
+
+            .user-info-bqa {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 155px;
+            }
+
+            .user-greeting-bqa {
+                font-size: 12.5px;
+            }
+
+            .user-company-bqa {
+                font-size: 10px;
+            }
+
+            .user-role-bqa {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .content-area {
+                padding: 18px 14px calc(96px + env(safe-area-inset-bottom, 0px)) 14px;
+            }
+
+            input,
+            select,
+            textarea,
+            #searchBox {
+                font-size: 16px !important;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
             }
         }
     </style>
 </head>
 
 <body>
+    <!-- Token CSRF sincronizado con el escudo global multi-pestaña (Ley 4) -->
+    <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% set render_nit = nit if (nit is defined and nit) else session.get('empresa_id', '') %}
+    {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+
+    <!-- BARRA SUPERIOR CORPORATIVA FULL-WIDTH BQA-ONE (LEY 6) -->
+    <header class="app-header-bqa">
+        <div class="brand-area-bqa">
+            <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="BQA-ONE" class="logo-bqa"
+                onerror="this.style.display='none'">
+
+            {% if render_nit %}
+            <div class="logo-divider-bqa" id="bqaBrandDividerOperWms"></div>
+            <img src="{{ url_for('static', filename='logo_' ~ render_nit ~ '.png') }}" alt="Cliente"
+                class="logo-cliente-bqa"
+                onerror="if(!this.dataset.triedUpper){this.dataset.triedUpper='1';this.src='{{ url_for('static', filename='logo_' ~ render_nit ~ '.PNG') }}';}else{this.style.display='none';var d=document.getElementById('bqaBrandDividerOperWms');if(d)d.style.display='none';}">
+            {% endif %}
+        </div>
+
+        <div class="user-info-bqa">
+            <span class="user-greeting-bqa">Hola {{ usuario_activo }}</span>
+            <span class="user-company-bqa">{{ empresa_activa }}</span>
+            <span class="user-role-bqa">Operador de Bodega</span>
+        </div>
+    </header>
 
     <div class="app-container">
-        <!-- BARRA SUPERIOR UNIVERSAL -->
-        <!-- BARRA SUPERIOR UNIVERSAL -->
-        <header class="app-header-bqa">
-            <div class="brand-area-bqa">
-                <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="BQA-ONE" class="logo-bqa"
-                    onerror="this.style.display='none'">
-
-                {% set render_nit = nit if nit else session.get('empresa_id', '') %}
-                {% if render_nit %}
-                <div class="logo-divider-bqa"></div>
-                <img src="{{ url_for('static', filename='logo_' ~ render_nit ~ '.PNG') }}" alt="Cliente"
-                    class="logo-cliente-bqa" onerror="this.style.display='none'">
-                {% endif %}
-            </div>
-
-            <div class="user-info-bqa">
-                <span class="user-greeting-bqa">Hola {{ usuario if usuario else session.get('nombre', 'Usuario')
-                    }}</span>
-                <span class="user-company-bqa">{{ empresa if empresa else session.get('empresa', 'Empresa') }}</span>
-            </div>
-
-           <div class="actions-bqa">
-            <a href="/hub_administracion/dashboard" class="btn-bqa-volver">⬅ Volver al Hub</a>
-            <a href="/logout" onclick="cerrarSesionInstantanea(event)" class="btn-bqa-salir">Salir</a>
-        </div>
-        </header>
 
         <div id="content-area" class="content-area">
 
             <div id="view-menu">
                 <div class="menu-welcome">
-                    <h2>Hola: {{ usuario }}</h2>
+                    <h2>Hola: {{ usuario_activo }}</h2>
                     <p style="color:var(--text-gray); font-weight:500;">Bienvenido a tu turno operativo</p>
                 </div>
 
@@ -1086,9 +1332,9 @@
                     Volver a Marcas
                 </button>
 
-                <div
+                <div id="banner-grupo-items"
                     style="background: linear-gradient(135deg, var(--secondary) 0%, #d97706 100%); color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                    <div style="font-size: 0.8rem; font-weight:700; opacity: 0.9; text-transform:uppercase;">Marca
+                    <div id="lblTipoGrupoItems" style="font-size: 0.8rem; font-weight:700; opacity: 0.9; text-transform:uppercase;">Marca
                         Actual</div>
                     <div style="font-size: 1.8rem; font-weight: 900; margin-bottom: 5px;" id="lblMarcaTitleItems">MARCA
                     </div>
@@ -1110,18 +1356,51 @@
                     <p style="font-size:1.1rem;">Módulo en construcción.</p>
                 </div>
             </div>
+
+            <footer class="bqa-footer">
+                BQA-ONE © 2026 |
+            </footer>
         </div>
     </div>
 
-    <!-- MODAL PRINCIPAL DE TRABAJO (DIVIDIDO EN SCROLL Y THUMB ZONE) -->
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="{{ url_volver_hub if url_volver_hub is defined else '/hub_administracion/dashboard' }}" class="dock-btn dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" onclick="cerrarSesionInstantanea(event)" class="dock-btn dock-btn-exit">Salir</a>
+    </nav>
+
+    <!-- MODAL PRINCIPAL DE TRABAJO (DIVIDIDO EN VISOR ÓPTICO 1D, SCROLL Y THUMB ZONE) -->
     <div id="modal-picking" class="modal-wrap">
         <div class="picking-sheet">
-            <button class="btn-close-modal" onclick="cerrarModalPicking()">✕</button>
+            <button type="button" class="btn-close-modal" onclick="cerrarModalPicking()">✕</button>
 
-            <!-- Zona Escáner y Datos -->
+            <!-- Zona Escáner Óptico WebRTC Full-HD Exclusivo para Códigos de Barras 1D -->
             <div class="camera-container">
-                <div id="embedded-reader"></div>
-                <div id="scanner-mira" class="scanner-mira"></div> <!-- LA MIRA VISUAL -->
+                <div id="embedded-reader">
+                    <video id="scanner-video" autoplay playsinline webkit-playsinline muted onclick="reenfocarLenteCamara()"></video>
+                </div>
+
+                <!-- MIRA ÓPTICA EXCLUSIVA 1D (NEUTRO / VERDE ÉXITO / ROJO ERROR) -->
+                <div id="scanner-mira" class="scanner-mira">
+                    <div class="scanner-laser"></div>
+                </div>
+
+                <!-- Indicador discreto del motor activo y resolución -->
+                <div id="scanner-status-pill" class="scanner-status-pill">Inicializando lector 1D...</div>
+
+                <!-- Controles por Hardware: Linterna LED, Macro-Zoom y Cambio de Lente -->
+                <div class="cam-hw-controls">
+                    <button type="button" id="btn-cam-torch" class="btn-cam-hw" onclick="toggleLinternaCamara()">
+                        🔦 Luz
+                    </button>
+                    <button type="button" id="btn-cam-zoom" class="btn-cam-hw" onclick="ciclarZoomCamara()">
+                        🔍 1x
+                    </button>
+                    <button type="button" id="btn-cam-switch" class="btn-cam-hw" onclick="alternarLenteCamara()">
+                        🔄 Lente
+                    </button>
+                </div>
+
                 <div id="cam-overlay-btn" class="btn-start-cam" onclick="iniciarCamaraIncrustada()">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -1130,11 +1409,11 @@
                     ENCENDER CÁMARA
                 </div>
 
-                <!-- Botón de reanudar cuando la cámara está en modo suspensión -->
+                <!-- Botón de reanudar inteligente -->
                 <div id="cam-resume-btn" class="btn-resume-cam" onclick="reanudarCamara()">
                     <span class="icon">▶️</span>
                     <span class="text">Tocar para reanudar</span>
-                    <span class="sub">Pausado para ahorrar batería</span>
+                    <span class="sub" id="cam-resume-sub">Pausado por inactividad</span>
                 </div>
             </div>
 
@@ -1142,6 +1421,11 @@
                 <div class="pick-header">
                     <div id="pk-name" class="pick-prod">Nombre del Producto Completo</div>
                     <span id="pk-code" class="pick-code-pill">EAN / SKU</span>
+                </div>
+
+                <div id="devolucion-verif-alert" class="hidden"
+                    style="background:#fef2f2; color:#b91c1c; border:1.5px solid #fecaca; padding:10px 12px; border-radius:10px; font-size:0.84rem; font-weight:800; margin-bottom:12px; line-height:1.4;">
+                    ↩️ DEVUELTO EN VERIFICACIÓN: Completa las unidades faltantes.
                 </div>
 
                 <div class="pick-stats">
@@ -1192,9 +1476,9 @@
                     style="width: 100%; background: var(--primary); color: white; padding: 12px; border-radius: 12px; font-weight: 900; font-size: 1rem; border: none; cursor: pointer; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(0,78,146, 0.3);">⚡
                     ALISTAMIENTO MASIVO</button>
 
-                <!-- NUEVO CONTROL DUAL DE CÁMARA (AMBIDIESTRO) -->
+                <!-- CONTROL DUAL DE CÁMARA (AMBIDIESTRO) -->
                 <div style="display: flex; gap: 10px; margin-bottom: 8px;" id="btns-control-camara">
-                    <button onclick="toggleCamaraInteligente()"
+                    <button type="button" onclick="toggleCamaraInteligente()"
                         style="flex:1; background:#e0f2fe; color:#0369a1; padding:10px; border-radius:10px; border:1px solid #bae6fd; font-weight:800; cursor:pointer; font-size: 0.9rem; display:flex; justify-content:center; align-items:center; gap:8px;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
@@ -1203,7 +1487,7 @@
                             <circle cx="12" cy="13" r="4"></circle>
                         </svg> CÁM ON/OFF
                     </button>
-                    <button onclick="toggleCamaraInteligente()"
+                    <button type="button" onclick="toggleCamaraInteligente()"
                         style="flex:1; background:#e0f2fe; color:#0369a1; padding:10px; border-radius:10px; border:1px solid #bae6fd; font-weight:800; cursor:pointer; font-size: 0.9rem; display:flex; justify-content:center; align-items:center; gap:8px;">
                         CÁM ON/OFF <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
@@ -1214,22 +1498,22 @@
                     </button>
                 </div>
 
-                <button class="btn-finish" onclick="intentarTerminarItem()" style="padding: 14px;">TERMINAR
+                <button type="button" class="btn-finish" onclick="intentarTerminarItem()" style="padding: 14px;">TERMINAR
                     ITEM</button>
 
                 <div style="display: flex; gap: 10px; margin-top: 8px;" id="btns-novedades">
-                    <button onclick="declararFaltaExistencias()"
+                    <button type="button" onclick="declararFaltaExistencias()"
                         style="flex:1; background:#fee2e2; color:#b91c1c; padding:10px; border-radius:10px; border:1px solid #fecaca; font-weight:800; cursor:pointer; font-size: 0.85rem;">🚫
                         Sin Stock</button>
-                    <button onclick="declararSinEAN()"
+                    <button type="button" onclick="declararSinEAN()"
                         style="flex:1; background:#fef3c7; color:#b45309; padding:10px; border-radius:10px; border:1px solid #fde68a; font-weight:800; cursor:pointer; font-size: 0.85rem;">⚠️
                         Sin EAN</button>
-                    <button id="btn-no-bd" onclick="declararNoEnBD()" class="hidden"
+                    <button type="button" id="btn-no-bd" onclick="declararNoEnBD()" class="hidden"
                         style="flex:1; background:#f1f5f9; color:#475569; padding:10px; border-radius:10px; border:1px solid #cbd5e1; font-weight:800; cursor:pointer; font-size: 0.85rem;">⚠️
                         NO EN BD</button>
                 </div>
 
-                <button class="btn-reset" id="btn-reset-lectura" onclick="resetearConteo()"
+                <button type="button" class="btn-reset" id="btn-reset-lectura" onclick="resetearConteo()"
                     style="padding: 10px; margin-top: 8px; font-size: 0.85rem;">🔄 Resetear Conteo</button>
             </div>
         </div>
@@ -1267,25 +1551,9 @@
         </div>
     </div>
 
-    <!-- Modal Confirmación Alistamiento Masivo -->
-    <!--<div id="modal-confirm-masivo" class="modal-wrap" style="z-index: 2015;">
-        <div class="verify-sheet">
-            <div style="font-size: 3.5rem; margin-bottom: 10px;">⚡</div>
-            <h3 style="margin:0 0 10px 0; color:#1e293b; font-size:1.4rem;">Alistamiento Masivo</h3>
-            <p id="txt-confirm-masivo" style="color:#475569; line-height:1.5; font-size:1.05rem;">
-                ¿Seguro alistaste X unidades del producto Y?
-            </p>
-            <div class="verify-btns">
-                <button class="btn-v-cancel" onclick="cerrarMasivo()">No, Volver</button>
-                <button class="btn-v-confirm" style="background: var(--primary);" onclick="ejecutarMasivo()">Sí,
-                    Confirmo</button>
-            </div>
-        </div>
-    </div>-->
-
     <!-- OVERLAY BLOQUEO ANDON (PANTALLA CONGELADA) -->
     <div id="overlay-bloqueo-andon"
-        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:9999; display:none; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px; backdrop-filter:blur(8px);">
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.95); z-index:9999; display:none; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);">
         <div style="font-size:5rem; margin-bottom:20px; animation: pulseAlert 1.5s infinite;">🚨</div>
         <h2 style="color:#f87171; font-size:2rem; margin:0 0 15px 0;">OPERACIÓN DETENIDA</h2>
         <p style="color:#cbd5e1; font-size:1.2rem; line-height:1.5;">Has reportado una novedad.<br>Tu pantalla está
@@ -1298,86 +1566,233 @@
     </div>
 
     <script>
-        // VARIABLES GLOBALES
+        // =========================================================================
+        // ESTADO OPERATIVO DEL MÓDULO
+        // =========================================================================
         let novedadPendiente = null;
         let idSupervisorAutorizado = null;
 
-        let ordenActual = null, marcaActual = null, listaItems = [], itemActivo = null, scanner = null;
+        let ordenActual = null, marcaActual = null, listaItems = [], itemActivo = null;
         let lastScanTime = 0;
-        let audioCtx = null;
         let wakeLock = null;
-        let sleepTimer = null;
 
-        const observerCamara = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                mutation.addedNodes.forEach((node) => {
-                    if (node.tagName && node.tagName.toUpperCase() === 'VIDEO') {
-                        node.setAttribute('playsinline', 'true');
-                        node.setAttribute('webkit-playsinline', 'true');
-                        node.setAttribute('muted', 'true');
-                        node.muted = true;
-                    }
-                });
-            });
-        });
-        observerCamara.observe(document.body, { childList: true, subtree: true });
+        const CLAVE_GRUPO_NO_BD = 'NO EN BASE DE DATOS';
 
-        function cerrarSesionInstantanea(e) {
-            if (e) e.preventDefault();
-            fetch('/api/bodegas/offline', { method: 'POST' })
-                .then(() => { window.location.href = '/logout'; })
-                .catch(() => { window.location.href = '/logout'; });
+        function esItemSinCatalogarOSinCodigo(item) {
+            if (!item) return false;
+            const m = String(item.marca || '').trim().toUpperCase();
+            const cod = String(item.codigo_producto || '').trim().toUpperCase();
+            return m === 'NO EN BASE DE DATOS' || cod === 'SIN_CODIGO';
         }
 
-        async function requestWakeLock() {
+        function obtenerClaveGrupoRuta(item) {
+            if (esItemSinCatalogarOSinCodigo(item)) return CLAVE_GRUPO_NO_BD;
+            return String(item && item.marca ? item.marca : 'GENÉRICO').trim() || 'GENÉRICO';
+        }
+
+        // Perfil energético inteligente (Móvil: 45s pausa / 90s apagado | PC: 60s pausa / 120s apagado)
+        const ES_DISPOSITIVO_MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+            || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+        const TIEMPO_PAUSA_MS = ES_DISPOSITIVO_MOVIL ? 45000 : 60000;
+        const TIEMPO_APAGADO_SENSOR_MS = ES_DISPOSITIVO_MOVIL ? 90000 : 120000;
+
+        // Estado del Motor Óptico WebRTC Exclusivo 1D
+        let activeMediaStream = null;
+        let activeVideoTrack = null;
+        let camaraEnTransicion = false;
+        let camaraPausada = false;
+        let camaraOperacionToken = 0;
+        let decodeLoopTimer = null;
+        let decodePassCounter = 0;
+        let decoderBusy = false;
+
+        // Lienzos reutilizables (ROI, rotación 90° y micro-rejilla de actividad visual)
+        let roiCanvas = null;
+        let roiCtx = null;
+        let rotCanvas = null;
+        let rotCtx = null;
+        let motionCanvas = null;
+        let motionCtx = null;
+        let motionPrevGrid = null;
+        let lastMotionRenewTs = 0;
+
+        let modoFacingPreferido = (function () {
             try {
-                if ('wakeLock' in navigator) {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                }
-            } catch (err) {
-                console.error(`Wake Lock error: ${err.name}, ${err.message}`);
-            }
+                const llave = ES_DISPOSITIVO_MOVIL ? 'bqa_wms_cam_facing_mob' : 'bqa_wms_cam_facing_pc';
+                const saved = localStorage.getItem(llave);
+                if (saved === 'user' || saved === 'environment') return saved;
+            } catch (_) {}
+            return ES_DISPOSITIVO_MOVIL ? 'environment' : 'user';
+        })();
+
+        let listaCamarasVideo = [];
+        let indiceCamaraVideo = -1;
+        let torchDisponible = false;
+        let torchActivo = false;
+        let nivelesZoomDisponibles = [1];
+        let indiceZoomActual = 0;
+        let sleepTimerPause = null;
+        let sleepTimerDeepOff = null;
+        let miraFlashTimer = null;
+
+        // Caché singleton del motor decodificador 1D + co-procesador WASM/JS
+        let decoderEnginePromise = null;
+        let decoderEngineObj = null;
+        let ultimoCandidatoQuagga = '';
+
+        // Motor de Audio Industrial de Alto Volumen (Android, Apple iOS Safari y PC)
+        let audioCtx = null;
+        let audioMasterGain = null;
+        let audioCompressor = null;
+        let audioDesbloqueado = false;
+
+        function obtenerCsrfToken() {
+            const el = document.getElementById('csrf_token')
+                || document.getElementById('csrf_token_global')
+                || document.querySelector('input[name="csrf_token"]');
+            return el ? el.value : '';
         }
 
-        function releaseWakeLock() {
-            if (wakeLock !== null) {
-                wakeLock.release().then(() => {
-                    wakeLock = null;
-                });
-            }
-        }
-
+        // =========================================================================
+        // MOTOR DE AUDIO INDUSTRIAL DE ALTO VOLUMEN (ANDROID, APPLE iOS SAFARI Y PC)
+        // =========================================================================
         function initAudio() {
             try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!audioCtx && AudioContext) {
-                    audioCtx = new AudioContext();
+                if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                    try { navigator.audioSession.type = 'playback'; } catch (_) {}
                 }
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume();
+
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+
+                if (!audioCtx) {
+                    audioCtx = new AudioCtx();
+                    audioCompressor = audioCtx.createDynamicsCompressor();
+                    audioCompressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+                    audioCompressor.knee.setValueAtTime(12, audioCtx.currentTime);
+                    audioCompressor.ratio.setValueAtTime(10, audioCtx.currentTime);
+                    audioCompressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
+                    audioCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+                    audioMasterGain = audioCtx.createGain();
+                    audioMasterGain.gain.setValueAtTime(1.45, audioCtx.currentTime);
+
+                    audioCompressor.connect(audioMasterGain);
+                    audioMasterGain.connect(audioCtx.destination);
                 }
-            } catch (e) { console.error("Audio init error", e); }
+
+                if (audioCtx.state !== 'running') {
+                    audioCtx.resume().catch(() => {});
+                }
+
+                if (!audioDesbloqueado && audioCtx) {
+                    const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = silentBuf;
+                    src.connect(audioCtx.destination);
+                    src.start(0);
+                    audioDesbloqueado = true;
+                }
+            } catch (e) {
+                console.warn("Aviso inicializando Web Audio:", e);
+            }
         }
+
+        ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(evtName => {
+            document.addEventListener(evtName, initAudio, { passive: true });
+        });
 
         function playBeep(isSuccess = true) {
             try {
-                if (navigator.vibrate) {
-                    navigator.vibrate(isSuccess ? 150 : [50, 100, 50]);
+                if (typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(isSuccess ? 120 : [130, 70, 190]);
                 }
 
-                if (audioCtx) {
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-                    const oscillator = audioCtx.createOscillator();
-                    const gainNode = audioCtx.createGain();
-                    oscillator.type = isSuccess ? 'square' : 'sawtooth';
-                    oscillator.frequency.setValueAtTime(isSuccess ? 1800 : 300, audioCtx.currentTime);
-                    gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
-                    oscillator.connect(gainNode);
-                    gainNode.connect(audioCtx.destination);
-                    oscillator.start();
-                    oscillator.stop(audioCtx.currentTime + (isSuccess ? 0.2 : 0.4));
+                initAudio();
+                if (!audioCtx || !audioCompressor) return;
+
+                const dispararOsciladores = () => {
+                    const t0 = audioCtx.currentTime;
+
+                    if (isSuccess) {
+                        const osc1 = audioCtx.createOscillator();
+                        const osc2 = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+
+                        osc1.type = 'square';
+                        osc2.type = 'triangle';
+                        osc1.frequency.setValueAtTime(2450, t0);
+                        osc1.frequency.setValueAtTime(2850, t0 + 0.07);
+                        osc2.frequency.setValueAtTime(2450, t0);
+                        osc2.frequency.setValueAtTime(2850, t0 + 0.07);
+
+                        gain.gain.setValueAtTime(0.95, t0);
+                        gain.gain.exponentialRampToValueAtTime(0.01, t0 + 0.18);
+
+                        osc1.connect(gain);
+                        osc2.connect(gain);
+                        gain.connect(audioCompressor);
+
+                        osc1.start(t0);
+                        osc2.start(t0);
+                        osc1.stop(t0 + 0.18);
+                        osc2.stop(t0 + 0.18);
+                    } else {
+                        const tonos = [
+                            { freq: 880, ini: 0.00, dur: 0.14 },
+                            { freq: 620, ini: 0.19, dur: 0.21 }
+                        ];
+                        tonos.forEach(seg => {
+                            const oscA = audioCtx.createOscillator();
+                            const oscB = audioCtx.createOscillator();
+                            const gainErr = audioCtx.createGain();
+
+                            oscA.type = 'sawtooth';
+                            oscB.type = 'square';
+                            oscA.frequency.setValueAtTime(seg.freq, t0 + seg.ini);
+                            oscB.frequency.setValueAtTime(seg.freq, t0 + seg.ini);
+
+                            gainErr.gain.setValueAtTime(0.98, t0 + seg.ini);
+                            gainErr.gain.exponentialRampToValueAtTime(0.02, t0 + seg.ini + seg.dur);
+
+                            oscA.connect(gainErr);
+                            oscB.connect(gainErr);
+                            gainErr.connect(audioCompressor);
+
+                            oscA.start(t0 + seg.ini);
+                            oscB.start(t0 + seg.ini);
+                            oscA.stop(t0 + seg.ini + seg.dur);
+                            oscB.stop(t0 + seg.ini + seg.dur);
+                        });
+                    }
+                };
+
+                if (audioCtx.state === 'running') {
+                    dispararOsciladores();
+                } else {
+                    audioCtx.resume().then(dispararOsciladores).catch(() => {});
                 }
-            } catch (e) { console.log("Audio play error", e); }
+            } catch (e) {
+                console.warn("Error reproduciendo pito:", e);
+            }
+        }
+
+        // =========================================================================
+        // FEEDBACK VISUAL DE LA MIRA (VERDE ÉXITO / ROJO ERROR)
+        // =========================================================================
+        function destellarMira(esExito) {
+            const mira = document.getElementById('scanner-mira');
+            if (!mira) return;
+
+            clearTimeout(miraFlashTimer);
+            mira.style.display = 'block';
+            mira.classList.remove('success', 'error');
+            void mira.offsetWidth;
+            mira.classList.add(esExito ? 'success' : 'error');
+
+            miraFlashTimer = setTimeout(() => {
+                mira.classList.remove('success', 'error');
+            }, esExito ? 420 : 680);
         }
 
         function mostrarToastError(mensaje) {
@@ -1389,65 +1804,1334 @@
                 toast.style.bottom = '120px';
                 toast.style.left = '50%';
                 toast.style.transform = 'translateX(-50%)';
-                toast.style.background = 'rgba(225, 29, 72, 0.95)';
+                toast.style.background = 'rgba(220, 38, 38, 0.96)';
                 toast.style.color = 'white';
-                toast.style.padding = '12px 24px';
+                toast.style.padding = '12px 22px';
                 toast.style.borderRadius = '30px';
-                toast.style.fontWeight = '900';
-                toast.style.fontSize = '1.1rem';
+                toast.style.fontWeight = '800';
+                toast.style.fontSize = '0.95rem';
                 toast.style.zIndex = '9999';
-                toast.style.boxShadow = '0 10px 25px rgba(225, 29, 72, 0.5)';
-                toast.style.transition = 'opacity 0.3s ease';
+                toast.style.maxWidth = '92vw';
+                toast.style.textAlign = 'center';
+                toast.style.boxShadow = '0 10px 25px rgba(220, 38, 38, 0.5)';
+                toast.style.transition = 'opacity 0.25s ease';
                 toast.style.backdropFilter = 'blur(4px)';
+                toast.style.webkitBackdropFilter = 'blur(4px)';
                 toast.style.pointerEvents = 'none';
                 document.body.appendChild(toast);
             }
-            toast.innerHTML = '❌ ' + mensaje;
+            toast.textContent = '❌ ' + mensaje;
             toast.style.opacity = '1';
 
-            const mira = document.getElementById('scanner-mira');
-            if (mira) {
-                mira.style.borderColor = '#e11d48';
-                mira.style.backgroundColor = 'rgba(225, 29, 72, 0.4)';
-                mira.style.boxShadow = '0 0 20px rgba(225, 29, 72, 0.8)';
-                setTimeout(() => {
-                    mira.style.borderColor = 'rgba(255,255,255,0.6)';
-                    mira.style.backgroundColor = 'transparent';
-                    mira.style.boxShadow = 'none';
-                }, 500);
+            destellarMira(false);
+
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+        }
+
+        // Validación matemática GS1 Módulo-10 para EAN-8, UPC-A (12), EAN-13 y GTIN-14
+        function esChecksumGS1Valido(codigoRaw) {
+            const s = String(codigoRaw || '').trim();
+            if (!/^\d+$/.test(s)) return true;
+            const len = s.length;
+            if (len !== 8 && len !== 12 && len !== 13 && len !== 14) return true;
+            let suma = 0;
+            for (let i = len - 2, pos = 0; i >= 0; i--, pos++) {
+                const dig = s.charCodeAt(i) - 48;
+                suma += (pos % 2 === 0) ? (dig * 3) : dig;
+            }
+            const dvEsperado = (10 - (suma % 10)) % 10;
+            const dvReal = s.charCodeAt(len - 1) - 48;
+            return dvEsperado === dvReal;
+        }
+
+        // Comparación robusta de códigos 1D (equivalencia UPC-A 12 <-> EAN-13 <-> GTIN-14 y cruce EAN/SKU)
+        function codigosCoinciden(escaneadoRaw, esperadoRaw) {
+            const esc = String(escaneadoRaw || '').replace(/[\u0000-\u001F\u007F-\u009F\s]/g, '').trim().toUpperCase();
+            const esp = String(esperadoRaw || '').replace(/[\u0000-\u001F\u007F-\u009F\s]/g, '').trim().toUpperCase();
+            if (!esc || !esp || esp === 'SIN_CODIGO') return false;
+            if (esc === esp) return true;
+            if (/^\d{12,14}$/.test(esc) && /^\d{12,14}$/.test(esp)) {
+                const escNorm = esc.replace(/^0+/, '');
+                const espNorm = esp.replace(/^0+/, '');
+                if (escNorm && escNorm === espNorm) return true;
+                if ('0' + esc === esp || '0' + esp === esc) return true;
+            }
+            return false;
+        }
+
+        function itemCoincideConCodigo(item, codigoEscaneado) {
+            if (!item || !codigoEscaneado) return false;
+            const candidatos = [item.codigo_producto, item.ean_producto, item.sku_producto];
+            for (let i = 0; i < candidatos.length; i++) {
+                if (candidatos[i] && codigosCoinciden(codigoEscaneado, candidatos[i])) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function cerrarSesionInstantanea(e) {
+            if (e) e.preventDefault();
+            detenerCamara();
+            fetch('/api/bodegas/offline', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': obtenerCsrfToken() }
+            })
+                .then(() => { window.location.href = '/logout'; })
+                .catch(() => { window.location.href = '/logout'; });
+        }
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator && !document.hidden) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.warn(`Wake Lock aviso: ${err.name}`);
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock !== null) {
+                wakeLock.release().then(() => { wakeLock = null; }).catch(() => { wakeLock = null; });
+            }
+        }
+
+        // =========================================================================
+        // AUTO-TEST SINTÉTICO REAL EAN-13 (VALIDA DECODIFICACIÓN 1D REAL)
+        // =========================================================================
+        function crearCanvasAutoTestEAN13() {
+            // Código EAN-13 válido: 7702004001235 (Dígito verificador GS1 = 5)
+            const codigoEsperado = '7702004001235';
+            const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+            const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+            const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+            const paridad7 = 'LGLGGL';
+
+            let bits = '101';
+            for (let i = 1; i <= 6; i++) {
+                const d = codigoEsperado.charCodeAt(i) - 48;
+                bits += (paridad7[i - 1] === 'L') ? L[d] : G[d];
+            }
+            bits += '01010';
+            for (let i = 7; i <= 12; i++) {
+                const d = codigoEsperado.charCodeAt(i) - 48;
+                bits += R[d];
+            }
+            bits += '101';
+
+            const modW = 3;
+            const quiet = 12;
+            const totalW = (bits.length + quiet * 2) * modW;
+            const totalH = 110;
+            const c = document.createElement('canvas');
+            c.width = totalW;
+            c.height = totalH;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, totalW, totalH);
+            ctx.fillStyle = '#000000';
+            for (let i = 0; i < bits.length; i++) {
+                if (bits[i] === '1') {
+                    ctx.fillRect((quiet + i) * modW, 12, modW, totalH - 24);
+                }
+            }
+            return { canvas: c, expected: codigoEsperado };
+        }
+
+        // =========================================================================
+        // MOTOR DECODIFICADOR MULTI-NIVEL EXCLUSIVO 1D (SIN QR) + CO-PROCESADOR
+        //   1. Nativo Hardware (solo si decodifica el patrón EAN-13 sintético real)
+        //   2. ZXing-C++ WebAssembly (zxing-wasm con ruta .wasm explícita + LocalAverage)
+        //   3. Respaldo Puro JS calibrado (ZXing con rotación 90° + Quagga2 con ITF-14)
+        // =========================================================================
+        function conTimeoutPromesa(promesa, ms, msgError) {
+            return new Promise((resolve, reject) => {
+                const t = setTimeout(() => reject(new Error(msgError || 'Timeout')), ms);
+                promesa.then(
+                    (val) => { clearTimeout(t); resolve(val); },
+                    (err) => { clearTimeout(t); reject(err); }
+                );
+            });
+        }
+
+        function cargarScriptExterno(url, timeoutMs = 7000) {
+            return conTimeoutPromesa(new Promise((resolve, reject) => {
+                const existente = document.querySelector(`script[data-bqa-src="${url}"]`);
+                if (existente && existente.dataset.loaded === '1') return resolve();
+                const s = document.createElement('script');
+                s.src = url;
+                s.async = true;
+                s.dataset.bqaSrc = url;
+                s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+                s.onerror = () => reject(new Error('No se pudo cargar ' + url));
+                document.head.appendChild(s);
+            }), timeoutMs, 'Timeout cargando ' + url);
+        }
+
+        function rotarCanvas90(srcCanvas) {
+            if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+            if (!rotCanvas) {
+                rotCanvas = document.createElement('canvas');
+                rotCtx = rotCanvas.getContext('2d', { willReadFrequently: true });
+            }
+            rotCanvas.width = srcCanvas.height;
+            rotCanvas.height = srcCanvas.width;
+            rotCtx.save();
+            rotCtx.translate(rotCanvas.width, 0);
+            rotCtx.rotate(Math.PI / 2);
+            rotCtx.drawImage(srcCanvas, 0, 0);
+            rotCtx.restore();
+            return rotCanvas;
+        }
+
+        async function construirMotorZxingWasm(testPack) {
+            const cdns = [
+                {
+                    js: 'https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js',
+                    wasmBase: 'https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/reader/'
+                },
+                {
+                    js: 'https://unpkg.com/zxing-wasm@2.1.0/dist/iife/reader/index.js',
+                    wasmBase: 'https://unpkg.com/zxing-wasm@2.1.0/dist/reader/'
+                },
+                {
+                    js: 'https://cdn.jsdelivr.net/npm/zxing-wasm@1.2.4/dist/iife/reader/index.js',
+                    wasmBase: 'https://cdn.jsdelivr.net/npm/zxing-wasm@1.2.4/dist/reader/'
+                },
+                {
+                    js: 'https://unpkg.com/zxing-wasm@1.2.4/dist/iife/reader/index.js',
+                    wasmBase: 'https://unpkg.com/zxing-wasm@1.2.4/dist/reader/'
+                }
+            ];
+
+            for (let i = 0; i < cdns.length; i++) {
+                try {
+                    if (!window.ZXingWASM || typeof window.ZXingWASM.readBarcodesFromImageData !== 'function') {
+                        await cargarScriptExterno(cdns[i].js, 7000);
+                    }
+                    const zw = window.ZXingWASM;
+                    if (!zw || typeof zw.readBarcodesFromImageData !== 'function') continue;
+
+                    if (typeof zw.prepareZXingModule === 'function') {
+                        zw.prepareZXingModule({
+                            overrides: {
+                                locateFile: (path) => {
+                                    if (String(path).endsWith('.wasm')) {
+                                        return cdns[i].wasmBase + 'zxing_reader.wasm';
+                                    }
+                                    return cdns[i].wasmBase + path;
+                                }
+                            }
+                        });
+                    }
+
+                    const optsWasm1D = {
+                        tryHarder: true,
+                        tryRotate: true,
+                        tryInvert: true,
+                        tryDownscale: true,
+                        binarizer: 'LocalAverage',
+                        formats: ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E', 'Code128', 'Code39', 'Code93', 'Codabar', 'ITF'],
+                        maxNumberOfSymbols: 2
+                    };
+
+                    const tCtx = testPack.canvas.getContext('2d', { willReadFrequently: true });
+                    const tImg = tCtx.getImageData(0, 0, testPack.canvas.width, testPack.canvas.height);
+                    const testHits = await conTimeoutPromesa(
+                        zw.readBarcodesFromImageData(tImg, optsWasm1D),
+                        8500,
+                        'Timeout auto-test zxing-wasm'
+                    );
+                    const ok = Array.isArray(testHits) && testHits.some(h => h && String(h.text || '').trim() === testPack.expected);
+                    if (!ok) continue;
+
+                    return {
+                        nombre: 'ZXing-C++ WASM 1D',
+                        soportaVideoDirecto: false,
+                        detectSource: async (canvasEl) => {
+                            if (!canvasEl || !canvasEl.width || !canvasEl.height) return null;
+                            const ctxSrc = canvasEl.getContext('2d', { willReadFrequently: true });
+                            if (!ctxSrc) return null;
+                            const imgData = ctxSrc.getImageData(0, 0, canvasEl.width, canvasEl.height);
+                            const hits = await zw.readBarcodesFromImageData(imgData, optsWasm1D);
+                            if (Array.isArray(hits) && hits.length > 0) {
+                                for (let k = 0; k < hits.length; k++) {
+                                    const txt = hits[k] && hits[k].text ? String(hits[k].text).trim() : '';
+                                    if (txt && esChecksumGS1Valido(txt)) return txt;
+                                }
+                            }
+                            return null;
+                        }
+                    };
+                } catch (eZw) {
+                    console.warn("Aviso cargando zxing-wasm desde", cdns[i].js, eZw);
+                }
+            }
+            return null;
+        }
+
+        async function construirMotorRespaldoJS() {
+            const urlsQuagga = [
+                'https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js',
+                'https://unpkg.com/@ericblade/quagga2@1.8.4/dist/quagga.min.js'
+            ];
+            for (let q = 0; q < urlsQuagga.length && !window.Quagga; q++) {
+                try { await cargarScriptExterno(urlsQuagga[q], 6500); } catch (_) {}
             }
 
-            setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+            const urlsZxingUmd = [
+                'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',
+                'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'
+            ];
+            for (let j = 0; j < urlsZxingUmd.length && !window.ZXing; j++) {
+                try { await cargarScriptExterno(urlsZxingUmd[j], 6500); } catch (_) {}
+            }
+
+            let zxingReader = null;
+            if (window.ZXing && window.ZXing.MultiFormatReader) {
+                const Z = window.ZXing;
+                const hints = new Map();
+                hints.set(Z.DecodeHintType.TRY_HARDER, true);
+                hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
+                    Z.BarcodeFormat.EAN_13,
+                    Z.BarcodeFormat.EAN_8,
+                    Z.BarcodeFormat.UPC_A,
+                    Z.BarcodeFormat.UPC_E,
+                    Z.BarcodeFormat.CODE_128,
+                    Z.BarcodeFormat.CODE_39,
+                    Z.BarcodeFormat.CODE_93,
+                    Z.BarcodeFormat.CODABAR,
+                    Z.BarcodeFormat.ITF
+                ].filter(f => f !== undefined));
+                zxingReader = new Z.MultiFormatReader();
+                zxingReader.setHints(hints);
+            }
+
+            if (!window.Quagga && !zxingReader) return null;
+
+            const intentarZxingSobreCanvas = (canvasObj) => {
+                if (!zxingReader || !window.ZXing || !canvasObj) return null;
+                const Z = window.ZXing;
+                try {
+                    const c2d = canvasObj.getContext('2d', { willReadFrequently: true });
+                    const idata = c2d.getImageData(0, 0, canvasObj.width, canvasObj.height);
+                    const rgba = idata.data;
+                    const lenPx = canvasObj.width * canvasObj.height;
+                    const lumBytes = new Uint8ClampedArray(lenPx);
+                    for (let i = 0, p = 0; p < lenPx; i += 4, p++) {
+                        lumBytes[p] = (rgba[i] * 77 + rgba[i + 1] * 150 + rgba[i + 2] * 29) >> 8;
+                    }
+                    const lumSrc = new Z.RGBLuminanceSource(lumBytes, canvasObj.width, canvasObj.height);
+                    try {
+                        const bm1 = new Z.BinaryBitmap(new Z.HybridBinarizer(lumSrc));
+                        const r1 = zxingReader.decodeWithState(bm1);
+                        const t1 = r1 && typeof r1.getText === 'function' ? String(r1.getText()).trim() : '';
+                        if (t1 && esChecksumGS1Valido(t1)) return t1;
+                    } catch (_) {
+                    } finally {
+                        try { zxingReader.reset(); } catch (_) {}
+                    }
+                    try {
+                        const bm2 = new Z.BinaryBitmap(new Z.GlobalHistogramBinarizer(lumSrc));
+                        const r2 = zxingReader.decodeWithState(bm2);
+                        const t2 = r2 && typeof r2.getText === 'function' ? String(r2.getText()).trim() : '';
+                        if (t2 && esChecksumGS1Valido(t2)) return t2;
+                    } catch (_) {
+                    } finally {
+                        try { zxingReader.reset(); } catch (_) {}
+                    }
+                } catch (_) {}
+                return null;
+            };
+
+            return {
+                nombre: window.Quagga ? 'Quagga2 + ZXing 1D' : 'ZXing 1D JS',
+                soportaVideoDirecto: false,
+                detectSource: async (canvasEl, intentarRotacion90 = false) => {
+                    if (!canvasEl || !canvasEl.width || !canvasEl.height) return null;
+
+                    const hitZ = intentarZxingSobreCanvas(canvasEl);
+                    if (hitZ) return hitZ;
+
+                    if (intentarRotacion90) {
+                        const cRot = rotarCanvas90(canvasEl);
+                        const hitZRot = intentarZxingSobreCanvas(cRot);
+                        if (hitZRot) return hitZRot;
+                    }
+
+                    if (window.Quagga && typeof window.Quagga.decodeSingle === 'function') {
+                        const dataUrl = canvasEl.toDataURL('image/jpeg', 0.92);
+                        const ejecutarQuagga = (patchSz, locateFlag) => new Promise((resolve) => {
+                            try {
+                                window.Quagga.decodeSingle({
+                                    src: dataUrl,
+                                    numOfWorkers: 0,
+                                    locate: locateFlag,
+                                    inputStream: { size: Math.min(1280, canvasEl.width) },
+                                    locator: { patchSize: patchSz, halfSample: false },
+                                    decoder: {
+                                        readers: [
+                                            'ean_reader',
+                                            'ean_8_reader',
+                                            'upc_reader',
+                                            'upc_e_reader',
+                                            'code_128_reader',
+                                            'code_39_reader',
+                                            'i2of5_reader'
+                                        ]
+                                    }
+                                }, (res) => {
+                                    if (!res || !res.codeResult || !res.codeResult.code) return resolve(null);
+                                    const code = String(res.codeResult.code).trim();
+                                    if (!code || !esChecksumGS1Valido(code)) return resolve(null);
+
+                                    const errs = (res.codeResult.decodedCodes || [])
+                                        .filter(c => typeof c.error === 'number')
+                                        .map(c => c.error);
+                                    const avgErr = errs.length > 0
+                                        ? (errs.reduce((a, b) => a + b, 0) / errs.length)
+                                        : 0.16;
+
+                                    const esGs1ConDigitoVerificador = /^\d{8}$|^\d{12,14}$/.test(code);
+                                    if ((esGs1ConDigitoVerificador && avgErr <= 0.24) || avgErr <= 0.19) {
+                                        ultimoCandidatoQuagga = code;
+                                        return resolve(code);
+                                    }
+                                    if (avgErr <= 0.28) {
+                                        if (ultimoCandidatoQuagga === code) return resolve(code);
+                                        ultimoCandidatoQuagga = code;
+                                    }
+                                    return resolve(null);
+                                });
+                            } catch (_) {
+                                resolve(null);
+                            }
+                        });
+
+                        const hitMed = await ejecutarQuagga('medium', true);
+                        if (hitMed) return hitMed;
+                        const hitDirect = await ejecutarQuagga('small', false);
+                        if (hitDirect) return hitDirect;
+                    }
+                    return null;
+                }
+            };
+        }
+
+        async function obtenerMotorDecodificador() {
+            if (decoderEngineObj) return decoderEngineObj;
+            if (decoderEnginePromise) return decoderEnginePromise;
+
+            decoderEnginePromise = (async () => {
+                const formatos1D = [
+                    'ean_13', 'ean_8', 'upc_a', 'upc_e',
+                    'code_128', 'code_39', 'code_93', 'codabar', 'itf'
+                ];
+                const RefBarcodeDetectorNativo = window.BarcodeDetector;
+                const testPack = crearCanvasAutoTestEAN13();
+
+                let motorNativo = null;
+
+                // NIVEL 1: Detector nativo SOLO si decodifica exactamente el EAN-13 sintético real
+                if (typeof RefBarcodeDetectorNativo === 'function' && typeof RefBarcodeDetectorNativo.getSupportedFormats === 'function') {
+                    try {
+                        const fmtsSO = await RefBarcodeDetectorNativo.getSupportedFormats();
+                        const minRequeridos = ['ean_13', 'ean_8', 'code_128', 'code_39'];
+                        if (Array.isArray(fmtsSO) && minRequeridos.every(f => fmtsSO.includes(f))) {
+                            const fmtsValidos = formatos1D.filter(f => fmtsSO.includes(f));
+                            const detNativo = new RefBarcodeDetectorNativo({ formats: fmtsValidos });
+                            const resTest = await conTimeoutPromesa(detNativo.detect(testPack.canvas), 3000, 'Timeout auto-test nativo 1D');
+                            const pasoTest1D = Array.isArray(resTest) && resTest.some(r => r && String(r.rawValue || '').trim() === testPack.expected);
+                            if (pasoTest1D) {
+                                motorNativo = {
+                                    nombre: 'Nativo 1D',
+                                    soportaVideoDirecto: true,
+                                    detectSource: async (srcEl) => {
+                                        const res = await detNativo.detect(srcEl);
+                                        if (Array.isArray(res) && res.length > 0) {
+                                            for (let k = 0; k < res.length; k++) {
+                                                const raw = res[k] && res[k].rawValue ? String(res[k].rawValue).trim() : '';
+                                                if (raw && esChecksumGS1Valido(raw)) return raw;
+                                            }
+                                        }
+                                        return null;
+                                    }
+                                };
+                            }
+                        }
+                    } catch (e) {
+                        console.warn("Detector nativo no superó auto-test 1D:", e);
+                    }
+                }
+
+                // NIVEL 2: ZXing-C++ WebAssembly con ruta .wasm explícita (primario o co-procesador)
+                const motorWasm = await construirMotorZxingWasm(testPack);
+                if (motorNativo && motorWasm) {
+                    decoderEngineObj = {
+                        nombre: 'Nativo + WASM 1D',
+                        soportaVideoDirecto: true,
+                        detectSource: motorNativo.detectSource,
+                        coProcessor: motorWasm
+                    };
+                    return decoderEngineObj;
+                }
+                if (motorWasm) {
+                    decoderEngineObj = motorWasm;
+                    return decoderEngineObj;
+                }
+
+                // NIVEL 3: Respaldo JS calibrado (ZXing con rotación 90° + Quagga2 con ITF-14)
+                const motorJs = await construirMotorRespaldoJS();
+                if (motorNativo && motorJs) {
+                    decoderEngineObj = {
+                        nombre: 'Nativo + JS 1D',
+                        soportaVideoDirecto: true,
+                        detectSource: motorNativo.detectSource,
+                        coProcessor: motorJs
+                    };
+                    return decoderEngineObj;
+                }
+                if (motorNativo) {
+                    decoderEngineObj = motorNativo;
+                    return decoderEngineObj;
+                }
+                if (motorJs) {
+                    decoderEngineObj = motorJs;
+                    return decoderEngineObj;
+                }
+
+                throw new Error("No se pudo inicializar ningún motor decodificador de códigos de barras 1D.");
+            })().catch(err => {
+                decoderEnginePromise = null;
+                throw err;
+            });
+
+            return decoderEnginePromise;
+        }
+
+        // Precarga temprana en segundo plano al abrir el módulo
+        setTimeout(() => { obtenerMotorDecodificador().catch(() => {}); }, 250);
+
+        // =========================================================================
+        // PIPELINE FOTOMÉTRICO NO DESTRUCTIVO (SIN HALOS) Y DETECCIÓN DE ACTIVIDAD
+        // =========================================================================
+        function ajustarTamanoMiraVisual() {
+            const cont = document.querySelector('.camera-container');
+            const mira = document.getElementById('scanner-mira');
+            if (!cont || !mira) return { width: 268, height: 124 };
+
+            const contW = Math.max(220, cont.clientWidth || Math.min(window.innerWidth || 360, 600));
+            const contH = Math.max(180, cont.clientHeight || 246);
+
+            const targetW = Math.max(190, Math.min(Math.floor(contW * 0.82), 360));
+            const targetH = Math.max(96, Math.min(Math.floor(targetW * 0.44), Math.floor(contH * 0.60)));
+
+            mira.style.width = targetW + 'px';
+            mira.style.height = targetH + 'px';
+            return { width: targetW, height: targetH, contW, contH };
+        }
+
+        window.addEventListener('resize', () => {
+            if (activeMediaStream && !camaraPausada) ajustarTamanoMiraVisual();
+        });
+
+        // Detector ultraligero de actividad visual en el visor (renueva inactividad mientras el operario presenta un empaque)
+        function detectarActividadEnVisor(videoEl) {
+            try {
+                if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
+                const now = Date.now();
+                if (now - lastMotionRenewTs < 2500) return;
+
+                if (!motionCanvas) {
+                    motionCanvas = document.createElement('canvas');
+                    motionCanvas.width = 24;
+                    motionCanvas.height = 16;
+                    motionCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+                }
+                const sx = Math.floor(videoEl.videoWidth * 0.2);
+                const sy = Math.floor(videoEl.videoHeight * 0.2);
+                const sw = Math.floor(videoEl.videoWidth * 0.6);
+                const sh = Math.floor(videoEl.videoHeight * 0.6);
+                motionCtx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, 24, 16);
+                const data = motionCtx.getImageData(0, 0, 24, 16).data;
+                const n = 24 * 16;
+
+                if (!motionPrevGrid || motionPrevGrid.length !== n) {
+                    motionPrevGrid = new Uint8Array(n);
+                    for (let i = 0, p = 0; p < n; i += 4, p++) {
+                        motionPrevGrid[p] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+                    }
+                    return;
+                }
+
+                let diffSum = 0;
+                for (let i = 0, p = 0; p < n; i += 4, p++) {
+                    const lum = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+                    diffSum += Math.abs(lum - motionPrevGrid[p]);
+                    motionPrevGrid[p] = lum;
+                }
+
+                const avgDiff = diffSum / n;
+                if (avgDiff >= 6.5) {
+                    lastMotionRenewTs = now;
+                    iniciarTemporizadorInactividad();
+                }
+            } catch (_) {}
+        }
+
+        // Extracción limpia 1:1 sin deformación de barras (modos: 'roi_nativo', 'full_frame', 'anti_reflejo', 'macro_limpio')
+        function extraerFrameOptico1D(videoEl, modoPase) {
+            const vw = videoEl.videoWidth;
+            const vh = videoEl.videoHeight;
+            if (!vw || !vh) return null;
+
+            let sx = 0, sy = 0, sw = vw, sh = vh;
+
+            if (modoPase !== 'full_frame') {
+                const cont = document.querySelector('.camera-container');
+                const contW = (cont && cont.clientWidth > 40) ? cont.clientWidth : 360;
+                const contH = (cont && cont.clientHeight > 40) ? cont.clientHeight : 246;
+                const mira = document.getElementById('scanner-mira');
+                const miraW = (mira && mira.offsetWidth > 40) ? mira.offsetWidth : Math.floor(contW * 0.82);
+                const miraH = (mira && mira.offsetHeight > 40) ? mira.offsetHeight : Math.floor(contH * 0.56);
+
+                const scale = Math.max(contW / vw, contH / vh);
+                const rendW = vw * scale;
+                const rendH = vh * scale;
+                const offsetX = (rendW - contW) / 2;
+                const offsetY = (rendH - contH) / 2;
+
+                const padX = (modoPase === 'macro_limpio') ? 0.04 : 0.28;
+                const padY = (modoPase === 'macro_limpio') ? 0.06 : 0.22;
+
+                const miraLeft = (contW - miraW) / 2;
+                const miraTop = (contH - miraH) / 2;
+                const roiLeft = Math.max(0, miraLeft - miraW * padX);
+                const roiTop = Math.max(0, miraTop - miraH * padY);
+                const roiRight = Math.min(contW, miraLeft + miraW * (1 + padX));
+                const roiBottom = Math.min(contH, miraTop + miraH * (1 + padY));
+
+                sx = Math.max(0, Math.floor((roiLeft + offsetX) / scale));
+                sy = Math.max(0, Math.floor((roiTop + offsetY) / scale));
+                sw = Math.max(120, Math.min(vw - sx, Math.ceil((roiRight - roiLeft) / scale)));
+                sh = Math.max(80, Math.min(vh - sy, Math.ceil((roiBottom - roiTop) / scale)));
+            }
+
+            let dstW = sw;
+            let dstH = sh;
+
+            if (modoPase === 'full_frame' && sw > 1280) {
+                dstW = 1280;
+                dstH = Math.max(96, Math.round((sh / sw) * dstW));
+            } else if (modoPase === 'macro_limpio' && sw < 720) {
+                dstW = Math.min(1080, Math.round(sw * 1.5));
+                dstH = Math.max(96, Math.round((sh / sw) * dstW));
+            } else if (sw > 1440) {
+                dstW = 1440;
+                dstH = Math.max(96, Math.round((sh / sw) * dstW));
+            }
+
+            if (!roiCanvas) {
+                roiCanvas = document.createElement('canvas');
+                roiCtx = roiCanvas.getContext('2d', { willReadFrequently: true });
+            }
+            if (roiCanvas.width !== dstW || roiCanvas.height !== dstH) {
+                roiCanvas.width = dstW;
+                roiCanvas.height = dstH;
+            }
+
+            roiCtx.imageSmoothingEnabled = true;
+            roiCtx.imageSmoothingQuality = 'high';
+            roiCtx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, dstW, dstH);
+
+            // Curva fotométrica suave anti-reflejo y levantamiento de sombras (sin alterar espesores de barra)
+            if (modoPase === 'anti_reflejo') {
+                const imgData = roiCtx.getImageData(0, 0, dstW, dstH);
+                const d = imgData.data;
+                const totalPx = dstW * dstH;
+                let pMin = 255, pMax = 0;
+
+                for (let i = 0; i < d.length; i += 16) {
+                    const lum = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+                    if (lum < pMin) pMin = lum;
+                    if (lum > pMax) pMax = lum;
+                }
+
+                const lo = Math.min(pMin + 6, 110);
+                const hi = Math.max(pMax - 6, lo + 32);
+                const invSpan = 255 / (hi - lo);
+
+                for (let i = 0, p = 0; p < totalPx; i += 4, p++) {
+                    const lum = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+                    let v = (lum - lo) * invSpan;
+                    if (v < 0) v = 0;
+                    else if (v > 255) v = 255;
+                    // Compresión suave de brillos especulares y realce de contraste medio sin halos
+                    v = Math.round(Math.pow(v / 255, 0.88) * 255);
+                    d[i] = v;
+                    d[i + 1] = v;
+                    d[i + 2] = v;
+                    d[i + 3] = 255;
+                }
+                roiCtx.putImageData(imgData, 0, 0);
+            }
+
+            return roiCanvas;
+        }
+
+        function detenerBucleDecodificacion() {
+            if (decodeLoopTimer) {
+                clearTimeout(decodeLoopTimer);
+                decodeLoopTimer = null;
+            }
+        }
+
+        function programarSiguienteDecodificacion(tokenEsperado) {
+            detenerBucleDecodificacion();
+            if (tokenEsperado !== camaraOperacionToken || !activeMediaStream || camaraPausada || !itemActivo) {
+                return;
+            }
+
+            decodeLoopTimer = setTimeout(async () => {
+                if (tokenEsperado !== camaraOperacionToken || !activeMediaStream || camaraPausada || !itemActivo || document.hidden) {
+                    return;
+                }
+
+                const videoEl = document.getElementById('scanner-video');
+                if (!decoderBusy && videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && decoderEngineObj) {
+                    detectarActividadEnVisor(videoEl);
+
+                    if (Date.now() - lastScanTime >= 1150) {
+                        decoderBusy = true;
+                        decodePassCounter++;
+                        const ciclo = decodePassCounter % 4;
+
+                        try {
+                            let codigoLeido = null;
+
+                            if (ciclo === 1) {
+                                // Pase 1: ROI 1:1 a resolución nativa con margen amplio de Quiet Zone
+                                const cRoi = extraerFrameOptico1D(videoEl, 'roi_nativo');
+                                if (cRoi) {
+                                    codigoLeido = await decoderEngineObj.detectSource(cRoi, false);
+                                    if (!codigoLeido && decoderEngineObj.coProcessor) {
+                                        codigoLeido = await decoderEngineObj.coProcessor.detectSource(cRoi, false);
+                                    }
+                                }
+                            } else if (ciclo === 2) {
+                                // Pase 2: Cuadro completo (soporte multi-ángulo y rotación de 90°)
+                                if (decoderEngineObj.soportaVideoDirecto) {
+                                    try { codigoLeido = await decoderEngineObj.detectSource(videoEl); } catch (_) {}
+                                }
+                                if (!codigoLeido) {
+                                    const cFull = extraerFrameOptico1D(videoEl, 'full_frame');
+                                    if (cFull) {
+                                        const lector = decoderEngineObj.coProcessor || decoderEngineObj;
+                                        codigoLeido = await lector.detectSource(cFull, true);
+                                    }
+                                }
+                            } else if (ciclo === 3) {
+                                // Pase 3: Curva fotométrica suave anti-reflejo y levantamiento de sombras (bolsas plásticas / poca luz)
+                                const cAnti = extraerFrameOptico1D(videoEl, 'anti_reflejo');
+                                if (cAnti) {
+                                    const lector = decoderEngineObj.coProcessor || decoderEngineObj;
+                                    codigoLeido = await lector.detectSource(cAnti, false);
+                                }
+                            } else {
+                                // Pase 4: Recorte macro central limpio (etiquetas pequeñas o cámaras de foco fijo)
+                                const cMacro = extraerFrameOptico1D(videoEl, 'macro_limpio');
+                                if (cMacro) {
+                                    codigoLeido = await decoderEngineObj.detectSource(cMacro, false);
+                                    if (!codigoLeido && decoderEngineObj.coProcessor) {
+                                        codigoLeido = await decoderEngineObj.coProcessor.detectSource(cMacro, false);
+                                    }
+                                }
+                            }
+
+                            if (codigoLeido && tokenEsperado === camaraOperacionToken && !camaraPausada && itemActivo) {
+                                procesarCodigoEscaneadoOperador(codigoLeido);
+                            }
+                        } catch (_) {
+                        } finally {
+                            decoderBusy = false;
+                        }
+                    }
+                }
+
+                programarSiguienteDecodificacion(tokenEsperado);
+            }, 110);
+        }
+
+        // =========================================================================
+        // CONTROLES DE HARDWARE, RE-ENFOQUE TÁCTIL Y AHORRO ENERGÉTICO
+        // =========================================================================
+        function resetearControlesHardwareUI() {
+            torchDisponible = false;
+            torchActivo = false;
+            nivelesZoomDisponibles = [1];
+            indiceZoomActual = 0;
+
+            const btnTorch = document.getElementById('btn-cam-torch');
+            const btnZoom = document.getElementById('btn-cam-zoom');
+            const btnSwitch = document.getElementById('btn-cam-switch');
+            const statusPill = document.getElementById('scanner-status-pill');
+
+            if (btnTorch) {
+                btnTorch.style.display = 'none';
+                btnTorch.classList.remove('active');
+                btnTorch.textContent = '🔦 Luz';
+            }
+            if (btnZoom) {
+                btnZoom.style.display = 'none';
+                btnZoom.classList.remove('active');
+                btnZoom.textContent = '🔍 1x';
+            }
+            if (btnSwitch) {
+                btnSwitch.style.display = 'none';
+            }
+            if (statusPill) {
+                statusPill.style.display = 'none';
+            }
+        }
+
+        function actualizarEspejoVistaPrevia(videoEl, track) {
+            if (!videoEl) return;
+            let esFrontal = (modoFacingPreferido === 'user');
+            try {
+                if (track && typeof track.getSettings === 'function') {
+                    const st = track.getSettings() || {};
+                    if (st.facingMode === 'environment') esFrontal = false;
+                    else if (st.facingMode === 'user') esFrontal = true;
+                    else if (!ES_DISPOSITIVO_MOVIL) {
+                        const lbl = String(track.label || '');
+                        esFrontal = !/rear|back|trasera|environment/i.test(lbl);
+                    }
+                }
+            } catch (_) {}
+            videoEl.classList.toggle('mirrored-preview', esFrontal);
+        }
+
+        async function refrescarListaCamarasVideo() {
+            try {
+                if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
+                    const devs = await navigator.mediaDevices.enumerateDevices();
+                    listaCamarasVideo = devs.filter(d => d.kind === 'videoinput');
+                }
+            } catch (_) {
+                listaCamarasVideo = [];
+            }
+
+            const btnSwitch = document.getElementById('btn-cam-switch');
+            if (btnSwitch && (listaCamarasVideo.length > 1 || ES_DISPOSITIVO_MOVIL)) {
+                btnSwitch.style.display = 'inline-flex';
+                btnSwitch.textContent = modoFacingPreferido === 'user' ? '🔄 Frontal' : '🔄 Trasera';
+            }
+        }
+
+        function reenfocarLenteCamara() {
+            if (!activeVideoTrack || camaraPausada) return;
+            iniciarTemporizadorInactividad();
+            try {
+                const caps = (typeof activeVideoTrack.getCapabilities === 'function')
+                    ? (activeVideoTrack.getCapabilities() || {})
+                    : {};
+                if (Array.isArray(caps.focusMode)) {
+                    if (caps.focusMode.includes('single-shot')) {
+                        activeVideoTrack.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] })
+                            .then(() => {
+                                if (caps.focusMode.includes('continuous')) {
+                                    setTimeout(() => {
+                                        if (activeVideoTrack) {
+                                            activeVideoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                                        }
+                                    }, 450);
+                                }
+                            })
+                            .catch(() => {});
+                    } else if (caps.focusMode.includes('continuous')) {
+                        activeVideoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function configurarHardwareCamara() {
+            resetearControlesHardwareUI();
+            try {
+                refrescarListaCamarasVideo();
+
+                const videoEl = document.getElementById('scanner-video');
+                actualizarEspejoVistaPrevia(videoEl, activeVideoTrack);
+
+                if (!activeVideoTrack) return;
+                const caps = (typeof activeVideoTrack.getCapabilities === 'function')
+                    ? (activeVideoTrack.getCapabilities() || {})
+                    : {};
+
+                const adv = {};
+                if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+                if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+                if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+                if (Object.keys(adv).length > 0) {
+                    activeVideoTrack.applyConstraints({ advanced: [adv] }).catch(() => {});
+                }
+
+                if (caps.torch) {
+                    torchDisponible = true;
+                    const btnTorch = document.getElementById('btn-cam-torch');
+                    if (btnTorch) btnTorch.style.display = 'inline-flex';
+                }
+
+                if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > 1.15) {
+                    const minZ = Math.max(1, caps.zoom.min || 1);
+                    const maxZ = caps.zoom.max;
+                    nivelesZoomDisponibles = [minZ];
+                    if (maxZ >= 1.45) nivelesZoomDisponibles.push(Number(Math.min(1.5, maxZ).toFixed(1)));
+                    if (maxZ >= 2.0) nivelesZoomDisponibles.push(2.0);
+
+                    if (nivelesZoomDisponibles.length > 1) {
+                        const btnZoom = document.getElementById('btn-cam-zoom');
+                        if (btnZoom) {
+                            btnZoom.style.display = 'inline-flex';
+                            btnZoom.textContent = `🔍 ${nivelesZoomDisponibles[0]}x`;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("Capacidades extendidas de lente no disponibles:", e);
+            }
+        }
+
+        function apagarLinternaSilencioso() {
+            if (activeVideoTrack && torchDisponible && torchActivo) {
+                torchActivo = false;
+                activeVideoTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+                const btnTorch = document.getElementById('btn-cam-torch');
+                if (btnTorch) btnTorch.classList.remove('active');
+            }
+        }
+
+        function toggleLinternaCamara() {
+            if (!activeVideoTrack || !torchDisponible) return;
+            iniciarTemporizadorInactividad();
+            const nuevoEstado = !torchActivo;
+            activeVideoTrack.applyConstraints({ advanced: [{ torch: nuevoEstado }] })
+                .then(() => {
+                    torchActivo = nuevoEstado;
+                    const btnTorch = document.getElementById('btn-cam-torch');
+                    if (btnTorch) btnTorch.classList.toggle('active', torchActivo);
+                })
+                .catch(() => {});
+        }
+
+        function ciclarZoomCamara() {
+            if (!activeVideoTrack || nivelesZoomDisponibles.length <= 1) return;
+            iniciarTemporizadorInactividad();
+            indiceZoomActual = (indiceZoomActual + 1) % nivelesZoomDisponibles.length;
+            const z = nivelesZoomDisponibles[indiceZoomActual];
+            activeVideoTrack.applyConstraints({ advanced: [{ zoom: z }] })
+                .then(() => {
+                    const btnZoom = document.getElementById('btn-cam-zoom');
+                    if (btnZoom) {
+                        btnZoom.textContent = `🔍 ${z}x`;
+                        btnZoom.classList.toggle('active', z > 1);
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function alternarLenteCamara() {
+            if (!itemActivo || camaraEnTransicion) return;
+            modoFacingPreferido = (modoFacingPreferido === 'environment') ? 'user' : 'environment';
+            try {
+                const llave = ES_DISPOSITIVO_MOVIL ? 'bqa_wms_cam_facing_mob' : 'bqa_wms_cam_facing_pc';
+                localStorage.setItem(llave, modoFacingPreferido);
+            } catch (_) {}
+            if (listaCamarasVideo.length > 1) {
+                indiceCamaraVideo = (indiceCamaraVideo + 1) % listaCamarasVideo.length;
+            }
+            detenerCamara(() => {
+                iniciarCamaraIncrustada();
+            });
+        }
+
+        // =========================================================================
+        // AHORRO ENERGÉTICO INTELIGENTE (45s/90s MÓVIL | 60s/120s PC + ACTIVIDAD)
+        // =========================================================================
+        function limpiarTemporizadoresBateria() {
+            clearTimeout(sleepTimerPause);
+            clearTimeout(sleepTimerDeepOff);
         }
 
         function iniciarTemporizadorInactividad() {
-            clearTimeout(sleepTimer);
-            sleepTimer = setTimeout(pausarCamaraPorInactividad, 20000);
+            limpiarTemporizadoresBateria();
+            sleepTimerPause = setTimeout(pausarCamaraPorInactividad, TIEMPO_PAUSA_MS);
+            sleepTimerDeepOff = setTimeout(suspenderSensorProfundoPorBateria, TIEMPO_APAGADO_SENSOR_MS);
         }
 
-        function pausarCamaraPorInactividad() {
-            if (scanner) {
-                try {
-                    scanner.pause(true);
-                    document.getElementById('embedded-reader').style.opacity = '0.3';
-                    document.getElementById('scanner-mira').style.display = 'none';
-                    document.getElementById('cam-resume-btn').style.display = 'flex';
-                } catch (e) { }
+        document.addEventListener('pointerdown', (ev) => {
+            if (!activeMediaStream || camaraEnTransicion || camaraPausada) return;
+            const modal = document.getElementById('modal-picking');
+            if (modal && modal.style.display === 'flex' && modal.contains(ev.target)) {
+                iniciarTemporizadorInactividad();
             }
+        }, { passive: true });
+
+        function pausarCamaraPorInactividad() {
+            clearTimeout(sleepTimerPause);
+            detenerBucleDecodificacion();
+            apagarLinternaSilencioso();
+            if (activeMediaStream && !camaraEnTransicion) {
+                camaraPausada = true;
+                const videoEl = document.getElementById('scanner-video');
+                if (videoEl) {
+                    try { videoEl.pause(); } catch (_) {}
+                }
+                document.getElementById('embedded-reader').style.opacity = '0.3';
+                document.getElementById('scanner-mira').style.display = 'none';
+                const pill = document.getElementById('scanner-status-pill');
+                if (pill) pill.style.display = 'none';
+                const sub = document.getElementById('cam-resume-sub');
+                if (sub) sub.textContent = 'Pausado por inactividad';
+                document.getElementById('cam-resume-btn').style.display = 'flex';
+            }
+        }
+
+        function suspenderSensorProfundoPorBateria() {
+            limpiarTemporizadoresBateria();
+            if (!itemActivo || document.getElementById('modal-picking').style.display !== 'flex') return;
+            detenerCamara(() => {
+                if (!itemActivo || document.getElementById('modal-picking').style.display !== 'flex') return;
+                document.getElementById('cam-overlay-btn').style.display = 'none';
+                const sub = document.getElementById('cam-resume-sub');
+                if (sub) sub.textContent = 'Sensor apagado (0% consumo) · Toca para encender';
+                document.getElementById('cam-resume-btn').style.display = 'flex';
+            });
         }
 
         function reanudarCamara() {
-            if (scanner) {
-                try {
-                    scanner.resume();
-                    document.getElementById('embedded-reader').style.opacity = '1';
-                    document.getElementById('cam-resume-btn').style.display = 'none';
-                    document.getElementById('scanner-mira').style.display = 'block';
-                    iniciarTemporizadorInactividad();
-                } catch (e) { }
+            if (camaraEnTransicion) return;
+            initAudio();
+            if (!activeMediaStream || !activeVideoTrack || activeVideoTrack.readyState !== 'live') {
+                iniciarCamaraIncrustada();
+                return;
+            }
+            const videoEl = document.getElementById('scanner-video');
+            camaraPausada = false;
+            motionPrevGrid = null;
+            if (videoEl) {
+                videoEl.play().catch(() => {});
+            }
+            document.getElementById('embedded-reader').style.opacity = '1';
+            document.getElementById('cam-resume-btn').style.display = 'none';
+            ajustarTamanoMiraVisual();
+            const mira = document.getElementById('scanner-mira');
+            if (mira) {
+                mira.classList.remove('success', 'error');
+                mira.style.display = 'block';
+            }
+            const pill = document.getElementById('scanner-status-pill');
+            if (pill) pill.style.display = 'block';
+            iniciarTemporizadorInactividad();
+
+            const tokenVigente = camaraOperacionToken;
+            if (decoderEngineObj) {
+                programarSiguienteDecodificacion(tokenVigente);
+            } else {
+                obtenerMotorDecodificador()
+                    .then(() => programarSiguienteDecodificacion(tokenVigente))
+                    .catch(() => {});
             }
         }
 
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (activeMediaStream) {
+                    suspenderSensorProfundoPorBateria();
+                }
+                releaseWakeLock();
+            } else if (itemActivo && document.getElementById('modal-picking').style.display === 'flex') {
+                requestWakeLock();
+            }
+        });
+
+        // =========================================================================
+        // ARRANQUE WEBRTC FULL-HD (PRIORIDAD LENTE PRINCIPAL AUTOFOCO)
+        // =========================================================================
+        async function seleccionarDeviceIdTraseroPrincipal() {
+            try {
+                if (!ES_DISPOSITIVO_MOVIL || modoFacingPreferido !== 'environment') return null;
+                if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') return null;
+                const devs = await navigator.mediaDevices.enumerateDevices();
+                const cams = devs.filter(d => d.kind === 'videoinput' && d.deviceId);
+                if (cams.length <= 1) return null;
+
+                const traseras = cams.filter(c => /back|rear|environment|trasera/i.test(c.label || ''));
+                const candidatas = traseras.length > 0 ? traseras : cams;
+                const principal = candidatas.find(c => !/ultra|wide|0\.5|macro|depth|tele/i.test(c.label || ''));
+                return principal ? principal.deviceId : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function abrirStreamWebRTC() {
+            const md = navigator.mediaDevices;
+            const resFullHd = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 30 } };
+            const resHd = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } };
+
+            const facingPrimario = modoFacingPreferido === 'user' ? 'user' : 'environment';
+            const facingSecundario = facingPrimario === 'environment' ? 'user' : 'environment';
+
+            const candidatos = [];
+
+            if (indiceCamaraVideo >= 0 && listaCamarasVideo[indiceCamaraVideo]) {
+                const devId = listaCamarasVideo[indiceCamaraVideo].deviceId;
+                candidatos.push({ audio: false, video: Object.assign({ deviceId: { exact: devId } }, resFullHd) });
+                candidatos.push({ audio: false, video: Object.assign({ deviceId: { exact: devId } }, resHd) });
+            } else {
+                const devPrincipal = await seleccionarDeviceIdTraseroPrincipal();
+                if (devPrincipal) {
+                    candidatos.push({ audio: false, video: Object.assign({ deviceId: { exact: devPrincipal } }, resFullHd) });
+                    candidatos.push({ audio: false, video: Object.assign({ deviceId: { exact: devPrincipal } }, resHd) });
+                }
+            }
+
+            candidatos.push({ audio: false, video: Object.assign({ facingMode: { ideal: facingPrimario } }, resFullHd) });
+            candidatos.push({ audio: false, video: Object.assign({ facingMode: { ideal: facingPrimario } }, resHd) });
+            candidatos.push({ audio: false, video: { facingMode: { ideal: facingPrimario } } });
+            candidatos.push({ audio: false, video: { facingMode: { ideal: facingSecundario } } });
+            candidatos.push({ audio: false, video: true });
+
+            let ultimoError = null;
+            for (let i = 0; i < candidatos.length; i++) {
+                try {
+                    return await md.getUserMedia(candidatos[i]);
+                } catch (err) {
+                    ultimoError = err;
+                }
+            }
+            throw ultimoError || new Error("No se pudo acceder a ninguna cámara disponible.");
+        }
+
+        function procesarCodigoEscaneadoOperador(decodedText) {
+            if (!itemActivo) return;
+            iniciarTemporizadorInactividad();
+
+            const now = Date.now();
+            if (now - lastScanTime < 1200) return;
+            lastScanTime = now;
+
+            const limpio = String(decodedText || '').trim();
+
+            if (itemCoincideConCodigo(itemActivo, limpio)) {
+                playBeep(true);
+                destellarMira(true);
+
+                if (itemActivo.req_cajas > 0 && itemActivo.act_cajas < itemActivo.req_cajas) {
+                    itemActivo.act_cajas++;
+                    const elCajas = document.getElementById('pk-count-cajas');
+                    elCajas.textContent = itemActivo.act_cajas;
+                    elCajas.style.color = '#10b981';
+                    setTimeout(() => { elCajas.style.color = '#0284c7'; }, 320);
+                } else if (itemActivo.req_unidades > 0 && itemActivo.act_unidades < itemActivo.req_unidades) {
+                    itemActivo.act_unidades++;
+                    const elUnid = document.getElementById('pk-count-unidades');
+                    elUnid.textContent = itemActivo.act_unidades;
+                    elUnid.style.color = '#10b981';
+                    setTimeout(() => { elUnid.style.color = '#be185d'; }, 320);
+                }
+
+                evaluarBotonTerminar();
+
+                if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
+                    setTimeout(() => {
+                        if (itemActivo && itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
+                            document.getElementById('embedded-reader').style.opacity = '0.5';
+                            detenerCamara();
+                        }
+                    }, 420);
+                }
+            } else {
+                playBeep(false);
+                mostrarToastError(`Leído: ${limpio} · Esperado: ${itemActivo.ean_producto || itemActivo.codigo_producto}`);
+            }
+        }
+
+        async function iniciarCamaraIncrustada() {
+            if (!itemActivo || camaraEnTransicion) return;
+
+            initAudio();
+
+            if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
+                alert("⚠️ Este ítem ya está completo. Presiona 'Terminar Ítem'.");
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert("⚠️ El navegador bloqueó la cámara porque el sitio se abrió por HTTP en red local. Use HTTPS o localhost.");
+                document.getElementById('cam-overlay-btn').style.display = 'flex';
+                return;
+            }
+
+            if (activeMediaStream) {
+                detenerCamara(() => { iniciarCamaraIncrustada(); });
+                return;
+            }
+
+            const tokenActual = ++camaraOperacionToken;
+            camaraEnTransicion = true;
+            camaraPausada = false;
+            decodePassCounter = 0;
+            motionPrevGrid = null;
+            ultimoCandidatoQuagga = '';
+
+            document.getElementById('cam-overlay-btn').style.display = 'none';
+            document.getElementById('cam-resume-btn').style.display = 'none';
+            document.getElementById('embedded-reader').style.opacity = '1';
+
+            const statusPill = document.getElementById('scanner-status-pill');
+            if (statusPill) {
+                statusPill.textContent = '⏳ Abriendo lente Full-HD...';
+                statusPill.style.display = 'block';
+            }
+
+            try {
+                const promesaMotor = obtenerMotorDecodificador();
+                const stream = await abrirStreamWebRTC();
+
+                if (tokenActual !== camaraOperacionToken || !itemActivo) {
+                    stream.getTracks().forEach(t => t.stop());
+                    camaraEnTransicion = false;
+                    return;
+                }
+
+                activeMediaStream = stream;
+                const videoTracks = stream.getVideoTracks();
+                activeVideoTrack = (videoTracks && videoTracks.length > 0) ? videoTracks[0] : null;
+
+                const videoEl = document.getElementById('scanner-video');
+                videoEl.setAttribute('playsinline', '');
+                videoEl.setAttribute('webkit-playsinline', '');
+                videoEl.setAttribute('muted', '');
+                videoEl.setAttribute('autoplay', '');
+                videoEl.playsInline = true;
+                videoEl.muted = true;
+                videoEl.srcObject = stream;
+                videoEl.style.display = 'block';
+
+                await new Promise((resolve) => {
+                    if (videoEl.readyState >= 1 && videoEl.videoWidth > 0) return resolve();
+                    const done = () => {
+                        videoEl.removeEventListener('loadedmetadata', done);
+                        resolve();
+                    };
+                    videoEl.addEventListener('loadedmetadata', done);
+                    setTimeout(done, 1500);
+                });
+
+                try { await videoEl.play(); } catch (_) {}
+
+                if (tokenActual !== camaraOperacionToken || !itemActivo) {
+                    detenerCamara();
+                    return;
+                }
+
+                ajustarTamanoMiraVisual();
+                const mira = document.getElementById('scanner-mira');
+                if (mira) {
+                    mira.classList.remove('success', 'error');
+                    mira.style.display = 'block';
+                }
+
+                configurarHardwareCamara();
+                camaraEnTransicion = false;
+
+                const resTxt = (videoEl.videoWidth && videoEl.videoHeight)
+                    ? `${videoEl.videoWidth}×${videoEl.videoHeight}`
+                    : 'HD';
+
+                if (statusPill) {
+                    statusPill.textContent = `⏳ Activando lector 1D · ${resTxt}`;
+                    statusPill.style.display = 'block';
+                }
+
+                const motor = await promesaMotor;
+                if (tokenActual !== camaraOperacionToken || !activeMediaStream || !itemActivo) {
+                    return;
+                }
+
+                if (statusPill && !camaraPausada) {
+                    statusPill.textContent = `⚡ ${motor.nombre} · ${resTxt}`;
+                    statusPill.style.display = 'block';
+                }
+
+                // El temporizador de inactividad inicia únicamente con el motor 1D operativo
+                iniciarTemporizadorInactividad();
+                programarSiguienteDecodificacion(tokenActual);
+            } catch (err) {
+                camaraEnTransicion = false;
+                console.error("Error iniciando escáner WebRTC:", err);
+                detenerCamara();
+                alert("Error al iniciar cámara: " + (err && err.message ? err.message : (err || "Verifique permisos de cámara en el navegador.")));
+                document.getElementById('cam-overlay-btn').style.display = 'flex';
+            }
+        }
+
+        function detenerCamara(callback) {
+            camaraOperacionToken++;
+            detenerBucleDecodificacion();
+            limpiarTemporizadoresBateria();
+            clearTimeout(miraFlashTimer);
+            apagarLinternaSilencioso();
+            resetearControlesHardwareUI();
+
+            if (activeMediaStream) {
+                try {
+                    activeMediaStream.getTracks().forEach(track => track.stop());
+                } catch (_) {}
+                activeMediaStream = null;
+            }
+            activeVideoTrack = null;
+
+            const videoEl = document.getElementById('scanner-video');
+            if (videoEl) {
+                try {
+                    videoEl.pause();
+                    if (videoEl.srcObject && typeof videoEl.srcObject.getTracks === 'function') {
+                        videoEl.srcObject.getTracks().forEach(track => track.stop());
+                    }
+                    videoEl.srcObject = null;
+                } catch (_) {}
+                videoEl.classList.remove('mirrored-preview');
+                videoEl.style.display = 'none';
+            }
+
+            if (window.localStream && window.localStream.getTracks) {
+                window.localStream.getTracks().forEach(track => track.stop());
+            }
+
+            camaraPausada = false;
+            camaraEnTransicion = false;
+            decoderBusy = false;
+            motionPrevGrid = null;
+
+            const mira = document.getElementById('scanner-mira');
+            if (mira) {
+                mira.classList.remove('success', 'error');
+                mira.style.display = 'none';
+            }
+            const remBtn = document.getElementById('cam-resume-btn');
+            if (remBtn) remBtn.style.display = 'none';
+
+            if (typeof callback === 'function') callback();
+        }
+
+        // =========================================================================
+        // NAVEGACIÓN, ÓRDENES, MARCAS E ÍTEMS
+        // =========================================================================
         window.onload = mostrarMenu;
 
         function mostrarMenu() { toggleView('view-menu'); }
@@ -1463,8 +3147,12 @@
         }
 
         function cargarOrdenesSilencioso() {
-            const t = new Date().getTime();
-            fetch('/api/operario/mis_ordenes?v=' + t).then(r => r.json()).then(d => {
+            const t = Date.now();
+            fetch('/api/operario/mis_ordenes?v=' + t, { cache: 'no-store' }).then(r => {
+                if (r.status === 401) { window.location.href = '/'; return []; }
+                return r.json();
+            }).then(d => {
+                if (!Array.isArray(d)) return;
                 let html = '';
                 if (d.length === 0) html = '<div style="grid-column: 1 / -1; text-align:center; color:#94a3b8; font-weight:600; padding:20px;">Sin órdenes individuales asignadas</div>';
                 d.forEach(o => {
@@ -1487,9 +3175,13 @@
         }
 
         function cargarKPIsOperador() {
-            fetch('/api/operario/mis_kpis?t=' + Date.now())
-                .then(r => r.json())
+            fetch('/api/operario/mis_kpis?t=' + Date.now(), { cache: 'no-store' })
+                .then(r => {
+                    if (r.status === 401) { window.location.href = '/'; return null; }
+                    return r.json();
+                })
                 .then(d => {
+                    if (!d) return;
                     if (document.getElementById('kpi-avance')) document.getElementById('kpi-avance').textContent = d.avance_porcentaje + '%';
                     if (document.getElementById('kpi-velocidad')) document.getElementById('kpi-velocidad').textContent = d.velocidad_picking;
                     if (document.getElementById('kpi-novedades')) document.getElementById('kpi-novedades').textContent = d.indice_novedades + '%';
@@ -1501,7 +3193,11 @@
             if (!ordenActual) return;
             const url = `/api/operario/items_orden/${encodeURIComponent(ordenActual)}`;
 
-            fetch(url + '?v=' + new Date().getTime()).then(r => r.json()).then(d => {
+            fetch(url + '?v=' + Date.now(), { cache: 'no-store' }).then(r => {
+                if (r.status === 401) { window.location.href = '/'; return null; }
+                return r.json();
+            }).then(d => {
+                if (!Array.isArray(d)) return;
                 listaItems = d.map(i => ({ ...i, alistado: i.cantidad_alistada || 0 }));
 
                 if (itemActivo !== null && document.getElementById('overlay-bloqueo-andon').style.display === 'flex') {
@@ -1523,10 +3219,23 @@
                             document.getElementById('overlay-bloqueo-andon').style.display = 'none';
                             alert("✅ ¡Éxito! El Controlador ha formalizado el producto. Ya puedes escanear el código.");
                             cerrarModalPicking();
+                            const nuevoGrupo = obtenerClaveGrupoRuta(itemActualizado);
+                            if (!document.getElementById('view-items').classList.contains('hidden') && marcaActual !== nuevoGrupo) {
+                                abrirMarcaDeOrden(nuevoGrupo);
+                            }
                             abrirModalPickingId(itemActualizado.id);
                         }
+                    } else {
+                        document.getElementById('overlay-bloqueo-andon').style.display = 'none';
+                        alert("ℹ️ Novedad gestionada por el Controlador. El producto fue reasignado según su marca de catálogo.");
+                        cerrarModalPicking();
+                        if (!document.getElementById('view-items').classList.contains('hidden')) {
+                            renderizarItems();
+                        } else if (!document.getElementById('view-brands').classList.contains('hidden')) {
+                            renderizarMarcas();
+                        }
                     }
-                } else {
+                } else if (itemActivo === null) {
                     if (!document.getElementById('view-brands').classList.contains('hidden')) {
                         renderizarMarcas();
                     } else if (!document.getElementById('view-items').classList.contains('hidden')) {
@@ -1537,6 +3246,7 @@
         }
 
         setInterval(() => {
+            if (document.hidden) return;
             if (!document.getElementById('view-menu').classList.contains('hidden')) {
                 cargarKPIsOperador();
             } else if (!document.getElementById('view-orders').classList.contains('hidden')) {
@@ -1561,7 +3271,7 @@
             const c = document.getElementById('brands-container');
             c.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:20px; font-weight:600;">Cargando marcas...</div>';
 
-            fetch(`/api/operario/items_orden/${encodeURIComponent(ordenActual)}`).then(r => r.json()).then(d => {
+            fetch(`/api/operario/items_orden/${encodeURIComponent(ordenActual)}`, { cache: 'no-store' }).then(r => r.json()).then(d => {
                 listaItems = d.map(i => ({ ...i, alistado: i.cantidad_alistada || 0 }));
                 renderizarMarcas();
             });
@@ -1575,7 +3285,20 @@
 
         function abrirMarcaDeOrden(marca) {
             marcaActual = marca;
-            document.getElementById('lblMarcaTitleItems').textContent = marca;
+            const esEspecial = (marca === CLAVE_GRUPO_NO_BD);
+            const banner = document.getElementById('banner-grupo-items');
+            const lblTipo = document.getElementById('lblTipoGrupoItems');
+            if (banner) {
+                banner.style.background = esEspecial
+                    ? 'linear-gradient(135deg, #be123c 0%, #d97706 100%)'
+                    : 'linear-gradient(135deg, var(--secondary) 0%, #d97706 100%)';
+            }
+            if (lblTipo) {
+                lblTipo.textContent = esEspecial ? 'Categoría Especial (Asignación Equitativa)' : 'Marca Actual';
+            }
+            document.getElementById('lblMarcaTitleItems').textContent = esEspecial
+                ? '⚠️ NO EN BD / SIN CÓDIGO'
+                : marca;
             document.getElementById('searchBox').value = '';
             toggleView('view-items');
             renderizarItems();
@@ -1586,15 +3309,30 @@
             let listosCount = 0;
             let totalCount = listaItems.length;
             let marcasPendientes = new Map();
+            let especialesNoBdCount = 0;
+            let especialesNoBdDevueltos = 0;
+
+            if (totalCount === 0) {
+                ordenActual = null;
+                cargarOrdenes();
+                return;
+            }
 
             listaItems.forEach(i => {
                 let isDone = (i.estado_actividad === 'ALISTADO' || i.estado_actividad === 'VERIFICADO' || i.estado_actividad === 'DESPACHADO' || i.estado_actividad === 'FINALIZADO' || i.estado_actividad === 'TERMINADO');
                 if (isDone) {
                     listosCount++;
                 } else {
-                    let m = i.marca || 'GENÉRICO';
-                    if (!marcasPendientes.has(m)) marcasPendientes.set(m, { total: 0, listos: 0 });
-                    marcasPendientes.get(m).total++;
+                    let claveGrupo = obtenerClaveGrupoRuta(i);
+                    let esDevuelto = (i.novedad_alistamiento === 'DEVUELTO_VERIFICACION' || i.novedad_alistamiento === 'DEVUELTO_CIEGAS');
+                    if (claveGrupo === CLAVE_GRUPO_NO_BD) {
+                        especialesNoBdCount++;
+                        if (esDevuelto) especialesNoBdDevueltos++;
+                    } else {
+                        if (!marcasPendientes.has(claveGrupo)) marcasPendientes.set(claveGrupo, { total: 0, listos: 0, devueltos: 0 });
+                        marcasPendientes.get(claveGrupo).total++;
+                        if (esDevuelto) marcasPendientes.get(claveGrupo).devueltos++;
+                    }
                 }
             });
 
@@ -1608,22 +3346,48 @@
                     <div style="font-size:5rem; margin-bottom:10px;">🏆</div>
                     <h3 style="color:#10b981; font-size:1.5rem; margin:0 0 10px 0;">¡Orden Completada!</h3>
                     <p style="color:#64748b; font-size:1.1rem; font-weight:500;">No quedan marcas pendientes por alistar.</p>
-                    <button onclick="cargarOrdenes()" style="padding:18px 30px; background:var(--primary); color:white; border:none; border-radius:12px; margin-top:20px; font-weight:900; font-size:1.1rem; width:100%; box-shadow: 0 4px 10px rgba(0,78,146,0.3);">Volver a Tareas</button>
+                    <button onclick="cargarOrdenes()" style="padding:18px 30px; background:var(--primary); color:white; border:none; border-radius:12px; margin-top:20px; font-weight:900; font-size:1.1rem; width:100%; box-shadow: 0 4px 10px rgba(1,82,73,0.3);">Volver a Tareas</button>
                 </div>`;
                 return;
             }
 
             let htmlInner = '';
             for (let [marca, counts] of marcasPendientes.entries()) {
+                let alertaDevBrand = counts.devueltos > 0
+                    ? `<div style="margin-top:6px; font-size:0.78rem; color:#b91c1c; font-weight:800;">↩️ ${counts.devueltos} devuelto(s) en verificación para re-alistar</div>`
+                    : '';
+                let estiloCardBrand = counts.devueltos > 0
+                    ? 'border-left-color: #dc2626; background: #fef2f2; border-color: #fecaca;'
+                    : 'border-left-color: var(--secondary);';
                 htmlInner += `
-                <div class="order-card" style="border-left-color: var(--secondary);" onclick="abrirMarcaDeOrden('${marca.replace(/'/g, "\\'")}')">
+                <div class="order-card" style="${estiloCardBrand}" onclick="abrirMarcaDeOrden('${marca.replace(/'/g, "\\'")}')">
                     <div class="oc-top">
                         <span class="oc-number">${marca}</span>
-                        <span class="oc-badge" style="background:#fef3c7; color:#b45309;">${counts.total} items</span>
+                        <span class="oc-badge" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">${counts.total} items</span>
                     </div>
                     <div style="font-size:0.85rem; color:#64748b; font-weight:700;">Toca para alistar productos</div>
+                    ${alertaDevBrand}
                 </div>`;
             }
+
+            if (especialesNoBdCount > 0) {
+                let alertaDevEsp = especialesNoBdDevueltos > 0
+                    ? `<div style="margin-top:6px; font-size:0.78rem; color:#b91c1c; font-weight:800;">↩️ ${especialesNoBdDevueltos} devuelto(s) en verificación para re-alistar</div>`
+                    : '';
+                htmlInner += `
+                <div style="grid-column: 1 / -1; margin-top: 6px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 0.76rem; font-weight: 800; color: #b45309; text-transform: uppercase; letter-spacing: 0.04em;">
+                    Categoría Especial · Sin Catalogar / Sin Código
+                </div>
+                <div class="order-card" style="border-left-color: #e11d48; background: #fffbeb; border-color: #fde68a;" onclick="abrirMarcaDeOrden('${CLAVE_GRUPO_NO_BD}')">
+                    <div class="oc-top">
+                        <span class="oc-number" style="color: #9f1239;">⚠️ No en Base de Datos / Sin Código</span>
+                        <span class="oc-badge" style="background:#fee2e2; color:#be123c; border-color:#fecaca;">${especialesNoBdCount} items</span>
+                    </div>
+                    <div style="font-size:0.85rem; color:#92400e; font-weight:700;">Asignación equitativa · Toca para alistar productos</div>
+                    ${alertaDevEsp}
+                </div>`;
+            }
+
             c.innerHTML = htmlInner;
         }
 
@@ -1632,17 +3396,19 @@
             let htmlInner = '';
             const txt = document.getElementById('searchBox').value.toLowerCase();
 
-            let itemsDeMarca = listaItems.filter(i => (i.marca || 'GENÉRICO') === marcaActual);
+            let itemsDeMarca = listaItems.filter(i => obtenerClaveGrupoRuta(i) === marcaActual);
             let pendientesMarca = itemsDeMarca.filter(i => !(i.estado_actividad === 'ALISTADO' || i.estado_actividad === 'VERIFICADO' || i.estado_actividad === 'DESPACHADO' || i.estado_actividad === 'FINALIZADO' || i.estado_actividad === 'TERMINADO'));
 
-            if (itemsDeMarca.length > 0 && pendientesMarca.length === 0) {
+            if (pendientesMarca.length === 0) {
                 volverAMarcas();
                 return;
             }
 
             const visibles = pendientesMarca.filter(i =>
                 (i.descripcion_producto || '').toLowerCase().includes(txt) ||
-                (i.codigo_producto || '').toLowerCase().includes(txt)
+                (i.codigo_producto || '').toLowerCase().includes(txt) ||
+                (i.ean_producto || '').toLowerCase().includes(txt) ||
+                (i.sku_producto || '').toLowerCase().includes(txt)
             );
 
             if (visibles.length === 0) {
@@ -1667,21 +3433,28 @@
                 }
 
                 let isLocked = (i.novedad_alistamiento === 'NO_EN_BD');
-                if (isLocked) {
+                let isReturned = (i.novedad_alistamiento === 'DEVUELTO_VERIFICACION' || i.novedad_alistamiento === 'DEVUELTO_CIEGAS');
+                if (isReturned) {
+                    let cjVal = parseInt(i.act_cajas) || 0;
+                    let unVal = parseInt(i.act_unidades) || 0;
+                    extraBadges += `<br><span style="display:inline-block; background:#fee2e2; color:#b91c1c; font-size:0.75rem; padding:4px 8px; border-radius:6px; font-weight:800; margin-top:5px; border:1px solid #fecaca;">↩️ DEVUELTO EN VERIFICACIÓN (EN MUELLE: ${cjVal} CJ / ${unVal} UN)</span>`;
+                    if (i.novedad_alistamiento === 'DEVUELTO_CIEGAS') {
+                        extraBadges += `<br><span style="display:inline-block; background:#fffbeb; color:#d97706; font-size:0.75rem; padding:4px 8px; border-radius:6px; font-weight:800; margin-top:5px; border:1px solid #fde68a;">⚠️ INGRESO MANUAL AUTORIZADO</span>`;
+                    }
+                } else if (isLocked) {
                     extraBadges += `<br><span style="display:inline-block; background:#fff1f2; color:#e11d48; font-size:0.75rem; padding:4px 8px; border-radius:6px; font-weight:800; margin-top:5px; border:1px solid #fecdd3;">⚠️ ESPERANDO SOLUCIÓN DE CONTROLADOR</span>`;
                 } else if (i.novedad_alistamiento === 'AUTORIZADO_CIEGAS') {
                     extraBadges += `<br><span style="display:inline-block; background:#fffbeb; color:#d97706; font-size:0.75rem; padding:4px 8px; border-radius:6px; font-weight:800; margin-top:5px; border:1px solid #fde68a;">⚠️ INGRESO MANUAL AUTORIZADO</span>`;
                 }
-
-                let embalaje = (i.unidad_embalaje && i.unidad_embalaje.trim() !== '') ? i.unidad_embalaje.toUpperCase() : 'UNIDADES';
-                if (embalaje === 'UND') embalaje = 'UNIDADES';
 
                 let htmlCantidades = '';
                 if (i.req_cajas > 0) htmlCantidades += `<div style="font-size: 0.95rem;">📦 ${i.req_cajas} <span style="font-size:0.7rem;">CJ</span></div>`;
                 if (i.req_unidades > 0) htmlCantidades += `<div style="font-size: 0.95rem; color: var(--secondary);">🍬 ${i.req_unidades} <span style="font-size:0.7rem;">UN</span></div>`;
                 if (htmlCantidades === '') htmlCantidades = `<div style="font-size: 0.95rem;">📦 0</div>`;
 
-                let bgBorder = isLocked ? 'border-left: 5px solid #e11d48; background: #fff1f2;' : '';
+                let bgBorder = isReturned
+                    ? 'border-left: 5px solid #dc2626; background: #fef2f2;'
+                    : (isLocked ? 'border-left: 5px solid #e11d48; background: #fff1f2;' : '');
 
                 htmlInner += `
             <div id="card_${i.id}" class="item-row active" style="${bgBorder}" onclick="abrirModalPickingId(${i.id})">
@@ -1699,6 +3472,7 @@
         }
 
         function filtrarLista() { renderizarItems(); }
+
         function abrirModalPickingId(id) {
             const item = listaItems.find(i => i.id === id);
             if (!item || item.estado_actividad === 'FINALIZADO' || item.estado_actividad === 'ALISTADO' || item.estado_actividad === 'VERIFICADO') return;
@@ -1706,12 +3480,16 @@
             itemActivo = item;
             lastScanTime = 0;
             novedadPendiente = null;
+            idSupervisorAutorizado = ((item.novedad_alistamiento === 'AUTORIZADO_CIEGAS' || item.novedad_alistamiento === 'DEVUELTO_CIEGAS') && item.id_supervisor_novedad)
+                ? item.id_supervisor_novedad
+                : null;
 
+            initAudio();
             requestWakeLock();
 
             const nombre = (item.descripcion_producto || '').replace(/\.{2,}/g, '').replace(/\.+$/, '').trim();
             document.getElementById('pk-name').textContent = nombre;
-            document.getElementById('pk-code').textContent = item.codigo_producto || 'N/A';
+            document.getElementById('pk-code').textContent = item.ean_producto || item.codigo_producto || 'N/A';
             document.getElementById('pk-loc').textContent = "Muelle " + (item.puerta_asignada || 'S/A');
 
             itemActivo.req_cajas = parseInt(item.req_cajas) || 0;
@@ -1730,19 +3508,29 @@
             document.getElementById('pk-count-cajas').textContent = itemActivo.act_cajas;
             document.getElementById('pk-count-unidades').textContent = itemActivo.act_unidades;
 
-            // Restablecer interfaz visual
-            const btnFinish = document.querySelector('.btn-finish');
+            const devAlert = document.getElementById('devolucion-verif-alert');
+            if (devAlert) {
+                if (item.novedad_alistamiento === 'DEVUELTO_VERIFICACION' || item.novedad_alistamiento === 'DEVUELTO_CIEGAS') {
+                    const faltCj = Math.max(0, itemActivo.req_cajas - itemActivo.act_cajas);
+                    const faltUn = Math.max(0, itemActivo.req_unidades - itemActivo.act_unidades);
+                    devAlert.innerHTML = `↩️ DEVUELTO EN VERIFICACIÓN: En muelle ya se validaron <b>${itemActivo.act_cajas} CJ / ${itemActivo.act_unidades} UN</b>. Completa el faltante (<b>${faltCj} CJ / ${faltUn} UN</b>) para cerrar el ítem.`;
+                    devAlert.classList.remove('hidden');
+                } else {
+                    devAlert.classList.add('hidden');
+                }
+            }
 
-            if (item.marca === 'NO EN BASE DE DATOS') {
+            if (esItemSinCatalogarOSinCodigo(item)) {
                 document.getElementById('btn-no-bd').classList.remove('hidden');
             } else {
                 document.getElementById('btn-no-bd').classList.add('hidden');
             }
 
-            const esCiegas = (item.novedad_alistamiento === 'AUTORIZADO_CIEGAS');
+            const esCiegas = (item.novedad_alistamiento === 'AUTORIZADO_CIEGAS' || item.novedad_alistamiento === 'DEVUELTO_CIEGAS');
 
             if (esCiegas) {
                 document.querySelector('.camera-container').style.display = 'none';
+                document.getElementById('btns-control-camara').style.display = 'none';
                 document.getElementById('btn-minus-cajas').classList.remove('hidden');
                 document.getElementById('btn-plus-cajas').classList.remove('hidden');
                 document.getElementById('btns-novedades').style.display = 'none';
@@ -1755,7 +3543,12 @@
                 }
             } else {
                 document.querySelector('.camera-container').style.display = 'flex';
+                document.getElementById('btns-control-camara').style.display = 'flex';
                 document.getElementById('cam-overlay-btn').style.display = 'flex';
+                document.getElementById('cam-resume-btn').style.display = 'none';
+                document.getElementById('scanner-mira').style.display = 'none';
+                const statusPill = document.getElementById('scanner-status-pill');
+                if (statusPill) statusPill.style.display = 'none';
                 document.getElementById('embedded-reader').style.opacity = '1';
                 document.getElementById('btn-minus-cajas').classList.add('hidden');
                 document.getElementById('btn-plus-cajas').classList.add('hidden');
@@ -1797,31 +3590,28 @@
             detenerCamara();
             document.getElementById('modal-picking').style.display = 'none';
             document.getElementById('overlay-bloqueo-andon').style.display = 'none';
+            const devAlert = document.getElementById('devolucion-verif-alert');
+            if (devAlert) devAlert.classList.add('hidden');
             itemActivo = null;
             novedadPendiente = null;
             idSupervisorAutorizado = null;
         }
 
         function resetearConteo() {
-            if (itemActivo) {
-                itemActivo.act_cajas = 0;
-                itemActivo.act_unidades = 0;
-                document.getElementById('pk-count-cajas').textContent = "0";
-                document.getElementById('pk-count-unidades').textContent = "0";
+            if (!itemActivo) return;
+            itemActivo.act_cajas = 0;
+            itemActivo.act_unidades = 0;
+            document.getElementById('pk-count-cajas').textContent = "0";
+            document.getElementById('pk-count-unidades').textContent = "0";
+            evaluarBotonTerminar();
 
-                // Recarga la interfaz visual a sus valores por defecto
-                abrirModalPickingId(itemActivo.id);
-
-                // CORRECCIÓN DE ESTADO: Si el escáner ya existe, ocultamos el overlay que abrió 'abrirModalPickingId' y reanudamos la transmisión
-                if (scanner) {
-                    document.getElementById('cam-overlay-btn').style.display = 'none';
-                    try {
-                        scanner.resume();
-                        document.getElementById('embedded-reader').style.opacity = '1';
-                        document.getElementById('cam-resume-btn').style.display = 'none';
-                        iniciarTemporizadorInactividad();
-                    } catch (e) { }
-                }
+            if (activeMediaStream) {
+                document.getElementById('cam-overlay-btn').style.display = 'none';
+                reanudarCamara();
+            } else if (itemActivo.novedad_alistamiento !== 'AUTORIZADO_CIEGAS' && itemActivo.novedad_alistamiento !== 'DEVUELTO_CIEGAS') {
+                document.getElementById('cam-overlay-btn').style.display = 'flex';
+                document.getElementById('cam-resume-btn').style.display = 'none';
+                document.getElementById('scanner-mira').style.display = 'none';
             }
         }
 
@@ -1837,12 +3627,12 @@
                 evaluarBotonTerminar();
 
                 if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
-                    if (scanner) {
+                    if (activeMediaStream) {
                         document.getElementById('embedded-reader').style.opacity = '0.5';
                         detenerCamara();
                     }
-                } else {
-                    if (scanner) { document.getElementById('embedded-reader').style.opacity = '1'; document.getElementById('cam-resume-btn').style.display = 'none'; iniciarTemporizadorInactividad(); }
+                } else if (activeMediaStream) {
+                    reanudarCamara();
                 }
             }
         }
@@ -1859,12 +3649,12 @@
                 evaluarBotonTerminar();
 
                 if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
-                    if (scanner) {
+                    if (activeMediaStream) {
                         document.getElementById('embedded-reader').style.opacity = '0.5';
                         detenerCamara();
                     }
-                } else {
-                    if (scanner) { document.getElementById('embedded-reader').style.opacity = '1'; document.getElementById('cam-resume-btn').style.display = 'none'; iniciarTemporizadorInactividad(); }
+                } else if (activeMediaStream) {
+                    reanudarCamara();
                 }
             }
         }
@@ -1885,158 +3675,36 @@
             }
         }
 
-        function iniciarCamaraIncrustada() {
-            if (!itemActivo) return;
-            document.getElementById('cam-overlay-btn').style.display = 'none';
-            document.getElementById('cam-resume-btn').style.display = 'none';
-
-            initAudio();
-
-            if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
-                alert("⚠️ Este ítem ya está completo. Presiona 'Terminar Ítem'.");
-                return;
-            }
-
-            const isPortrait = window.innerHeight > window.innerWidth;
-            const screenWidth = window.innerWidth;
-
-            // Calculamos el área de lectura en pantalla con trunc
-            const targetWidth = isPortrait ? Math.trunc(screenWidth * 0.8) : Math.trunc(screenWidth * 0.35);
-            const targetHeight = Math.trunc(targetWidth * 0.45);
-
-            // Ajustamos la MIRA visual exactamente a esa área
-            const mira = document.getElementById('scanner-mira');
-            mira.style.width = targetWidth + 'px';
-            mira.style.height = targetHeight + 'px';
-            mira.style.display = 'block';
-
-            const configScanner = {
-                formatsToSupport: [
-                    Html5QrcodeSupportedFormats.EAN_13,
-                    Html5QrcodeSupportedFormats.EAN_8,
-                    Html5QrcodeSupportedFormats.CODE_128,
-                    Html5QrcodeSupportedFormats.QR_CODE
-                ]
-            };
-
-            scanner = new Html5Qrcode("embedded-reader", configScanner);
-            scanner.start(
-                { facingMode: "environment" }, // Límite de resolución REMOVIDO para evitar error de hardware en Android
-                { fps: 4, qrbox: { width: targetWidth, height: targetHeight } }, // Límite de CPU
-                (decodedText) => {
-                    iniciarTemporizadorInactividad(); // Reinicia el timer por lectura
-                    const now = Date.now();
-                    if (now - lastScanTime < 1500) return;
-
-                    const scanned = decodedText.trim().toUpperCase();
-                    const target = (itemActivo.codigo_producto || '').trim().toUpperCase();
-
-                    if (target && scanned === target) {
-                        lastScanTime = now;
-                        playBeep(true);
-
-                        // Animación de Destello Verde en la Mira
-                        const miraVisual = document.getElementById('scanner-mira');
-                        if (miraVisual) {
-                            miraVisual.classList.add('success');
-                            setTimeout(() => miraVisual.classList.remove('success'), 300);
-                        }
-
-                        if (itemActivo.req_cajas > 0 && itemActivo.act_cajas < itemActivo.req_cajas) {
-                            itemActivo.act_cajas++;
-                            document.getElementById('pk-count-cajas').textContent = itemActivo.act_cajas;
-
-                            document.getElementById('pk-count-cajas').style.color = '#10b981';
-                            setTimeout(() => document.getElementById('pk-count-cajas').style.color = '#0284c7', 300);
-
-                            if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
-                                document.getElementById('embedded-reader').style.opacity = '0.5';
-                                detenerCamara();
-                            }
-                        } else if (itemActivo.req_unidades > 0 && itemActivo.act_unidades < itemActivo.req_unidades) {
-                            itemActivo.act_unidades++;
-                            document.getElementById('pk-count-unidades').textContent = itemActivo.act_unidades;
-
-                            document.getElementById('pk-count-unidades').style.color = '#10b981';
-                            setTimeout(() => document.getElementById('pk-count-unidades').style.color = '#be185d', 300);
-
-                            if (itemActivo.act_cajas >= itemActivo.req_cajas && itemActivo.act_unidades >= itemActivo.req_unidades) {
-                                document.getElementById('embedded-reader').style.opacity = '0.5';
-                                detenerCamara();
-                            }
-                        }
-
-                        evaluarBotonTerminar();
-                    } else {
-                        lastScanTime = now;
-                        playBeep(false);
-                        mostrarToastError(`Código incorrecto. Esperado: ${itemActivo.codigo_producto}`);
-                    }
-                },
-                (err) => { }
-            ).then(() => {
-                iniciarTemporizadorInactividad(); // Inicia el timer al arrancar bien la camara
-            }).catch(err => {
-                console.error(err);
-                alert("Error cámara: " + (err.message || err));
-                document.getElementById('cam-overlay-btn').style.display = 'flex';
-                document.getElementById('scanner-mira').style.display = 'none';
-            });
-        }
-
-        function detenerCamara() {
-            clearTimeout(sleepTimer);
-            if (scanner) {
-                scanner.stop().then(() => {
-                    scanner.clear();
-                    scanner = null;
-                }).catch(e => console.log(e));
-            }
-
-            // Apagado real de pistas de video para Safari
-            if (window.localStream) {
-                window.localStream.getTracks().forEach(track => track.stop());
-            }
-
-            const mira = document.getElementById('scanner-mira');
-            if (mira) mira.style.display = 'none';
-            document.getElementById('cam-resume-btn').style.display = 'none';
-        }
-
         function intentarTerminarItem() {
             if (!itemActivo) return;
             confirmarVerificacion();
         }
 
+        function cancelarVerificacion() {
+            const m = document.getElementById('modal-verify');
+            if (m) m.style.display = 'none';
+        }
 
-        // =====================================
-        // CONTROL INTELIGENTE DE CÁMARA
-        // =====================================
+        function cerrarConfirmacionStock() {
+            const m = document.getElementById('modal-confirm-stock');
+            if (m) m.style.display = 'none';
+        }
+
         function toggleCamaraInteligente() {
-            if (!itemActivo) return;
+            if (!itemActivo || camaraEnTransicion) return;
 
-            if (!scanner) {
-                // La cámara no ha sido iniciada o fue detenida por completo
+            if (!activeMediaStream) {
                 iniciarCamaraIncrustada();
+            } else if (camaraPausada) {
+                reanudarCamara();
             } else {
-                // La cámara existe, verificamos si está pausada
-                const resumeBtn = document.getElementById('cam-resume-btn');
-                if (resumeBtn.style.display === 'flex' || resumeBtn.style.display === 'block') {
-                    reanudarCamara();
-                } else {
-                    // Si está transmitiendo, la pausamos manualmente
-                    pausarCamaraPorInactividad();
-                }
+                pausarCamaraPorInactividad();
             }
         }
 
-        // =====================================
-        // DISPARADOR MASIVO
-        // =====================================
         function ejecutarMasivo() {
             if (!itemActivo) return;
-            
-            // Cumplimiento estricto de la regla de seguridad BQA-ONE
+
             if (window.confirm("¿Está seguro de Alistamiento Masivo?")) {
                 itemActivo.act_cajas = itemActivo.req_cajas;
                 itemActivo.act_unidades = itemActivo.req_unidades;
@@ -2047,21 +3715,15 @@
                 playBeep(true);
                 evaluarBotonTerminar();
 
-                if (scanner) {
-                    try {
-                        document.getElementById('embedded-reader').style.opacity = '0.5';
-                        detenerCamara();
-                    } catch (e) { }
+                if (activeMediaStream) {
+                    document.getElementById('embedded-reader').style.opacity = '0.5';
+                    detenerCamara();
                 }
-                
-                // Automatización del guardado directo sin clics adicionales
+
                 ejecutarGuardadoBD();
             }
         }
 
-        // =====================================
-        // DISPARADORES DE NOVEDADES
-        // =====================================
         function declararFaltaExistencias() {
             if (!itemActivo) return;
             if (window.confirm("¿Está seguro de Reportar Sin Stock?")) {
@@ -2074,6 +3736,7 @@
         }
 
         function ejecutarFaltaExistencias() {
+            cerrarConfirmacionStock();
             novedadPendiente = 'FALTA_EXISTENCIAS';
             idSupervisorAutorizado = null;
             itemActivo.act_cajas = 0;
@@ -2086,8 +3749,10 @@
             if (window.confirm("¿Está seguro de Reportar Sin EAN?")) {
                 novedadPendiente = 'SIN_EAN';
                 idSupervisorAutorizado = null;
-                itemActivo.act_cajas = itemActivo.req_cajas;
-                itemActivo.act_unidades = itemActivo.req_unidades;
+                itemActivo.act_cajas = 0;
+                itemActivo.act_unidades = 0;
+                document.getElementById('pk-count-cajas').textContent = "0";
+                document.getElementById('pk-count-unidades').textContent = "0";
                 ejecutarGuardadoBD();
             }
         }
@@ -2097,25 +3762,24 @@
             if (window.confirm("¿Está seguro de Reportar No En BD?")) {
                 novedadPendiente = 'NO_EN_BD';
                 idSupervisorAutorizado = null;
-                itemActivo.act_cajas = itemActivo.req_cajas;
-                itemActivo.act_unidades = itemActivo.req_unidades;
+                itemActivo.act_cajas = 0;
+                itemActivo.act_unidades = 0;
+                document.getElementById('pk-count-cajas').textContent = "0";
+                document.getElementById('pk-count-unidades').textContent = "0";
                 ejecutarGuardadoBD();
             }
         }
 
-        // =====================================
-        // ENVÍO DE DATOS Y BLOQUEO ANDON
-        // =====================================
         function confirmarVerificacion() {
             if (!itemActivo) return;
-            if (window.confirm(`¿Está seguro de Confirmar Cantidades?`)) {
+            if (window.confirm("¿Está seguro de Confirmar Cantidades?")) {
                 ejecutarGuardadoBD();
             }
         }
-        
+
         function ejecutarGuardadoBD() {
             if (!itemActivo) return;
-            
+
             const btn = document.querySelector('.btn-finish');
             const textoOriginal = btn.textContent;
             btn.textContent = 'Guardando...';
@@ -2124,20 +3788,23 @@
             const idParaBorrar = itemActivo.id;
             const cajasGuardar = itemActivo.act_cajas;
             const unidadesGuardar = itemActivo.act_unidades;
+            const novPreviaItem = itemActivo.novedad_alistamiento;
 
             let novedadAEnviar = novedadPendiente;
             let supervisorAEnviar = idSupervisorAutorizado;
 
-            if (!novedadPendiente && itemActivo.novedad_alistamiento === 'AUTORIZADO_CIEGAS') {
+            if (!novedadPendiente && (novPreviaItem === 'AUTORIZADO_CIEGAS' || novPreviaItem === 'DEVUELTO_CIEGAS')) {
                 novedadAEnviar = 'AUTORIZADO_CIEGAS';
-                supervisorAEnviar = itemActivo.id_supervisor_novedad || null;
+                supervisorAEnviar = (itemActivo.id_supervisor_novedad !== undefined && itemActivo.id_supervisor_novedad !== null)
+                    ? itemActivo.id_supervisor_novedad
+                    : (idSupervisorAutorizado || null);
             }
 
             fetch('/api/operario/confirmar_item', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token() }}'
+                    'X-CSRFToken': obtenerCsrfToken()
                 },
                 body: JSON.stringify({
                     id_row: idParaBorrar,
@@ -2147,34 +3814,53 @@
                     id_supervisor: supervisorAEnviar
                 })
             })
-            .then(r => {
-                if (!r.ok) throw new Error("Error en servidor");
-                return r.json();
+            .then(async r => {
+                if (r.status === 401) {
+                    alert("Su sesión ha expirado. Inicie sesión nuevamente.");
+                    window.location.href = '/';
+                    return null;
+                }
+                const txt = await r.text();
+                let data = null;
+                try { data = JSON.parse(txt); } catch (_) {}
+                if (!r.ok) {
+                    throw new Error((data && (data.error || data.message)) || `Error HTTP ${r.status}`);
+                }
+                return data;
             })
             .then(d => {
+                if (!d) return;
                 if (d.status === 'ok') {
                     if (novedadPendiente) {
-                        // SI HAY NOVEDAD: Bloqueo Andon de pantalla completa
+                        detenerCamara();
                         document.getElementById('overlay-bloqueo-andon').style.display = 'flex';
                     } else {
-                        // SI NO HAY NOVEDAD: Flujo normal (cerrar y seguir)
                         cerrarModalPicking();
                         const idx = listaItems.findIndex(i => i.id === idParaBorrar);
                         if (idx > -1) {
-                            listaItems[idx].estado_actividad = d.message && d.message.includes('parcial') ? 'EN_PROCESO' : 'ALISTADO';
+                            const esParcialResp = Boolean(d.message && d.message.includes('parcial'));
+                            listaItems[idx].estado_actividad = esParcialResp ? 'EN_PROCESO' : 'ALISTADO';
                             listaItems[idx].act_cajas = cajasGuardar;
                             listaItems[idx].act_unidades = unidadesGuardar;
+                            if (novedadAEnviar === 'AUTORIZADO_CIEGAS') {
+                                listaItems[idx].novedad_alistamiento = (novPreviaItem === 'DEVUELTO_CIEGAS' && esParcialResp)
+                                    ? 'DEVUELTO_CIEGAS'
+                                    : 'AUTORIZADO_CIEGAS';
+                                listaItems[idx].id_supervisor_novedad = supervisorAEnviar;
+                            } else if (!esParcialResp && listaItems[idx].novedad_alistamiento === 'DEVUELTO_VERIFICACION') {
+                                listaItems[idx].novedad_alistamiento = null;
+                            }
                         }
                         renderizarItems();
                         playBeep(true);
                     }
                 } else {
-                    alert("⚠️ Servidor: " + (d.error || 'Error desconocido'));
+                    alert("⚠️ Servidor: " + (d.error || d.message || 'Error desconocido'));
                 }
             })
             .catch(e => {
                 console.error(e);
-                alert("❌ Error de Conexión.");
+                alert("⚠️ No se pudo guardar: " + (e.message || 'Verifique su conexión.'));
             })
             .finally(() => {
                 btn.textContent = textoOriginal;

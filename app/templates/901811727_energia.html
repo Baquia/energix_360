@@ -1,116 +1,669 @@
-<!-- MÓDULO: UNIVERSAL | ARCHIVO: 901811727_energia.html | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- MÓDULO: UNIVERSAL | SUBMÓDULO: 901811727_energia.html | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#015249">
     <title>Gestión Energética | BQA-ONE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
+        /* ========================================================================= */
+        /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE                                     */
+        /* ========================================================================= */
         :root {
-            --color-primary: #0F2027;
-            --color-secondary: #726a95;
-            --color-light: #f4f6f8;
+            --color-primary: #015249;
+            --color-primary-dark: #003b35;
+            --color-primary-med: #026c60;
+            --color-accent-soft: #eefcf9;
+            --color-accent-border: #bcebe1;
+            --color-light: #f4f7f6;
+            --color-surface: #ffffff;
+            --color-surface-soft: #f8fafc;
+            --color-border: #e2e8f0;
+            --color-border-strong: #cbd5e1;
+            --color-text: #0f172a;
+            --color-text-secondary: #334155;
+            --color-text-muted: #64748b;
+            --topbar-height: 92px;
+            --radius-card: 18px;
+            --radius-input: 10px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+            --shadow-hover: 0 16px 28px -8px rgba(1, 82, 73, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.05);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
         }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
         body {
             background-color: var(--color-light);
+            background-image:
+                radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+                radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+            color: var(--color-text);
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            margin: 0;
-            font-family: Arial, sans-serif;
+            min-height: 100dvh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding-bottom: 96px;
         }
+
+        /* ========================================================================= */
+        /* ENCABEZADO CORPORATIVO FULL-WIDTH Y PROTAGONISMO DE MARCA                 */
+        /* ========================================================================= */
         .bqa-navbar {
-            background-color: var(--color-primary);
-            color: #ffffff;
-            padding: 12px 20px;
+            width: 100%;
+            max-width: 100% !important;
+            min-height: var(--topbar-height);
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--color-border);
+            box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
+            padding: 0 36px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            width: 100%;
-            z-index: 1000;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
         }
+
         .bqa-navbar-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 22px;
             text-decoration: none;
+            min-width: 0;
+            flex: 1 1 auto;
         }
-        .bqa-navbar-brand img {
-            height: 38px;
+
+        .bqa-logo {
+            height: 64px;
+            max-height: 64px;
+            width: auto;
+            max-width: 220px;
             object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
+            transition: transform 0.2s ease;
         }
+
+        .bqa-logo-cliente {
+            flex-shrink: 1;
+        }
+
+        .bqa-brand-divider {
+            width: 1.5px;
+            height: 46px;
+            background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+            display: block;
+            flex-shrink: 0;
+        }
+
         .bqa-user-info {
-            font-size: 0.9rem;
             text-align: right;
-            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: var(--color-surface-soft);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            max-width: 310px;
         }
-        .bqa-nav-links {
+
+        .bqa-user-name {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--color-primary);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .bqa-company-name {
+            font-size: 11.5px;
+            color: var(--color-text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .bqa-user-role {
+            font-size: 10px;
+            color: var(--color-primary-dark);
+            background: var(--color-accent-soft);
+            border: 1px solid var(--color-accent-border);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
             margin-top: 4px;
-            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
         }
-        .bqa-nav-links a {
-            color: var(--color-secondary);
-            background: #ffffff;
-            padding: 4px 10px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: bold;
-            margin-left: 6px;
+
+        /* ========================================================================= */
+        /* CONTENEDOR, PESTAÑAS, TARJETAS, INPUTS Y TABLAS                           */
+        /* ========================================================================= */
+        .bqa-main-container {
+            width: 100%;
+            max-width: 1520px;
+            margin: 24px auto 0 auto;
+            padding: 0 28px;
+            flex: 1 0 auto;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid var(--color-border);
+            gap: 6px;
+            padding: 0 4px;
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--color-text-muted);
+            font-weight: 600;
+            font-size: 0.92rem;
             border: 1px solid transparent;
+            border-radius: 14px 14px 0 0;
+            padding: 12px 20px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
-        .bqa-nav-links a.btn-salir {
-            background: #d32f2f;
-            color: white;
+
+        .nav-tabs .nav-link:not(:disabled):hover {
+            color: var(--color-primary);
+            background-color: rgba(1, 82, 73, 0.04);
+            border-color: var(--color-border) var(--color-border) transparent;
         }
-        .bqa-footer {
-            background-color: var(--color-secondary);
+
+        .nav-tabs .nav-link.active {
+            font-weight: 800;
+            color: var(--color-primary) !important;
+            background-color: var(--color-surface);
+            border-color: var(--color-border) var(--color-border) var(--color-surface);
+            box-shadow: inset 0 3px 0 0 var(--color-primary);
+        }
+
+        .nav-tabs .nav-link:disabled {
+            color: #94a3b8 !important;
+            opacity: 0.72;
+        }
+
+        #energiaTabsContent {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border) !important;
+            border-top: none !important;
+            border-radius: 0 18px 18px 18px !important;
+            box-shadow: var(--shadow-sm) !important;
+            padding: 28px;
+        }
+
+        .bqa-selector-banner {
+            background: linear-gradient(135deg, var(--color-accent-soft) 0%, #f8fafc 100%);
+            border: 1px solid var(--color-accent-border);
+            border-radius: var(--radius-card);
+            padding: 20px 22px;
+        }
+
+        .card {
+            border-radius: var(--radius-card) !important;
+            border: 1px solid var(--color-border) !important;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bqa-module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            padding: 14px 20px;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 0.96rem;
+            letter-spacing: -0.01em;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .card-header.bg-primary,
+        .modal-header.bg-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-med) 100%) !important;
+            border-bottom: none;
+        }
+
+        .card-header.bg-success,
+        .modal-header.bg-success {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border-bottom: none;
+        }
+
+        /* Botones corporativos */
+        .btn {
+            border-radius: 10px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary) !important;
+            border-color: var(--color-primary) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 14px -4px rgba(1, 82, 73, 0.28);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background-color: var(--color-primary-dark) !important;
+            border-color: var(--color-primary-dark) !important;
+        }
+
+        .btn-outline-primary {
+            color: var(--color-primary) !important;
+            border-color: var(--color-primary) !important;
+        }
+
+        .btn-outline-primary:hover,
+        .btn-outline-primary.active {
+            background-color: var(--color-primary) !important;
+            border-color: var(--color-primary) !important;
+            color: #ffffff !important;
+        }
+
+        .btn-outline-success {
+            border-width: 1.5px;
+        }
+
+        .text-primary {
+            color: var(--color-primary) !important;
+        }
+
+        .border-primary {
+            border-color: var(--color-primary) !important;
+        }
+
+        /* Inputs, Selects y Foco */
+        .form-control,
+        .form-select,
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+            border-radius: var(--radius-input);
+            border: 1.5px solid var(--color-border-strong);
+            color: var(--color-text);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus,
+        input:not([type="checkbox"]):not([type="radio"]):focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--color-primary) !important;
+            box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14) !important;
+            outline: none;
+        }
+
+        /* Tablas aireadas y Badges tipo píldora */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead.table-dark th {
+            background-color: var(--color-primary) !important;
+            border-color: rgba(255, 255, 255, 0.14);
             color: #ffffff;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 12px 10px;
+        }
+
+        .table tbody td {
+            padding: 11px 10px;
+            border-color: #edf2f7;
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        /* Grupo de acciones CRUD simétrico */
+        .bqa-crud-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .bqa-crud-actions .btn {
+            flex: 1 1 0;
+        }
+
+        /* Modales con efecto cristal de fondo */
+        .modal {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            border-radius: var(--radius-card);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 22px;
+        }
+
+        /* ========================================================================= */
+        /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO                         */
+        /* ========================================================================= */
+        .bqa-footer {
+            background-color: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-muted);
             text-align: center;
-            padding: 12px;
-            font-size: 0.85rem;
+            padding: 16px 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
             margin-top: auto;
             width: 100%;
         }
-        .nav-tabs .nav-link {
-            color: #6c757d;
-            font-weight: 500;
-            border-radius: 8px 8px 0 0;
+
+        .bqa-bottom-dock {
+            position: fixed;
+            bottom: 22px;
+            right: 28px;
+            z-index: 1500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
         }
-        .nav-tabs .nav-link.active {
-            font-weight: bold;
-            color: var(--color-primary) !important;
-            border-top: 3px solid var(--color-primary);
-            background-color: white;
+
+        .bqa-dock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
-        .card-header.bg-primary {
-            background-color: var(--color-primary) !important;
+
+        .bqa-dock-btn-back {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-back:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .bqa-dock-btn-exit {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .bqa-dock-btn-exit:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ========================================================================= */
+        /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS)                        */
+        /* ========================================================================= */
+
+        /* Nivel 1: PC / Escritorio (>= 1024px) */
+        @media (min-width: 1024px) {
+            .bqa-navbar {
+                min-height: 92px;
+                padding: 0 36px;
+            }
+
+            .bqa-logo {
+                height: 64px;
+                max-height: 64px;
+                max-width: 220px;
+            }
+
+            .bqa-brand-divider {
+                height: 46px;
+            }
+        }
+
+        /* Nivel 2: Tablets y Portátiles Compactos (768px a 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            :root {
+                --topbar-height: 78px;
+            }
+
+            .bqa-navbar {
+                min-height: 78px;
+                padding: 0 24px;
+            }
+
+            .bqa-logo {
+                height: 50px;
+                max-height: 50px;
+                max-width: 170px;
+            }
+
+            .bqa-brand-divider {
+                height: 36px;
+            }
+
+            .bqa-main-container {
+                padding: 0 20px;
+            }
+
+            #energiaTabsContent {
+                padding: 22px;
+            }
+        }
+
+        /* Deslizamiento horizontal fluido de barra de pestañas bajo 900px */
+        @media (max-width: 900px) {
+            .nav-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+        }
+
+        /* Nivel 3: Móviles / Smartphones (<= 767px) */
+        @media (max-width: 767px) {
+            :root {
+                --topbar-height: 66px;
+            }
+
+            body {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .bqa-navbar {
+                min-height: 66px;
+                padding: 8px 14px;
+                gap: 10px;
+            }
+
+            .bqa-navbar-brand {
+                gap: 10px;
+            }
+
+            .bqa-logo {
+                height: 40px;
+                max-height: 40px;
+                max-width: 112px;
+            }
+
+            .bqa-brand-divider {
+                height: 26px;
+            }
+
+            .bqa-user-info {
+                padding: 5px 10px;
+                border-radius: 10px;
+                max-width: 160px;
+            }
+
+            .bqa-user-name {
+                font-size: 12.5px;
+                text-overflow: ellipsis;
+            }
+
+            .bqa-company-name {
+                font-size: 10px;
+                text-overflow: ellipsis;
+            }
+
+            .bqa-user-role {
+                font-size: 9px;
+                padding: 1px 7px;
+            }
+
+            .bqa-main-container {
+                margin-top: 16px;
+                padding: 0 12px;
+            }
+
+            #energiaTabsContent {
+                padding: 16px 14px;
+                border-radius: 0 0 16px 16px !important;
+            }
+
+            .bqa-selector-banner {
+                padding: 14px;
+            }
+
+            /* Apilar filas y grupos de botones a 1 columna (100%) */
+            .bqa-crud-actions,
+            .filter-bar,
+            .grid-2,
+            .grid-3 {
+                display: flex !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                gap: 10px !important;
+            }
+
+            .bqa-crud-actions .btn {
+                width: 100% !important;
+            }
+
+            /* Forzar 16px en controles de entrada para prevenir auto-zoom en iOS/Android */
+            input,
+            select,
+            textarea,
+            .form-control,
+            .form-select {
+                font-size: 16px !important;
+            }
+
+            /* Limitar altura de modales a 88dvh en móvil */
+            .modal-dialog {
+                margin: 10px;
+            }
+
+            .modal-content,
+            .modal-dialog-scrollable .modal-content {
+                max-height: 88dvh;
+            }
+
+            .modal-body {
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .bqa-bottom-dock {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                right: 12px;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+
+            .bqa-dock-btn {
+                padding: 8px 13px;
+                font-size: 12px;
+                min-height: 38px;
+            }
         }
     </style>
 </head>
 <body>
+    {% set usuario = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Usuario')) %}
+    {% set empresa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+    {% set nit = nit if (nit is defined and nit) else session.get('empresa_id', '') %}
 
-    <!-- NAVBAR OBLIGATORIO -->
-    <nav class="bqa-navbar">
-        <a href="#" class="bqa-navbar-brand">
-            <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" onerror="this.style.display='none'">
-            <img src="{{ url_for('static', filename='logo_' ~ session.get('empresa_id', '') ~ '.png') }}" alt="Logo Cliente" onerror="this.style.display='none'">
-            <span style="font-weight: bold; font-size: 1.1rem; color: white;">Gestión Energética</span>
-        </a>
-        <div class="bqa-user-info">
-            <div>👤 <strong>{{ session.get('nombre', 'Usuario') }}</strong> | 🏢 {{ session.get('empresa', 'Empresa') }}</div>
-            <div class="bqa-nav-links">
-                <a href="/hub_administracion/dashboard">⬅ Volver al Hub</a>
-                <a href="/logout" class="btn-salir">Salir</a>
-            </div>
+    <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+    <header class="bqa-navbar">
+        <div class="bqa-navbar-brand">
+            <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360" class="bqa-logo" onerror="this.style.display='none'">
+            <span class="bqa-brand-divider" id="bqaBrandDivider"></span>
+            <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" alt="Logo Cliente" class="bqa-logo bqa-logo-cliente" onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDivider'); if(d) d.style.display='none';">
         </div>
-    </nav>
+        <div class="bqa-user-info">
+            <span class="bqa-user-name">{{ usuario }}</span>
+            <span class="bqa-company-name">{{ empresa }}</span>
+            <span class="bqa-user-role">Gestión Energética</span>
+        </div>
+    </header>
 
     <input type="hidden" id="csrf_token" value="{{ csrf_token() }}">
 
-    <div class="container-fluid mt-4 px-4 flex-grow-1">
+    <main class="bqa-main-container">
         <!-- MENÚ HORIZONTAL DE ENERGÍAS -->
         <ul class="nav nav-tabs" id="energiaTabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -131,15 +684,15 @@
         </ul>
 
         <!-- CONTENIDO PESTAÑAS -->
-        <div class="tab-content bg-white p-4 border border-top-0 shadow-sm mb-4" id="energiaTabsContent" style="border-radius: 0 0 8px 8px;">
+        <div class="tab-content mb-4" id="energiaTabsContent">
             
             <!-- SUBMÓDULO: GLP -->
             <div class="tab-pane fade show active" id="glp" role="tabpanel">
                 
                 <!-- SELECTOR DE EMPRESA POR URE_GLP -->
-                <div class="row mb-4 bg-light p-3 rounded border">
-                    <div class="col-md-6">
-                        <label class="fw-bold text-primary mb-2" style="color: var(--color-primary) !important;">🏢 Seleccione Empresa (Con URE GLP Habilitado):</label>
+                <div class="row mb-4 mx-0 bqa-selector-banner">
+                    <div class="col-12 col-lg-6 px-0">
+                        <label for="clienteUreGlp" class="fw-bold text-primary mb-2">🏢 Seleccione Empresa (Con URE GLP Habilitado):</label>
                         <select id="clienteUreGlp" class="form-select form-select-lg shadow-sm border-primary fw-bold" onchange="activarEntornoCliente(this.value, this.options[this.selectedIndex].text)">
                             <option value="">Cargando empresas...</option>
                         </select>
@@ -151,12 +704,12 @@
                     <div class="row g-4 mb-4">
                         
                         <!-- SECCIÓN: HERRAMIENTAS OPERATIVAS -->
-                        <div class="col-md-6">
-                            <div class="card border-primary h-100 shadow-sm">
+                        <div class="col-12 col-lg-6">
+                            <div class="card bqa-module-card h-100">
                                 <div class="card-header bg-primary text-white fw-bold">🛠️ Operación e Informes GLP</div>
-                                <div class="card-body d-flex flex-column justify-content-center text-center">
+                                <div class="card-body d-flex flex-column justify-content-center text-center p-4">
                                     <p class="text-muted small mb-4">Acceda a la generación de informes, validación de tanqueos y aprobación de pedidos para <span id="lblEmpresaOperativa" class="fw-bold text-dark"></span>.</p>
-                                    <button class="btn btn-primary btn-lg fw-bold w-100" style="background-color: var(--color-primary); border-color: var(--color-primary);" onclick="window.activarMenuEnergiaCliente(document.getElementById('clienteUreGlp').value)">
+                                    <button class="btn btn-primary btn-lg fw-bold w-100" onclick="window.activarMenuEnergiaCliente(document.getElementById('clienteUreGlp').value)">
                                         Desplegar Herramientas Térmicas
                                     </button>
                                 </div>
@@ -164,14 +717,14 @@
                         </div>
 
                         <!-- SECCIÓN: CRUD DE CONFIGURACIÓN -->
-                        <div class="col-md-6">
-                            <div class="card border-success h-100 shadow-sm">
+                        <div class="col-12 col-lg-6">
+                            <div class="card bqa-module-card h-100">
                                 <div class="card-header bg-success text-white fw-bold">⚙️ Configuración Maestra</div>
-                                <div class="card-body text-center">
+                                <div class="card-body d-flex flex-column justify-content-center text-center p-4">
                                     <p class="text-muted small mb-4">Gestión comercial y estructural de GLP para la empresa seleccionada.</p>
-                                    <div class="d-flex gap-3 justify-content-center">
-                                        <button class="btn btn-outline-success fw-bold w-50 py-3" onclick="abrirCrudProveedores()">🚚 Gestionar Proveedores</button>
-                                        <button class="btn btn-outline-success fw-bold w-50 py-3" onclick="abrirCrudGranjas()">🏠 Gestionar Granjas/Sedes</button>
+                                    <div class="bqa-crud-actions">
+                                        <button class="btn btn-outline-success fw-bold py-3" onclick="abrirCrudProveedores()">🚚 Gestionar Proveedores</button>
+                                        <button class="btn btn-outline-success fw-bold py-3" onclick="abrirCrudGranjas()">🏠 Gestionar Granjas/Sedes</button>
                                     </div>
                                 </div>
                             </div>
@@ -189,15 +742,15 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- ========================================================================= -->
-    <!-- MODALES DE CRUD (PROVEEDORES Y GRANJAS) -->
+    <!-- MODALES DE CRUD (PROVEEDORES Y GRANJAS)                                   -->
     <!-- ========================================================================= -->
 
     <!-- MODAL CRUD PROVEEDORES -->
     <div class="modal fade" id="modalCrudProveedores" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-success text-white">
                     <h5 class="modal-title fw-bold">🚚 Maestro de Proveedores GLP</h5>
@@ -208,19 +761,19 @@
                         <div class="card-body">
                             <h6 class="fw-bold text-success mb-3 border-bottom pb-2">Registrar o Actualizar Proveedor</h6>
                             <div class="row g-3">
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="small fw-bold">Nombre Comercial</label>
                                     <input type="text" id="provNombre" class="form-control fw-bold" placeholder="Ej. Multigas S.A.">
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="small fw-bold">Precio / Kg ($)</label>
                                     <input type="number" id="provPrecio" class="form-control" placeholder="Ej. 3700">
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="small fw-bold">Correo Notificación 1</label>
                                     <input type="email" id="provEmail1" class="form-control" placeholder="ejemplo@proveedor.com">
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-6">
                                     <label class="small fw-bold">Correo Notificación 2</label>
                                     <input type="email" id="provEmail2" class="form-control" placeholder="(Opcional)">
                                 </div>
@@ -260,7 +813,7 @@
                 </div>
                 <div class="modal-body bg-light">
                     <div class="row mb-3">
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-6 col-lg-4">
                             <label class="small fw-bold text-muted">Seleccionar Sede a Editar o Escribir Nueva:</label>
                             <input type="text" id="granjaUbicacion" class="form-control fw-bold border-success" placeholder="Nombre de la Granja" list="listaSedesExistentes" onchange="cargarDetalleGranja(this.value)">
                             <datalist id="listaSedesExistentes"></datalist>
@@ -271,11 +824,11 @@
                         <div class="card-body">
                             <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Parámetros Operativos y Técnicos</h6>
                             <div class="row g-3 mb-4">
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Zona Geográfica</label>
                                     <input type="text" id="granjaZona" class="form-control" placeholder="Ej. Norte">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Clima Predominante</label>
                                     <select id="granjaClima" class="form-select">
                                         <option value="Cálido">☀️ Cálido</option>
@@ -283,7 +836,7 @@
                                         <option value="Frío">❄️ Frío</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Tecnología de Galpón</label>
                                     <select id="granjaTecnologia" class="form-select">
                                         <option value="Convencional">Convencional</option>
@@ -291,15 +844,15 @@
                                         <option value="Ambiente Controlado">Ambiente Controlado</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Proveedor Asignado</label>
                                     <select id="granjaProveedorSelect" class="form-select"></select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Límite Inferior (Ahorro)</label>
                                     <input type="number" step="0.0001" id="granjaLimInf" class="form-control text-success fw-bold" placeholder="kg/ave">
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-12 col-md-6 col-lg-3">
                                     <label class="small fw-bold">Límite Superior (Sobrecosto)</label>
                                     <input type="number" step="0.0001" id="granjaLimSup" class="form-control text-danger fw-bold" placeholder="kg/ave">
                                 </div>
@@ -320,7 +873,7 @@
                             </div>
                             <button class="btn btn-outline-primary btn-sm fw-bold w-100 mt-2" onclick="agregarFilaTanqueCrud('', '')">+ Añadir Tanque Físico</button>
 
-                            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <div class="bqa-crud-actions justify-content-between mt-4 pt-3 border-top">
                                 <button class="btn btn-danger fw-bold px-4" id="btnEliminarGranja" onclick="eliminarGranjaActual()">🗑️ Eliminar Sede Completa</button>
                                 <button class="btn btn-success fw-bold px-4" onclick="guardarGranjaCompleta()">💾 Guardar Configuración Transaccional</button>
                             </div>
@@ -332,10 +885,16 @@
         </div>
     </div>
 
-    <!-- FOOTER OBLIGATORIO -->
+    <!-- FOOTER NORMATIVO OBLIGATORIO -->
     <footer class="bqa-footer">
         BQA-ONE © 2026 |
     </footer>
+
+    <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA) -->
+    <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+        <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+        <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit">Salir</a>
+    </nav>
 
     <script>
         // INIT: Llenar el selector de empresas habilitadas con URE_GLP

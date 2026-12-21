@@ -1,168 +1,281 @@
 <!-- MÓDULO: GAS | SUBMÓDULO: B_operador_glp | CONDICIÓN: OBLIGATORIO | TIPO: 1 -->
+<!-- app/templates/B_operador_glp.html -->
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
   <meta charset="UTF-8" />
-  <title>BQA ONE: Módulo GLP</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operador GLP | {{ empresa | default('BQA-ONE') }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <meta name="theme-color" content="#015249">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <script src="/static/js/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <link rel="stylesheet" href="{{ url_for('static', filename='glp_styles.css') }}">
   <style>
-    /* Estructura Base */
-    html,
-    body {
+    /* ========================================================================= */
+    /* SISTEMA DE DISEÑO CORPORATIVO BQA-ONE Y RESPONSIVE 3 NIVELES (LEY 6)      */
+    /* ========================================================================= */
+    :root {
+      --color-primary: #015249;
+      --color-primary-hover: #003b35;
+      --color-primary-med: #026c60;
+      --color-accent-soft: #eefcf9;
+      --color-accent-border: #bcebe1;
+      --color-canvas: #f4f7f6;
+      --color-surface: #ffffff;
+      --color-surface-soft: #f8fafc;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text: #0f172a;
+      --color-text-secondary: #334155;
+      --color-text-muted: #64748b;
+      --radius-card: 18px;
+      --radius-input: 10px;
+      --shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
-      display: flex;
-      flex-direction: column;
-      background-color: #f4f7f6;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* 1. CABECERA MOBILE-FIRST (Apilada) */
-    .bqa-navbar {
-      background-color: #029c8a;
-      color: #ffffff;
-      padding: 18px 20px;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--color-canvas);
+      background-image:
+        radial-gradient(ellipse 80% 38% at 50% 0%, rgba(1, 82, 73, 0.07) 0%, transparent 72%),
+        radial-gradient(circle at 95% 90%, rgba(2, 108, 96, 0.04) 0%, transparent 45%);
+      color: var(--color-text);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      align-items: center;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      overflow-x: hidden;
+      padding-bottom: 96px;
+    }
+
+    /* ========================================================================= */
+    /* ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE (LEY 6)                         */
+    /* ========================================================================= */
+    .bqa-header {
+      position: sticky;
+      top: 0;
+      left: 0;
       width: 100%;
-      box-sizing: border-box;
-      text-align: center;
-    }
-
-    .bqa-navbar-brand {
+      max-width: 100% !important;
+      min-height: 92px;
+      padding: 0 36px;
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.03);
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 1040;
     }
 
-    .bqa-navbar-logos {
+    .bqa-brand-group {
       display: flex;
-      gap: 12px;
-      justify-content: center;
       align-items: center;
+      gap: 22px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
-    .bqa-navbar-logos img {
-      height: 45px;
+    .bqa-logo {
+      height: 64px;
+      max-width: 220px;
+      width: auto;
       object-fit: contain;
-      filter: drop-shadow(0px 0px 4px rgba(255, 255, 255, 0.95));
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.04));
     }
 
-    .bqa-navbar-title {
-      font-weight: bold;
-      font-size: 1.1rem;
+    .bqa-logo-cliente {
+      flex-shrink: 1;
     }
 
-    .bqa-user-info {
-      font-size: 0.95rem;
+    .bqa-brand-divider {
+      width: 1.5px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent 0%, #cbd5e1 20%, #cbd5e1 80%, transparent 100%);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bqa-user-card {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      align-items: flex-end;
+      text-align: right;
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: var(--color-surface-soft);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      max-width: 310px;
     }
 
-    /* 2. BARRA DE ACCIONES MÓVIL (Fuera de la cabecera verde) */
-    .bqa-top-actions {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 15px;
-      background-color: #f4f7f6;
-      padding: 12px 20px;
-      width: 100%;
-      box-sizing: border-box;
-      border-bottom: 1px solid #dce2e0;
+    .bqa-user-name {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--color-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    /* ESTILO DE BOTONES BASE */
-    .btn-accion {
-      padding: 8px 14px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: bold;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      transition: transform 0.2s;
-      text-align: center;
-      box-sizing: border-box;
+    .bqa-company-name {
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    /* SIMETRÍA FORZADA EN MÓVILES */
-    .bqa-top-actions .btn-accion {
-      flex: 1;
-      height: 44px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0 5px;
-      font-size: 0.95rem;
+    .bqa-user-role {
+      font-size: 10px;
+      color: var(--color-primary-hover);
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    .btn-salir {
-      background: #d32f2f;
-      color: white;
-      border: 1.5px solid #b71c1c;
-    }
-
-    .btn-volver {
-      background: #ffffff;
-      color: #2c3e50;
-      border: 1.5px solid #2c3e50;
-    }
-
-    /* CLASES DE VISIBILIDAD DINÁMICA */
-    .desktop-only {
-      display: none;
-    }
-
-    .mobile-only {
-      display: flex;
-    }
-
-    /* 3. CENTRADO DEL ÁREA DE TRABAJO (Flexbox) */
+    /* ========================================================================= */
+    /* ÁREA OPERATIVA CENTRAL, MENÚ DE CAMPO, LECTOR QR Y MODALES                */
+    /* ========================================================================= */
     .wrap {
-      flex: 1;
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       width: 100%;
-      padding: 20px;
-      box-sizing: border-box;
+      max-width: 680px;
+      margin: 24px auto 0 auto;
+      padding: 0 20px 24px 20px;
+    }
+
+    #saludo {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin: 0 0 14px 0;
+      text-align: center;
+    }
+
+    #syncWarning {
+      width: 100%;
+      max-width: 520px;
     }
 
     .menu {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
 
-    /* 4. PROTECCIÓN DE CÁMARA (Lector QR y dinámicos) */
+    .menu-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--color-border-strong);
+      background: var(--color-surface-soft);
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 6px 14px -6px rgba(1, 82, 73, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .menu-btn-arribo {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    .menu-btn-analisis {
+      background: #f5f3ff;
+      color: #4338ca;
+      border-color: #c4b5fd;
+    }
+
     #conversacion,
     #preguntaTexto {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       text-align: center;
-      box-sizing: border-box;
+    }
+
+    #preguntaTexto {
+      font-weight: 700;
+      color: var(--color-text);
+      margin: 8px 0 14px 0;
+    }
+
+    #conversacion {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
     }
 
     #lectorQR {
       width: 100%;
       min-height: 250px;
-      background-color: #000;
-      border-radius: 8px;
+      background-color: #000000;
+      border-radius: 12px;
       overflow: hidden;
-      margin: 0 auto;
+      margin: 0 auto 12px auto;
     }
 
     #lectorQR video {
@@ -170,170 +283,349 @@
       object-fit: cover;
     }
 
+    #respuestaInput,
+    #inputFoto,
+    .input-bqa,
+    .neg-input {
+      border-radius: var(--radius-input);
+      border: 1.5px solid var(--color-border-strong);
+      color: var(--color-text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #respuestaInput:focus,
+    .input-bqa:focus,
+    .neg-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3.5px rgba(1, 82, 73, 0.14);
+      outline: none;
+    }
+
     #preguntaSiNo {
       width: 100%;
       display: flex;
       justify-content: center;
-      gap: 15px;
+      gap: 14px;
+      margin-top: 14px;
     }
 
+    #panelAnalisis {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+
+    .bqa-modal-backdrop {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .bqa-modal-dialog-card {
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-card) !important;
+    }
+
+    /* ========================================================================= */
+    /* FOOTER NORMATIVO Y DOCK FLOTANTE INFERIOR DERECHO (LEY 6)                 */
+    /* ========================================================================= */
     .bqa-footer {
-      background-color: #726a95;
-      color: #ffffff;
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
       text-align: center;
-      padding: 12px;
-      font-size: 0.85rem;
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
       margin-top: auto;
       width: 100%;
-      box-sizing: border-box;
     }
 
-    /* 5. DISTRIBUCIÓN PARA COMPUTADORES (Desktop) */
-    @media (min-width: 768px) {
-      .bqa-navbar {
-        flex-direction: row;
-        justify-content: space-between;
-        padding: 20px 30px;
-        text-align: left;
+    .bqa-bottom-dock {
+      position: fixed;
+      bottom: 22px;
+      right: 28px;
+      z-index: 1500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .bqa-dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .bqa-dock-btn-back {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-back:hover {
+      background-color: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .bqa-dock-btn-exit {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .bqa-dock-btn-exit:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* ========================================================================= */
+    /* RESPONSIVE DESIGN ESTRICTO EN 3 NIVELES (SOLO CSS - LEY 6)                */
+    /* ========================================================================= */
+
+    /* Nivel 1 — PC / Escritorio (>= 1024px) */
+    @media (min-width: 1024px) {
+      .bqa-header {
+        min-height: 92px;
+        padding: 0 36px;
       }
 
-      .bqa-navbar-brand {
-        flex-direction: row;
+      .bqa-logo {
+        height: 64px;
+        max-width: 220px;
       }
 
-      .bqa-navbar-logos img {
-        height: 60px;
+      .bqa-brand-divider {
+        height: 46px;
+      }
+    }
+
+    /* Nivel 2 — Tablets y Portátiles Compactos (768px a 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .bqa-header {
+        min-height: 78px;
+        padding: 0 24px;
       }
 
-      .bqa-user-info {
-        flex-direction: row;
-        gap: 25px;
+      .bqa-logo {
+        height: 50px;
+        max-width: 170px;
       }
 
-      .desktop-only {
-        display: flex;
-        gap: 12px;
-        align-items: center;
+      .bqa-brand-divider {
+        height: 36px;
+      }
+    }
+
+    /* Nivel 3 — Móviles / Smartphones (<= 767px) */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       }
 
-      .mobile-only {
-        display: none !important;
+      .bqa-header {
+        min-height: 66px;
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      .bqa-brand-group {
+        gap: 10px;
+      }
+
+      .bqa-logo {
+        height: 40px;
+        max-width: 112px;
+      }
+
+      .bqa-brand-divider {
+        height: 26px;
+      }
+
+      .bqa-user-card {
+        padding: 5px 10px;
+        border-radius: 10px;
+        max-width: 160px;
+      }
+
+      .bqa-user-name {
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-company-name {
+        font-size: 10px;
+        text-overflow: ellipsis;
+      }
+
+      .bqa-user-role {
+        font-size: 9px;
+        padding: 1px 7px;
+      }
+
+      .wrap {
+        margin-top: 16px;
+        padding: 0 12px 20px 12px;
+      }
+
+      .menu,
+      #conversacion,
+      #panelAnalisis {
+        padding: 16px 14px;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      .bqa-bottom-dock {
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .bqa-dock-btn {
+        padding: 8px 13px;
+        font-size: 12px;
+        min-height: 38px;
       }
     }
   </style>
 </head>
 
 <body>
-  <!-- NAVBAR OBLIGATORIO -->
-  <nav class="bqa-navbar">
-    <div class="bqa-navbar-brand">
-      <div class="bqa-navbar-logos">
-        <img src="{{ url_for('static', filename='logo_energix360.png') }}" alt="Logo Energix360"
-          onerror="this.style.display='none'">
-        <img src="{{ url_for('static', filename='logo_' ~ nit ~ '.png') }}" alt="Logo Cliente"
-          onerror="this.style.display='none'">
-      </div>
-      <span class="bqa-navbar-title">BQA-ONE Gestión GLP Granjas Avícolas</span>
+  {% set nit_activo = nit if (nit is defined and nit) else (empresa_id if (empresa_id is defined and empresa_id) else session.get('empresa_id', session.get('nit', ''))) %}
+  {% set usuario_activo = usuario if (usuario is defined and usuario) else (nombre if (nombre is defined and nombre) else session.get('nombre', 'Operador GLP')) %}
+  {% set empresa_activa = empresa if (empresa is defined and empresa) else session.get('empresa', 'Empresa') %}
+
+  <!-- ENCABEZADO CORPORATIVO FULL-WIDTH BQA-ONE -->
+  <header class="bqa-header">
+    <div class="bqa-brand-group">
+      <img
+        src="{{ url_for('static', filename='logo_energix360.png') }}"
+        alt="Logo Energix360"
+        class="bqa-logo"
+        onerror="this.style.display='none'"
+      >
+      <span class="bqa-brand-divider" id="bqaBrandDividerOpGlp"></span>
+      <img
+        src="{{ url_for('static', filename='logo_' ~ nit_activo ~ '.png') }}"
+        alt="Logo Cliente"
+        class="bqa-logo bqa-logo-cliente"
+        onerror="this.style.display='none'; var d=document.getElementById('bqaBrandDividerOpGlp'); if(d) d.style.display='none';"
+      >
     </div>
 
-    <div class="bqa-user-info">
-      <div>👤 <strong>{{ usuario }}</strong> | 🏢 {{ empresa }}</div>
-      <!-- Botones en versión PC (Nativos en la cabecera) -->
-      <div class="desktop-only">
-        <a href="/hub_administracion/dashboard" class="btn-accion btn-volver">⬅ Volver al Hub</a>
-        <a href="/logout" class="btn-accion btn-salir">Salir</a>
-      </div>
+    <div class="bqa-user-card">
+      <span class="bqa-user-name">{{ usuario_activo }}</span>
+      <span class="bqa-company-name">{{ empresa_activa }}</span>
+      <span class="bqa-user-role">Operador GLP</span>
     </div>
-  </nav>
+  </header>
 
-  <!-- BARRA DE ACCIONES MÓVIL (Bajo la cabecera) -->
-  <div class="bqa-top-actions mobile-only">
-    <a href="/logout" class="btn-accion btn-salir">Salir</a>
-    <a href="/hub_administracion/dashboard" class="btn-accion btn-volver">⬅ Volver al Hub</a>
-  </div>
-
-  <div class="wrap">
-    <!-- CSRF TOKEN OBLIGATORIO -->
+  <main class="wrap">
+    <!-- CSRF TOKEN OBLIGATORIO (LEY 4) -->
     <input type="hidden" id="csrf_token" name="csrf_token" value="{{ csrf_token() }}">
 
-    <p id="saludo">¡Hola {{ usuario }}!</p>
+    <p id="saludo">¡Hola {{ usuario_activo }}!</p>
 
     <div id="syncWarning" style="display:none;"></div>
 
     <p id="preguntaTexto"></p>
 
-    <div id="menuOpciones" class="menu" style="display:flex; flex-direction:column; gap:10px;">
-
-      <button class="menu-btn"
-        style="background: #e3f2fd; color: #1565c0; border: 2px solid #2196f3; font-weight: bold;"
+    <div id="menuOpciones" class="menu">
+      <button type="button" class="menu-btn menu-btn-arribo"
         onclick="ejecutarAccionConConfirmacion('confirmar la llegada real de los pollitos', iniciarConfirmacionArribo)">
         🐣 Confirmar llegada del pollito
       </button>
 
-      <button class="menu-btn"
+      <button type="button" class="menu-btn"
         onclick="ejecutarAccionConConfirmacion('iniciar una nueva operación de CALEFACCIÓN', iniciarCalefaccion)">
         🔥 Iniciar calefacción
       </button>
 
-      <button class="menu-btn"
+      <button type="button" class="menu-btn"
         onclick="ejecutarAccionConConfirmacion('registrar un nuevo TANQUEO', registrarTanqueo)">
         ⛽ Registrar tanqueo
       </button>
 
-      <button class="menu-btn"
+      <button type="button" class="menu-btn"
         onclick="ejecutarAccionConConfirmacion('registrar el CONSUMO actual', iniciarConsumo)">
         📊 Registrar consumo
       </button>
 
-      <button class="menu-btn"
+      <button type="button" class="menu-btn"
         onclick="ejecutarAccionConConfirmacion('FINALIZAR la calefacción de este lote', finalizarCalefaccion)">
         🔥 Finalizar calefacción
       </button>
 
-      <button class="menu-btn"
-        style="background: #ede7f6; color: #283593; border: 2px solid #3f51b5; font-weight: bold;"
+      <button type="button" class="menu-btn menu-btn-analisis"
         onclick="iniciarAnalisisLote()">
         📈 Análisis del lote
       </button>
-
     </div>
 
-    <div id="panelAnalisis"
-      style="display:none; width: 100%; max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); text-align: left; box-sizing: border-box;">
+    <div id="panelAnalisis" style="display:none;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
         <h3 style="color: #015249; margin: 0; font-size: 1.2rem;">Análisis de Lote</h3>
-        <button onclick="cerrarAnalisis()"
-          style="background: #f4f6f7; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; color: #555; cursor: pointer;">Volver</button>
+        <button type="button" onclick="cerrarAnalisis()"
+          style="background: #f4f6f7; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; font-weight: bold; color: #334155; cursor: pointer;">Volver</button>
       </div>
 
-      <h4 id="analisis_sede_nombre" style="margin: 0 0 5px 0; color: #1976d2; font-size: 1.1rem;"></h4>
+      <h4 id="analisis_sede_nombre" style="margin: 0 0 5px 0; color: #015249; font-size: 1.1rem;"></h4>
       <p id="analisis_lote_nombre"
-        style="font-size: 0.8rem; color: #888; margin-top: 0; margin-bottom: 20px; word-break: break-all;"></p>
+        style="font-size: 0.8rem; color: #64748b; margin-top: 0; margin-bottom: 20px; word-break: break-all;"></p>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #015249;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">DÍAS DE LOTE</span>
-          <span id="kpi_dias" style="font-size: 1.2rem; font-weight: bold; color: #333;">--</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #015249;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">DÍAS DE LOTE</span>
+          <span id="kpi_dias" style="font-size: 1.2rem; font-weight: bold; color: #0f172a;">--</span>
         </div>
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #1976d2;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">POBLACIÓN</span>
-          <span id="kpi_poblacion" style="font-size: 1.2rem; font-weight: bold; color: #333;">--</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #1976d2;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">POBLACIÓN</span>
+          <span id="kpi_poblacion" style="font-size: 1.2rem; font-weight: bold; color: #0f172a;">--</span>
         </div>
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #d32f2f;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">CONSUMO TOTAL</span>
-          <span id="kpi_consumo" style="font-size: 1.2rem; font-weight: bold; color: #333;">-- kg</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #d32f2f;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">CONSUMO TOTAL</span>
+          <span id="kpi_consumo" style="font-size: 1.2rem; font-weight: bold; color: #0f172a;">-- kg</span>
         </div>
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #f57c00;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">Kg / AVE (Acumulado)</span>
-          <span id="kpi_eficiencia" style="font-size: 1.2rem; font-weight: bold; color: #333;">--</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #f57c00;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">Kg / AVE (Acumulado)</span>
+          <span id="kpi_eficiencia" style="font-size: 1.2rem; font-weight: bold; color: #0f172a;">--</span>
         </div>
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #2e7d32;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">TOTAL FACTURADO</span>
-          <span id="kpi_facturado" style="font-size: 1.1rem; font-weight: bold; color: #333;">--</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #2e7d32;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">TOTAL FACTURADO</span>
+          <span id="kpi_facturado" style="font-size: 1.1rem; font-weight: bold; color: #0f172a;">--</span>
         </div>
-        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #7b1fa2;">
-          <span style="font-size: 0.7rem; color: #666; font-weight: bold; display: block;">$ / AVE</span>
-          <span id="kpi_costo_ave" style="font-size: 1.1rem; font-weight: bold; color: #333;">--</span>
+        <div style="background: #f8fafc; padding: 12px; border-radius: 10px; border-left: 4px solid #7b1fa2;">
+          <span style="font-size: 0.7rem; color: #64748b; font-weight: bold; display: block;">$ / AVE</span>
+          <span id="kpi_costo_ave" style="font-size: 1.1rem; font-weight: bold; color: #0f172a;">--</span>
         </div>
       </div>
 
@@ -347,22 +639,22 @@
       <input id="respuestaInput" type="text" style="display:none" />
       <input id="inputFoto" type="file" accept="image/*" capture="environment" style="display:none" />
 
-      <div id="preguntaSiNo" style="display:none; text-align:center; margin-top:14px;">
-        <button id="btnSi"
-          style="padding:10px 18px; margin-right:12px; font-size:16px; background:#015249; color:white; border:none; border-radius:8px; cursor:pointer;">Sí</button>
-        <button id="btnNo"
-          style="padding:10px 18px; font-size:16px; background:#cc0000; color:white; border:none; border-radius:8px; cursor:pointer;">No</button>
+      <div id="preguntaSiNo" style="display:none;">
+        <button type="button" id="btnSi"
+          style="padding:10px 18px; font-size:16px; background:#015249; color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">Sí</button>
+        <button type="button" id="btnNo"
+          style="padding:10px 18px; font-size:16px; background:#dc2626; color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">No</button>
       </div>
 
-      <button id="botonEnviar" style="display:none;">Enviar</button>
+      <button type="button" id="botonEnviar" style="display:none;">Enviar</button>
     </div>
 
     <div id="panelResumen" style="display:none;"></div>
-  </div>
+  </main>
 
   <!-- MODAL DE NEGOCIACIÓN LOCAL DE PEDIDO DE GAS -->
-  <div id="modalNegociacion" class="modal-negociacion">
-    <div class="neg-card">
+  <div id="modalNegociacion" class="modal-negociacion bqa-modal-backdrop">
+    <div class="neg-card bqa-modal-dialog-card">
       <h3 style="color:#d9534f; margin-top:0;">⚠️ Nivel Bajo Detectado</h3>
       <p style="color:#555;">El sistema sugiere pedir gas para asegurar el lote.</p>
       <div style="background:#e8f5e9; padding:15px; border-radius:12px; margin:15px 0;">
@@ -389,11 +681,11 @@
 
   <div id="modal-resumen-final"></div>
 
-  <div id="modal-resultado-final"
-    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); z-index: 99999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
+  <div id="modal-resultado-final" class="bqa-modal-backdrop"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15,23,42,0.85); z-index: 99999; justify-content: center; align-items: center; padding: 15px;">
 
-    <div
-      style="background: white; width: 100%; max-width: 420px; border-radius: 12px; overflow: hidden; position: relative; font-family: sans-serif;">
+    <div class="bqa-modal-dialog-card"
+      style="background: white; width: 100%; max-width: 420px; overflow: hidden; position: relative;">
 
       <div style="background: #015249; color: white; padding: 20px; text-align: center;">
         <div style="font-size: 45px; margin-bottom: 5px;">✅</div>
@@ -405,22 +697,22 @@
         <div id="bqa-operacion" style="text-align:center; font-weight:bold; color:#015249; font-size:0.9rem; margin-bottom:12px; text-transform:uppercase;"></div>
 
         <div
-          style="display: flex; justify-content: space-between; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #eee;">
+          style="display: flex; justify-content: space-between; background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #e2e8f0;">
           <div style="text-align: center; width: 48%;">
-            <span style="display: block; font-size: 0.7rem; color: #666; font-weight: bold;">SALDO KG</span>
+            <span style="display: block; font-size: 0.7rem; color: #64748b; font-weight: bold;">SALDO KG</span>
             <span id="bqa-saldo"
               style="display: block; font-size: 1.1rem; font-weight: bold; color: #015249;">---</span>
           </div>
-          <div style="border-left: 1px solid #ddd;"></div>
+          <div style="border-left: 1px solid #cbd5e1;"></div>
           <div style="text-align: center; width: 48%;">
-            <span style="display: block; font-size: 0.7rem; color: #666; font-weight: bold;">CONSUMO KG</span>
+            <span style="display: block; font-size: 0.7rem; color: #64748b; font-weight: bold;">CONSUMO KG</span>
             <span id="bqa-consumo"
               style="display: block; font-size: 1.1rem; font-weight: bold; color: #d32f2f;">---</span>
           </div>
         </div>
 
         <div id="bqa-bloque-pedido"
-          style="display: none; background: #e8f5e9; border: 1px dashed #2e7d32; border-radius: 8px; padding: 10px; text-align: center; margin-bottom: 15px;">
+          style="display: none; background: #e8f5e9; border: 1px dashed #2e7d32; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 15px;">
           <strong style="color: #2e7d32; font-size: 0.8rem; display: block;">🚀 PEDIDO GENERADO</strong>
           <div id="bqa-codigo"
             style="font-size: 1.4rem; font-weight: 800; color: #1b5e20; letter-spacing: 1px; margin: 5px 0;">---</div>
@@ -428,21 +720,21 @@
         </div>
 
         <div id="bqa-bloque-alerta"
-          style="display: none; background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px; margin-bottom: 15px;">
+          style="display: none; background: #fff3e0; border-left: 4px solid #ff9800; padding: 10px; margin-bottom: 15px; border-radius: 6px;">
           <strong style="color: #ef6c00; font-size: 0.9rem;">⚠️ Atención</strong>
           <p id="bqa-razon" style="margin: 3px 0 0; font-size: 0.85rem; color: #444; line-height: 1.3;"></p>
         </div>
 
         <div style="margin-bottom: 20px;">
           <h4
-            style="margin: 0 0 5px; color: #444; font-size: 0.8rem; border-bottom: 1px solid #eee; padding-bottom: 5px; text-transform: uppercase;">
+            style="margin: 0 0 5px; color: #475569; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; text-transform: uppercase;">
             Estado Final Tanques</h4>
           <table style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
             <tbody id="bqa-tabla-tanques"></tbody>
           </table>
         </div>
 
-        <button onclick="window.location.reload()"
+        <button type="button" onclick="window.location.reload()"
           style="width: 100%; background: #015249; color: white; border: none; padding: 14px; border-radius: 50px; font-size: 1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
           VOLVER AL MENÚ
         </button>
@@ -451,24 +743,24 @@
   </div>
 
   <!-- MODAL CONFIRMACIÓN DE ARRIBO DE POLLITO -->
-  <div id="modalArribo"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; justify-content:center; align-items:center; backdrop-filter: blur(3px); padding: 15px; box-sizing: border-box;">
-    <div
-      style="background: white; padding: 25px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); box-sizing: border-box;">
+  <div id="modalArribo" class="bqa-modal-backdrop"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.8); z-index:10000; justify-content:center; align-items:center; padding: 15px;">
+    <div class="bqa-modal-dialog-card"
+      style="background: white; padding: 25px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.4);">
       <h3 style="color: #1565c0; margin-top: 0; font-size: 1.4rem;">🐣 ¡Llegó el Pollito!</h3>
-      <p style="font-size: 0.9rem; color: #666; margin-bottom: 20px;">Registra la población real y hora de entrada
+      <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 20px;">Registra la población real y hora de entrada
         para activar el reloj del lote.</p>
 
       <div style="text-align: left; margin-bottom: 15px;">
-        <label style="font-size: 0.8rem; font-weight: bold; color: #444;">Población Real:</label>
+        <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Población Real:</label>
         <input type="number" id="poblacion_real" placeholder="Cantidad de aves" class="input-bqa"
-          style="width: 100%; padding: 12px; margin-top: 5px; box-sizing: border-box;">
+          style="width: 100%; padding: 12px; margin-top: 5px;">
       </div>
 
       <div style="text-align: left; margin-bottom: 25px;">
-        <label style="font-size: 0.8rem; font-weight: bold; color: #444;">Fecha y Hora de Arribo:</label>
+        <label style="font-size: 0.8rem; font-weight: bold; color: #334155;">Fecha y Hora de Arribo:</label>
         <input type="datetime-local" id="fecha_arribo_real" class="input-bqa"
-          style="width: 100%; padding: 12px; margin-top: 5px; box-sizing: border-box;">
+          style="width: 100%; padding: 12px; margin-top: 5px;">
       </div>
 
       <button type="button" onclick="ejecutarConfirmarArribo()"
@@ -477,28 +769,27 @@
       </button>
 
       <button type="button" onclick="cerrarModalArribo()"
-        style="background: #f5f5f5; color: #666; border: none; padding: 10px; border-radius: 10px; width: 100%; cursor: pointer;">
+        style="background: #f1f5f9; color: #475569; border: none; padding: 10px; border-radius: 10px; width: 100%; font-weight: 600; cursor: pointer;">
         Cancelar
       </button>
     </div>
   </div>
 
   <!-- ================= INICIO BLOQUE OFFLINE (MODALES PWA) ================= -->
-  <!-- Modal Naranja: Guardado en Celular (Offline) -->
-  <div id="modal-offline-naranja"
-    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); z-index: 99999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-    <div
-      style="background: white; width: 100%; max-width: 380px; border-radius: 12px; overflow: hidden; text-align: center; font-family: sans-serif;">
+  <div id="modal-offline-naranja" class="bqa-modal-backdrop"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15,23,42,0.85); z-index: 99999; justify-content: center; align-items: center; padding: 15px;">
+    <div class="bqa-modal-dialog-card"
+      style="background: white; width: 100%; max-width: 380px; overflow: hidden; text-align: center;">
       <div style="background: #ff8f00; color: white; padding: 30px 20px;">
         <div style="font-size: 45px; margin-bottom: 10px;">📡</div>
         <h2 style="margin: 0; font-size: 1.6rem; font-weight: 800;">Guardado en Celular</h2>
         <p style="margin: 5px 0 0; font-size: 0.85rem; text-transform: uppercase;">OPERACIÓN RETENIDA (OFFLINE)</p>
       </div>
       <div style="padding: 25px;">
-        <p style="font-size: 0.95rem; color: #555; font-weight: 600; margin-bottom: 25px;">No hay conexión a internet.
+        <p style="font-size: 0.95rem; color: #475569; font-weight: 600; margin-bottom: 25px;">No hay conexión a internet.
           Los datos se han guardado de forma segura en la memoria de tu dispositivo. Podrás enviarlos cuando recuperes
           la señal estable.</p>
-        <button onclick="document.getElementById('modal-offline-naranja').style.display='none'; location.reload();"
+        <button type="button" onclick="document.getElementById('modal-offline-naranja').style.display='none'; location.reload();"
           style="width: 100%; background: #015249; color: white; border: none; padding: 14px; border-radius: 50px; font-size: 1rem; font-weight: bold; cursor: pointer;">
           VOLVER AL MENÚ
         </button>
@@ -506,20 +797,19 @@
     </div>
   </div>
 
-  <!-- Modal Verde: Sincronización Exitosa -->
-  <div id="modal-sync-exito"
-    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); z-index: 99999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-    <div
-      style="background: white; width: 100%; max-width: 380px; border-radius: 12px; overflow: hidden; text-align: center; font-family: sans-serif;">
+  <div id="modal-sync-exito" class="bqa-modal-backdrop"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15,23,42,0.85); z-index: 99999; justify-content: center; align-items: center; padding: 15px;">
+    <div class="bqa-modal-dialog-card"
+      style="background: white; width: 100%; max-width: 380px; overflow: hidden; text-align: center;">
       <div style="background: #2e7d32; color: white; padding: 30px 20px;">
         <div style="font-size: 45px; margin-bottom: 10px;">🔄</div>
         <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800;">Sincronización Exitosa</h2>
         <p style="margin: 5px 0 0; font-size: 0.85rem; text-transform: uppercase;">DATOS ENVIADOS</p>
       </div>
       <div style="padding: 25px;">
-        <p id="msg-sync-exito" style="font-size: 1rem; color: #333; font-weight: bold; margin-bottom: 25px;">Se han
+        <p id="msg-sync-exito" style="font-size: 1rem; color: #0f172a; font-weight: bold; margin-bottom: 25px;">Se han
           subido las operaciones retenidas correctamente a la base de datos.</p>
-        <button onclick="document.getElementById('modal-sync-exito').style.display='none'; location.reload();"
+        <button type="button" onclick="document.getElementById('modal-sync-exito').style.display='none'; location.reload();"
           style="width: 100%; background: #015249; color: white; border: none; padding: 14px; border-radius: 50px; font-size: 1rem; font-weight: bold; cursor: pointer;">
           CONTINUAR
         </button>
@@ -528,13 +818,18 @@
   </div>
   <!-- ================= FIN BLOQUE OFFLINE ================= -->
 
-<!-- FOOTER OBLIGATORIO -->
-  <footer class="bqa-footer">
-    BQA-ONE © 2026 |
-  </footer>
+  <!-- FOOTER NORMATIVO EXACTO (LEY 6) -->
+  <footer class="bqa-footer">BQA-ONE © 2026 |</footer>
+
+  <!-- DOCK FLOTANTE DE NAVEGACIÓN (ESQUINA INFERIOR DERECHA - LEY 6) -->
+  <nav class="bqa-bottom-dock" aria-label="Navegación rápida">
+    <a href="/hub_administracion/dashboard" class="bqa-dock-btn bqa-dock-btn-back">⬅ Volver al Hub</a>
+    <a href="/logout" class="bqa-dock-btn bqa-dock-btn-exit btn-salir">Salir</a>
+  </nav>
 
   <script>
-    window.EMPRESA_SESION = "{{ empresa }}";
+    window.EMPRESA_SESION = "{{ empresa_activa }}";
+    window.ES_EMPRESA_AVICOLA = true;
 
     // PROTECCIÓN DE MUTACIONES OBLIGATORIA CON window.confirm() (LEY 7)
     function ejecutarAccionConConfirmacion(nombreOperacion, funcionEjecutar) {
@@ -544,7 +839,7 @@
     }
   </script>
 
-  <script src="{{ url_for('static', filename='glp_script.js', v='20261130_2') }}"></script>
+  <script src="{{ url_for('static', filename='glp_script.js', v='20261213_1') }}"></script>
 
 </body>
 
